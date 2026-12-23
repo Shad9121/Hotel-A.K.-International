@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design A: Photo cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="contact-shared.css">
+<style>
+    header { padding: 2.5rem 1.25rem 2rem; text-align: center; }
+    header img { width: 9rem; margin: 0 auto 1.5rem; }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.75rem); }
+    header p { max-width: 34rem; margin: 0.75rem auto 0; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 74rem; margin: 0 auto; padding: 0 1.25rem; }
+    .card { position: relative; display: grid; align-content: end; aspect-ratio: 3 / 4; overflow: hidden; cursor: pointer; color: var(--white); background: var(--ink); }
+    .card input { position: absolute; opacity: 0; }
+    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card:hover img { transform: scale(1.04); }
+    .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.85)); }
+    .card b { position: relative; z-index: 1; padding: 1rem 1rem 0.25rem; font: 700 1.6rem/1.15 var(--display); }
+    .card small { position: relative; z-index: 1; padding: 0 1rem 1.1rem; font-size: 0.875rem; line-height: 1.45; }
+    .card:has(input:checked) { outline: 3px solid var(--bronze); outline-offset: 4px; }
+    .card:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+    .card:has(input:checked) b { color: var(--gold); }
+    .body { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+    .body h2 { margin-bottom: 1.5rem; font-size: 2rem; text-align: center; }
+    .body h2 + .body h2 { margin-top: 2rem; }
+    .gap { margin-top: 1.25rem; }
+    .split { margin: 2.25rem 0 1.25rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .send { flex-direction: column; }
+    .send .btn { width: 100%; }
+    @media (max-width: 52rem) { .cards { grid-template-columns: 1fr 1fr; } .card { aspect-ratio: 4 / 5; } .card small { display: none; } .card b { padding-bottom: 1rem; font-size: 1.35rem; } }
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="Designs"><a href="contact-a.html" aria-current="page">A Photo cards</a><a href="contact-b.html">B Split screen</a><a href="contact-c.html">C Steps</a><a href="contact-d.html">D Letter</a></nav>
+<header>
+    <img src="../public/images/logo-ink.png" alt="Hotel A.K. International">
+    <h1>How can we help you?</h1>
+    <p>Choose what you are planning, then tell us the details.</p>
+</header>
+<form id="form">
+    <fieldset>
+        <legend class="hide">What is your enquiry about?</legend>
+        <div class="cards" id="cards"></div>
+    </fieldset>
+    <div class="body">
+        <h2 id="title"></h2>
+        <div data-slot="groups"></div>
+        <div class="split grid" data-slot="contact"></div>
+        <div class="grid" data-slot="message"></div>
+        <div class="send">
+            <button class="btn" type="submit" data-wa>Send on WhatsApp</button>
+            <p class="wa">Press send in WhatsApp to reach the hotel.</p>
+        </div>
+    </div>
+</form>
+<script src="contact-shared.js"></script>
+<script>
+    document.getElementById("cards").innerHTML = Object.entries(TYPES).map(([key, t], i) =>
+        `<label class="card"><input type="radio" name="type" value="${key}" ${i ? "" : "checked"}><img src="${IMG + t.photo}" alt=""><b>${t.label}</b><small>${t.line}</small></label>`).join("");
+    setupForm(document.getElementById("form"), (type) => {
+        document.getElementById("title").textContent = { room: "Tell us about your stay", party: "Tell us about your function", meeting: "Tell us about your meeting", other: "Tell us what you need" }[type];
+    });
+</script>
+</body>
+</html>

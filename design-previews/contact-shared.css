@@ -1,0 +1,45 @@
+/* Base for the four prototypes: brand colours, fields, button, preview window and the A-D switcher */
+:root { --ink: #1b1b1b; --white: #fff; --stone: #eceeee; --line: #d3d7d8; --muted: #555c60; --bronze: #86663a; --bronze-dark: #6c5029; --gold: #d9b77f;
+    --display: "Cormorant Garamond", Georgia, serif; --body: "Nunito Sans", "Segoe UI", sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+html { accent-color: var(--bronze); }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 1rem/1.6 var(--body); }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+p { margin: 0; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+::selection { background: var(--bronze); color: var(--white); }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; }
+.f { display: grid; align-content: start; gap: 0.2rem; min-width: 0; }
+.f--wide { grid-column: 1 / -1; }
+.f > span { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.f input, .f select, .f textarea { width: 100%; min-height: 3rem; padding: 0.6rem 0.85rem; border: 1px solid #8a9296; border-radius: 0; background: var(--white); color: var(--ink); font: 400 1rem/1.4 var(--body); }
+.f textarea { resize: vertical; }
+.f :is(input, select, textarea):focus { border-color: var(--bronze); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.8rem 2.25rem; border: 1px solid var(--bronze); background: var(--bronze); color: var(--white); font: 700 1rem/1.3 var(--body); cursor: pointer; transition: background-color 0.25s; }
+.btn:hover { background: var(--bronze-dark); }
+.btn svg { width: 1.35rem; height: 1.35rem; }
+.btn--line { background: transparent; color: inherit; }
+.btn--line:hover { background: var(--bronze); color: var(--white); }
+.wa { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 0.9375rem; }
+.wa svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--bronze); }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+
+.switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; padding: 0.5rem 1rem; background: #000; color: #fff; font-size: 0.875rem; }
+.switch a { padding: 0.3rem 0.8rem; border: 1px solid #555; color: #fff; text-decoration: none; }
+.switch a[aria-current] { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
+
+.sent { width: min(30rem, calc(100vw - 2rem)); padding: 1.75rem; border: 1px solid var(--bronze); color: var(--ink); background: var(--white); }
+.sent::backdrop { background: rgb(0 0 0 / 0.65); }
+.sent h2 { font-size: 1.6rem; }
+.sent pre { max-height: 50vh; overflow: auto; margin: 1rem 0; padding: 1rem; background: #e7f3df; white-space: pre-wrap; font: 400 0.9375rem/1.55 var(--body); }
+.sent p { margin-bottom: 1rem; color: var(--muted); font-size: 0.875rem; }
+
+@media (max-width: 34rem) {
+    .grid { grid-template-columns: 1fr; }
+    .send .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

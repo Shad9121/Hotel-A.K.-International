@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery: 6 designs | Hotel A.K. International</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap">
+<style>
+:root { --ink:#1b1b1b; --white:#fff; --stone:#eceeee; --line:#d3d7d8; --muted:#596064; --bronze:#86663a; --gold:#d9b77f; --side:max(1.25rem, calc((100vw - 82rem) / 2)); }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font:italic 500 1.2rem/1.6 "Cormorant Garamond", Georgia, serif; color:var(--ink); background:var(--white); }
+h1,h2,h3 { line-height:1.15; font-weight:700; }
+h1 { font-size:clamp(2.6rem,5.5vw,4.6rem); }
+h2 { font-size:clamp(2rem,3.5vw,3rem); }
+h3 { font-size:1.7rem; }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; }
+:focus-visible { outline:3px solid var(--bronze); outline-offset:2px; }
+img { display:block; width:100%; height:100%; object-fit:cover; background:var(--stone); }
+.side { padding-inline:var(--side); }
+
+/* Preview switcher (not part of the website) */
+.switch { position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; padding:.6rem 1rem; background:#111; color:#fff; font:600 .85rem/1.3 system-ui,sans-serif; }
+.switch button { padding:.45rem .8rem; border:1px solid #555; }
+.switch button[aria-pressed="true"] { background:var(--bronze); border-color:var(--bronze); }
+.switch .phone { margin-left:auto; }
+.note { flex-basis:100%; font-weight:400; color:#c9c9c9; }
+.embed .switch { display:none; }
+.phoneframe { display:block; width:390px; max-width:100%; height:80vh; margin:1.5rem auto; border:10px solid #111; }
+
+.head { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; padding-block:1.4rem; }
+.head img { width:10rem; height:auto; background:none; }
+.head nav { display:flex; gap:2rem; flex-wrap:wrap; }
+.title { padding-block:clamp(2rem,5vw,4rem) 2rem; }
+.title p { max-width:36rem; margin-top:.8rem; color:var(--muted); font-size:1.3rem; }
+.band { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; flex-wrap:wrap; margin-top:5rem; padding-block:3.5rem; background:var(--stone); }
+.cta { padding:.9rem 2rem; background:var(--bronze); color:#fff; font-weight:700; }
+.shot { display:block; width:100%; padding:0; overflow:hidden; cursor:zoom-in; }
+.shot img { transition:transform .5s; }
+.shot:hover img { transform:scale(1.03); }
+figcaption { padding-top:.5rem; }
+
+/* 1: sections */
+.jump { display:flex; flex-wrap:wrap; gap:2rem; padding-block:.9rem; border-block:1px solid var(--line); }
+.sec { display:grid; grid-template-columns:15rem 1fr; gap:2.5rem; padding-block:3.5rem; border-bottom:1px solid var(--line); scroll-margin-top:6rem; }
+.sec p { margin-top:.6rem; color:var(--muted); }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; align-items:start; }
+.grid3 .shot { aspect-ratio:4/3; }
+
+/* 2: filter grid */
+.tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:0 2.5rem; margin-bottom:2rem; border-bottom:1px solid var(--line); }
+.tabs button { padding:.7rem .2rem; border-bottom:3px solid transparent; color:var(--muted); font-weight:700; }
+.tabs button[aria-pressed="true"] { color:var(--ink); border-color:var(--bronze); }
+.center { text-align:center; }
+.center p { margin-inline:auto; }
+#grid { display:flex; flex-wrap:wrap; justify-content:center; }
+#grid figure { flex:0 0 calc((100% - 2rem) / 3); }
+
+/* 3: mosaic */
+.mosaic { display:grid; grid-template-columns:2fr 1fr 1fr; grid-template-rows:repeat(2, clamp(11rem,21vw,19rem)); gap:.5rem; }
+.mosaic .shot:first-child { grid-row:span 2; }
+.all { margin-top:1rem; padding:.7rem 1.6rem; border:1px solid var(--ink); font-weight:700; }
+.covers { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:4rem; }
+.covers .shot { text-align:left; }
+.covers span { display:block; aspect-ratio:4/5; overflow:hidden; }
+.covers h3 { margin-top:.7rem; }
+.covers small { color:var(--muted); font-size:1rem; }
+
+/* 4: photo wall */
+.wall { columns:3 16rem; column-gap:.6rem; }
+.wall .shot { position:relative; margin-bottom:.6rem; break-inside:avoid; }
+.wall img { height:auto; }
+.wall b { position:absolute; inset:auto 0 0; padding:2rem 1rem .6rem; background:linear-gradient(transparent,rgb(0 0 0/.75)); color:#fff; text-align:left; }
+
+/* 5: dark slideshow */
+.dark { padding-block:2rem 3rem; background:var(--ink); color:#fff; }
+.dark h1 { font-size:clamp(2.2rem,4vw,3.2rem); margin-bottom:1.2rem; }
+.stage { position:relative; height:min(68vh,40rem); border:1px solid var(--bronze); padding:.6rem; }
+.stage img { object-fit:contain; background:#000; }
+.arrow { position:absolute; top:50%; translate:0 -50%; width:3rem; height:3rem; background:rgb(0 0 0/.7); color:#fff; font-size:1.8rem; }
+.prev { left:1rem; } .next { right:1rem; }
+.line { display:flex; justify-content:space-between; gap:1rem; padding-block:.8rem; }
+.strip { display:flex; gap:.5rem; overflow-x:auto; padding:4px; }
+.strip button { flex:0 0 7.5rem; height:5rem; border:2px solid transparent; opacity:.55; }
+.strip button[aria-pressed="true"] { border-color:var(--gold); opacity:1; }
+
+/* 6: walk-through */
+.stops { max-width:70rem; margin-inline:auto; }
+.stop { display:grid; grid-template-columns:1.3fr 1fr; gap:clamp(1.5rem,5vw,5rem); align-items:center; padding-block:2.5rem; }
+.stop:nth-child(even) { grid-template-columns:1fr 1.3fr; }
+.stop:nth-child(even) .frame { order:2; }
+.frame { position:relative; padding:.7rem; border:1px solid var(--bronze); }
+.frame .shot { aspect-ratio:4/3; }
+.stop small { color:var(--bronze); font-size:1.15rem; font-weight:700; }
+.stop p { margin-top:.6rem; color:var(--muted); font-size:1.3rem; }
+
+dialog { width:100%; height:100%; max-width:100%; max-height:100%; border:0; padding:1rem; background:rgb(10 10 10/.96); color:#fff; }
+dialog[open] { display:grid; place-items:center; align-content:center; gap:.8rem; }
+dialog img { width:auto; height:auto; max-width:92vw; max-height:78vh; }
+dialog .close { position:absolute; top:.6rem; right:1rem; color:#fff; font-size:1.3rem; }
+
+@media (max-width:700px) {
+  .head nav { gap:1.2rem; }
+  .sec { grid-template-columns:1fr; gap:1.2rem; }
+  .grid3 { grid-template-columns:1fr 1fr; gap:.5rem; }
+  #grid figure { flex-basis:calc((100% - .5rem) / 2); }
+  .mosaic { grid-template-columns:1fr 1fr; grid-template-rows:14rem 9rem 9rem; }
+  .mosaic .shot:first-child { grid-row:auto; grid-column:span 2; }
+  .covers { grid-template-columns:1fr 1fr; }
+  .wall { columns:2; }
+  .wall b { font-size:1rem; }
+  .stage { height:17rem; }
+  .stop, .stop:nth-child(even) { grid-template-columns:1fr; }
+  .stop:nth-child(even) .frame { order:0; }
+}
+@media (prefers-reduced-motion:reduce) { .shot img { transition:none; } }
+</style>
+</head>
+<body>
+<div class="switch" id="switch"></div>
+<div id="page"></div>
+<dialog id="box" aria-label="Photo viewer">
+  <button class="close" data-close>Close ✕</button>
+  <img id="boxImg" alt="">
+  <div id="boxText" aria-live="polite"></div>
+  <button class="arrow prev" data-step="-1" aria-label="Previous photo">‹</button>
+  <button class="arrow next" data-step="1" aria-label="Next photo">›</button>
+</dialog>
+
+<script>
+// Listed in the order a guest would see the hotel
+const P = [
+  ["main-hotel.png","The hotel","Hotel","The front of the hotel, with steps up to the main entrance."],
+  ["reception.jpeg","Reception","Hotel","The reception desk, open 24 hours."],
+  ["celebration-hall.jpeg","Lounge","Hotel","Sofas and chairs beside tall windows."],
+  ["room-suite.webp","Suite","Rooms","A bed and a sitting area in one large room."],
+  ["2-bed.jpeg","Room with two beds","Rooms","Two beds, with a side table between them."],
+  ["1-bed.jpeg","Room with a double bed","Rooms","A double bed, with a desk and chair."],
+  ["cafe.jpeg","Restaurant","Dining","Tables set for couples and families."],
+  ["cafe2.jpeg","Dining room","Dining","Daylight through long curtains."],
+  ["jhumar.jpeg","Chandelier","Dining","A chandelier under a patterned ceiling light."],
+  ["conference-room.jpeg","Conference room","Meetings","A U-shaped table for meetings and training."]
+].map(([file,name,cat,text],i) => ({ src:"../public/images/"+file, name, cat, text, i }));
+
+const CATS = ["Hotel","Rooms","Dining","Meetings"];
+const inCat = c => P.filter(p => c === "All" || p.cat === c);
+const shot = (p, extra = "") => `<button class="shot" data-open="${p.i}" aria-label="Enlarge: ${p.name}"><img src="${p.src}" alt="${p.name}" loading="lazy">${extra}</button>`;
+const fig = p => `<figure>${shot(p)}<figcaption>${p.name}</figcaption></figure>`;
+const title = (text, cls = "") => `<div class="side title ${cls}"><h1>Gallery</h1><p>${text}</p></div>`;
+
+const DESIGNS = [
+ ["Sections", "Har hisse ka alag section. Guest seedha Rooms ya Dining par ja sakta hai.", () => `
+   ${title("Look around before you arrive.")}
+   <nav class="side jump">${CATS.map(c => `<button data-jump="${c}">${c}</button>`).join("")}</nav>
+   <div class="side">${CATS.map((c,n) => `<section class="sec" id="${c}"><div><h2>${c}</h2><p>${["Outside, reception and lounge.","Our rooms and suite.","Where you eat.","Room for meetings."][n]}</p></div><div class="grid3">${inCat(c).map(fig).join("")}</div></section>`).join("")}</div>`],
+
+ ["Filter grid", "Upar buttons se photos chhaanto. Sab photos barabar size.", () => `
+   ${title("Choose what you would like to see.", "center")}
+   <div class="side"><div class="tabs">${["All",...CATS].map(c => `<button data-cat="${c}" aria-pressed="${c==="All"}">${c}</button>`).join("")}</div>
+   <div class="grid3" id="grid">${P.map(fig).join("")}</div></div>`],
+
+ ["Mosaic", "Upar ek badi photo ke saath 4 chhoti, neeche category cards.", () => `
+   ${title("Ten views of the hotel.")}
+   <div class="side"><div class="mosaic">${[0,3,4,6,1].map(i => shot(P[i])).join("")}</div>
+   <button class="all" data-open="0">View all ${P.length} photos</button>
+   <div class="covers">${CATS.map(c => { const l = inCat(c); return `<button class="shot" data-open="${l[0].i}" data-only="${c}"><span><img src="${l[c==="Hotel"?1:0].src}" alt=""></span><h3>${c}</h3><small>${l.length} photo${l.length>1?"s":""}</small></button>`; }).join("")}</div></div>`],
+
+ ["Photo wall", "Photos apne asli shape mein, deewar ki tarah. Naam photo ke upar.", () => `
+   ${title("Inside and outside Hotel A.K. International.")}
+   <div class="side wall">${P.map(p => shot(p, `<b>${p.name}</b>`)).join("")}</div>`],
+
+ ["Dark slideshow", "Kaale background par ek badi photo, neeche chhoti photos.", () => `
+   <div class="dark side"><h1>Gallery</h1>
+   <div class="stage"><img id="main" src="${P[0].src}" alt="${P[0].name}"><button class="arrow prev" data-slide="-1" aria-label="Previous photo">‹</button><button class="arrow next" data-slide="1" aria-label="Next photo">›</button></div>
+   <div class="line"><span id="cap">${P[0].name}</span><span id="count">1 of ${P.length}</span></div>
+   <div class="strip">${P.map(p => `<button data-pick="${p.i}" aria-pressed="${p.i===0}" aria-label="${p.name}"><img src="${p.src}" alt=""></button>`).join("")}</div></div>`],
+
+ ["Walk-through", "Gate se room aur dining tak, ek-ek karke, har photo ke saath ek line.", () => `
+   ${title("A walk through the hotel, from the front steps.", "center")}
+   <div class="side stops">${P.map(p => `<article class="stop"><div class="frame">${shot(p)}</div><div><small>${p.cat}</small><h2>${p.name}</h2><p>${p.text}</p></div></article>`).join("")}</div>`]
+];
+
+const $ = s => document.querySelector(s);
+const embed = new URLSearchParams(location.search).has("embed");
+let current = 0, slide = 0, list = P, pos = 0, phone = false;
+
+function show(n) {
+  current = n; slide = 0;
+  const [name, note, html] = DESIGNS[n];
+  $("#switch").innerHTML = DESIGNS.map((d,i) => `<button data-design="${i}" aria-pressed="${i===n}">${i+1}. ${d[0]}</button>`).join("")
+    + `<button class="phone" data-phone aria-pressed="${phone}">Mobile view</button><span class="note">Design ${n+1}: ${note}</span>`;
+  $("#page").innerHTML = phone ? `<iframe class="phoneframe" title="Mobile view" src="?embed=1#${n+1}"></iframe>` : `
+    <header class="side head"><img src="../public/images/logo-ink.png" alt="Hotel A.K. International"><nav><span>Home</span><span>Facilities</span><b>Gallery</b><span>Contact</span></nav></header>
+    ${html()}
+    <div class="side band"><h2>When would you like to stay?</h2><span class="cta">Check dates</span></div>`;
+  history.replaceState(null, "", "#" + (n+1));
+  scrollTo(0, 0);
+}
+
+function view() {
+  const p = list[pos];
+  $("#boxImg").src = p.src; $("#boxImg").alt = p.name;
+  $("#boxText").textContent = `${p.name} · ${pos+1} of ${list.length}`;
+}
+
+function setSlide(i) {
+  slide = (i + P.length) % P.length;
+  $("#main").src = P[slide].src; $("#main").alt = P[slide].name;
+  $("#cap").textContent = P[slide].name;
+  $("#count").textContent = `${slide+1} of ${P.length}`;
+  document.querySelectorAll("[data-pick]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.pick === slide));
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.design) show(+d.design);
+  else if ("phone" in d) { phone = !phone; show(current); }
+  else if (d.open) { list = d.only ? inCat(d.only) : P; pos = list.findIndex(p => p.i === +d.open); view(); $("#box").showModal(); }
+  else if ("close" in d) $("#box").close();
+  else if (d.step) { pos = (pos + +d.step + list.length) % list.length; view(); }
+  else if (d.slide) setSlide(slide + +d.slide);
+  else if (d.pick) setSlide(+d.pick);
+  else if (d.jump) document.getElementById(d.jump).scrollIntoView({ behavior:"smooth" });
+  else if (d.cat) {
+    document.querySelectorAll("[data-cat]").forEach(t => t.setAttribute("aria-pressed", t === b));
+    $("#grid").innerHTML = inCat(d.cat).map(fig).join("");
+  }
+});
+
+$("#box").addEventListener("keydown", e => {
+  const step = { ArrowLeft:-1, ArrowRight:1 }[e.key];
+  if (step) { pos = (pos + step + list.length) % list.length; view(); }
+});
+
+if (embed) document.body.classList.add("embed");
+show(Math.min(Math.max((+location.hash.slice(1) || 1) - 1, 0), DESIGNS.length - 1));
+addEventListener("hashchange", () => show(Math.min(Math.max((+location.hash.slice(1) || 1) - 1, 0), DESIGNS.length - 1)));
+</script>
+</body>
+</html>

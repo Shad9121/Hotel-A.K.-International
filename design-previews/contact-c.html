@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design C: Steps</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="contact-shared.css">
+<style>
+    body { background: var(--ink); color: var(--white); color-scheme: dark; }
+    main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    header { text-align: center; }
+    header img { width: 9rem; margin: 0 auto 1.25rem; filter: brightness(0) invert(1); }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.5rem); }
+    header p { margin-top: 0.5rem; color: #c3c9cb; }
+    .progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 2.25rem 0 1.5rem; padding: 0; list-style: none; }
+    .progress li { padding-top: 0.6rem; border-top: 3px solid #43484a; color: #c3c9cb; font-size: 0.875rem; font-weight: 600; transition: border-color 0.3s; }
+    .progress li.done { border-color: var(--gold); color: var(--white); }
+    /* Double frame, the same motif as the facility cards on the live site */
+    .panel { position: relative; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--bronze); }
+    .panel::before { content: ""; position: absolute; inset: 0.4rem; border: 1px solid #3d4143; pointer-events: none; }
+    .panel > * { position: relative; }
+    .panel h2 { margin-bottom: 1.5rem; font-size: 2rem; text-align: center; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    .choices label { position: relative; display: grid; justify-items: center; align-content: center; gap: 0.6rem; min-height: 9rem; padding: 1rem; border: 1px solid #54595b; text-align: center; cursor: pointer; transition: background-color 0.25s, border-color 0.25s; }
+    .choices label:hover { border-color: var(--gold); }
+    .choices input { position: absolute; opacity: 0; }
+    .choices svg { width: 2.5rem; height: 2.5rem; color: var(--gold); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .choices b { font: 700 1.45rem/1.2 var(--display); }
+    .choices label:has(input:checked) { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+    .choices label:has(input:checked) svg { color: var(--ink); }
+    .choices label:has(input:focus-visible) { outline: 3px solid var(--white); outline-offset: 3px; }
+    .f > span { color: #c3c9cb; }
+    .f input, .f select, .f textarea { background: #262626; border-color: #5c6265; color: var(--white); }
+    .block { margin-top: 1.25rem; }
+    .nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+    .nav .btn:last-child, .nav .btn[type="submit"] { margin-left: auto; }
+    .main-wa { justify-content: center; margin-top: 1.25rem; color: #c3c9cb; }
+    .wa svg { color: var(--gold); }
+    .sent { color-scheme: light; }
+    @media (max-width: 30rem) { .choices label { min-height: 7.5rem; } .nav .btn { padding-inline: 1.1rem; } }
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="Designs"><a href="contact-a.html">A Photo cards</a><a href="contact-b.html">B Split screen</a><a href="contact-c.html" aria-current="page">C Steps</a><a href="contact-d.html">D Letter</a></nav>
+<main>
+    <header>
+        <img src="../public/images/logo-ink.png" alt="Hotel A.K. International">
+        <h1>Plan with us</h1>
+        <p>Three short steps, then send it on WhatsApp.</p>
+    </header>
+    <ol class="progress"><li>Your plan</li><li>Details</li><li>Your contact</li></ol>
+    <form id="form" class="panel" novalidate>
+        <section data-step="0">
+            <h2>What are you planning?</h2>
+            <fieldset><legend class="hide">What are you planning?</legend><div class="choices" id="choices"></div></fieldset>
+        </section>
+        <section data-step="1">
+            <h2 id="title"></h2>
+            <div data-slot="groups"></div>
+            <div class="block grid" data-slot="message"></div>
+        </section>
+        <section data-step="2">
+            <h2>How can the hotel reach you?</h2>
+            <div class="grid" data-slot="contact"></div>
+        </section>
+        <div class="nav">
+            <button class="btn btn--line" type="button" id="back">Back</button>
+            <button class="btn" type="button" id="next">Continue</button>
+            <button class="btn" type="submit" id="send" data-wa>Send on WhatsApp</button>
+        </div>
+    </form>
+    <p class="wa main-wa">Press send in WhatsApp to reach the hotel.</p>
+</main>
+<script src="contact-shared.js"></script>
+<script>
+    const ICONS = {
+        room: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 9.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z"/>',
+        party: '<path d="M8 3h8l-1 6a3 3 0 0 1-6 0L8 3ZM12 12v8M8 21h8M8.500 6h7"/>',
+        meeting: '<path d="M3 10h18M5 10v8M19 10v8M9 10V7a3 3 0 0 1 6 0v3"/>',
+        other: '<path d="M4 5h16v11H10l-5 4v-4H4V5ZM8 9h8M8 12h5"/>',
+    };
+    const form = document.getElementById("form");
+    document.getElementById("choices").innerHTML = Object.entries(TYPES).map(([key, t], i) =>
+        `<label><input type="radio" name="type" value="${key}" ${i ? "" : "checked"}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[key]}</svg><b>${t.label}</b></label>`).join("");
+
+    const steps = [...form.querySelectorAll("[data-step]")];
+    let step = 0;
+    function show(next) {
+        step = next;
+        steps.forEach((section, i) => { section.hidden = i !== step; });
+        document.querySelectorAll(".progress li").forEach((li, i) => li.classList.toggle("done", i <= step));
+        document.getElementById("back").hidden = step === 0;
+        document.getElementById("next").hidden = step === steps.length - 1;
+        document.getElementById("send").hidden = step !== steps.length - 1;
+    }
+    // Checks only the step on screen before moving on
+    const stepIsValid = () => [...steps[step].querySelectorAll("input, select, textarea")].every((el) => el.disabled || el.reportValidity());
+
+    // Runs before the shared preview: Enter on an early step moves on instead of sending
+    form.addEventListener("submit", (event) => {
+        if (step < steps.length - 1 || !stepIsValid()) {
+            event.preventDefault();
+            event.defaultStepHandled = true;
+            if (step < steps.length - 1 && stepIsValid()) show(step + 1);
+        }
+    });
+    document.getElementById("next").addEventListener("click", () => { if (stepIsValid()) show(step + 1); });
+    document.getElementById("back").addEventListener("click", () => show(step - 1));
+
+    setupForm(form, (type) => {
+        document.getElementById("title").textContent = { room: "Your stay", party: "Your function", meeting: "Your meeting", other: "Your question" }[type];
+    });
+    show(0);
+</script>
+</body>
+</html>

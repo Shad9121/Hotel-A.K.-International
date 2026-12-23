@@ -1,0 +1,46 @@
+<%- include("partials/header", { photoTop: true }) %>
+<%- include("partials/page-top", { photo: "facilities-hero", heading: "Facilities", text: "Dining, celebrations, meetings and attentive service, all at one address." }) %>
+<div class="wrap tabs" role="tablist" aria-label="Facility categories">
+    <% hotel.facilityTabs.forEach((tab) => { %>
+    <button type="button" role="tab" id="tab-<%= tab.id %>" aria-controls="<%= tab.id %>"><%= tab.name %></button>
+    <% }) %>
+</div>
+<% hotel.facilityTabs.forEach((tab) => { %>
+<% const items = hotel.facilities.filter((facility) => facility.tab === tab.id); %>
+<% const withPhoto = items.filter((facility) => facility.photo); %>
+<% const others = items.filter((facility) => !facility.photo); %>
+<section class="tab-panel" id="<%= tab.id %>" role="tabpanel" aria-labelledby="tab-<%= tab.id %>">
+    <h2 class="tab-panel__title wrap"><%= tab.name %></h2>
+    <% if (withPhoto.length) { %>
+    <div class="wrap facilities">
+        <% withPhoto.forEach((facility) => { %>
+        <article>
+            <%- include("partials/photo", { name: facility.photo, alt: facility.alt }) %>
+            <div>
+                <h3><%= facility.heading || facility.name %></h3>
+                <p class="facilities__intro"><%= facility.description %></p>
+                <ul class="points">
+                    <% facility.points.forEach((point) => { %>
+                    <li><%= point %></li>
+                    <% }) %>
+                </ul>
+                <% if (facility.confirm) { %>
+                <span class="tag">To be confirmed</span>
+                <% } %>
+                <% if (facility.enquire) { %>
+                <a class="button" href="/contact">Talk to the hotel</a>
+                <% } %>
+            </div>
+        </article>
+        <% }) %>
+    </div>
+    <% } %>
+    <% if (others.length) { %>
+    <div class="wrap facilities-more">
+        <%- include("partials/facility-list", { items: others }) %>
+    </div>
+    <% } %>
+</section>
+<% }) %>
+<%- include("partials/enquire-band") %>
+<%- include("partials/footer") %>

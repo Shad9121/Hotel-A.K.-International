@@ -1,0 +1,95 @@
+<%- include("partials/header") %>
+<header class="wrap page-head">
+    <h1>Contact us</h1>
+    <p>Ask about a room, a function, a meeting, or anything else before you arrive.</p>
+</header>
+<div class="wrap contact-grid">
+    <section aria-labelledby="enquiry-heading">
+        <h2 id="enquiry-heading">Send an enquiry</h2>
+        <div class="notice">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-7.8 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>
+                <path d="M9.200 7.800c-.9.6-1.200 1.800-.6 3.200 1.100 2.500 3 4.200 5.400 5 1.300.3 2.400-.3 2.700-1.500l-2.300-1.200-1 1.100c-1.600-.6-2.800-1.800-3.500-3.300l.9-1-1-2.400Z" fill="currentColor"/>
+            </svg>
+            <p><strong>Your enquiry opens in WhatsApp</strong> Press send there to reach the hotel.</p>
+        </div>
+        <form class="enquiry" method="post" action="/contact" target="_blank" rel="noopener">
+            <fieldset>
+                <legend class="visually-hidden">Your enquiry</legend>
+
+                <fieldset class="types">
+                    <legend>What is your enquiry about?</legend>
+                    <div class="types__row">
+                        <label><input type="radio" name="type" value="room" checked>Room stay</label>
+                        <label><input type="radio" name="type" value="party">Wedding or party</label>
+                        <label><input type="radio" name="type" value="meeting">Meeting or conference</label>
+                        <label><input type="radio" name="type" value="other">Something else</label>
+                    </div>
+                </fieldset>
+
+                <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+                <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+                <div class="field field--wide"><label for="email">Email <small>(optional)</small></label><input id="email" name="email" type="email" autocomplete="email"></div>
+
+                <fieldset class="group" data-group="room">
+                    <legend class="group__title">Room stay</legend>
+                    <div class="field"><label for="check-in">Check-in</label><input id="check-in" name="checkIn" type="date" value="<%= stay.arrive %>"></div>
+                    <div class="field"><label for="check-out">Check-out</label><input id="check-out" name="checkOut" type="date" value="<%= stay.leave %>"></div>
+                    <div class="field"><label for="adults">Adults</label><input id="adults" name="adults" type="number" min="1" max="99" value="<%= stay.guests %>"></div>
+                    <div class="field"><label for="children">Children</label><input id="children" name="children" type="number" min="0" max="99"></div>
+                    <div class="field"><label for="room-count">Number of rooms</label><input id="room-count" name="rooms" type="number" min="1" max="99"></div>
+                    <div class="field"><label for="room-type">Room type</label>
+                        <select id="room-type" name="roomType">
+                            <option>Not sure</option>
+                            <% hotel.rooms.options.forEach((room) => { %><option><%= room.name %></option><% }) %>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <fieldset class="group" data-group="party">
+                    <legend class="group__title">Wedding or party</legend>
+                    <div class="field"><label for="function">Function type</label>
+                        <select id="function" name="functionType">
+                            <option value="">Choose one</option><option>Wedding</option><option>Reception</option><option>Engagement</option><option>Birthday</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="field"><label for="function-date">Function date</label><input id="function-date" name="functionDate" type="date"></div>
+                    <div class="field"><label for="party-guests">Guests (roughly)</label><input id="party-guests" name="partyGuests" type="number" min="1" max="9999"></div>
+                    <div class="field"><label for="day-time">Day or evening</label>
+                        <select id="day-time" name="dayTime"><option value="">Choose one</option><option>Day</option><option>Evening</option><option>Not sure</option></select>
+                    </div>
+                    <div class="field"><label for="catering">Do you need catering?</label>
+                        <select id="catering" name="catering"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select>
+                    </div>
+                    <div class="field"><label for="party-rooms">Rooms for your guests</label><input id="party-rooms" name="partyRooms" type="number" min="0" max="999"></div>
+                </fieldset>
+
+                <fieldset class="group" data-group="meeting">
+                    <legend class="group__title">Meeting or conference</legend>
+                    <div class="field field--wide"><label for="company">Company name</label><input id="company" name="company" autocomplete="organization"></div>
+                    <div class="field"><label for="meeting-date">Meeting date</label><input id="meeting-date" name="meetingDate" type="date"></div>
+                    <div class="field"><label for="people">Number of people</label><input id="people" name="people" type="number" min="1" max="999"></div>
+                    <div class="field"><label for="duration">How long?</label>
+                        <select id="duration" name="duration"><option value="">Choose one</option><option>Half day</option><option>Full day</option></select>
+                    </div>
+                    <div class="field"><label for="food">Tea or food</label>
+                        <select id="food" name="food"><option value="">Choose one</option><option>Tea and snacks</option><option>Meal</option><option>Both</option><option>Not needed</option></select>
+                    </div>
+                    <div class="field"><label for="meeting-rooms">Rooms for overnight stay</label><input id="meeting-rooms" name="meetingRooms" type="number" min="0" max="999"></div>
+                </fieldset>
+
+                <div class="field field--wide"><label for="message">Message <small class="message-optional">(optional)</small></label><textarea id="message" name="message" rows="5" maxlength="1000"></textarea></div>
+                <button class="button" type="submit">Send on WhatsApp</button>
+            </fieldset>
+        </form>
+    </section>
+    <aside class="contact-aside">
+        <h2>The hotel</h2>
+        <%- include("partials/contact-details") %>
+        <dl class="facts">
+            <div><dt>Check-in</dt><dd><%- fill(hotel.checkIn, "Time") %></dd></div>
+            <div><dt>Check-out</dt><dd><%- fill(hotel.checkOut, "Time") %></dd></div>
+        </dl>
+    </aside>
+</div>
+<%- include("partials/footer") %>

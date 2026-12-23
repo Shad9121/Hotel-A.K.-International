@@ -1,0 +1,19 @@
+    </main>
+    <footer class="site-footer">
+        <div class="wrap site-footer__grid">
+            <a class="site-footer__logo" href="/"><img src="/images/logo-ink.png" width="720" height="286" alt="<%= hotel.name %>, home" loading="lazy"></a>
+            <nav class="site-footer__links" aria-label="Footer">
+                <a href="/">Home</a>
+                <a href="/facilities">Facilities</a>
+                <a href="/gallery">Gallery</a>
+                <a href="/contact">Contact</a>
+            </nav>
+            <% if (hotel.address || hotel.phone || hotel.email) { %><%- include("contact-details") %><% } %>
+        </div>
+        <div class="wrap site-footer__legal">
+            <p>&copy; <%= new Date().getFullYear() %> <%= hotel.name %></p>
+            <% if (usesSamplePhotos()) { %><p>Preview: some photos are samples and do not show the hotel.</p><% } %>
+        </div>
+    </footer>
+</body>
+</html>

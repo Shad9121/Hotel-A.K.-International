@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "design-previews/contact-form.html"
+        ],
+        "createdAt": "2026-12-23T20:33:37.972Z",
+        "reason": "Prototype reuses the live site's italic Cormorant Garamond headings; changing the brand type is outside this contact-form change"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "design-previews/contact-c.html"
+        ],
+        "createdAt": "2026-12-23T20:42:23.416Z",
+        "reason": "False positive: light grey text sits on the dark ink page background, not on white"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design B: Split screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="contact-shared.css">
+<style>
+    main { display: grid; grid-template-columns: 1fr 1.1fr; align-items: start; }
+    .side { position: sticky; top: 0; display: grid; align-content: end; height: 100vh; overflow: hidden; color: var(--white); background: var(--ink); }
+    .side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.88)); }
+    .side div { position: relative; z-index: 1; padding: clamp(1.5rem, 3.5vw, 3rem); }
+    .side h2 { font-size: clamp(2rem, 3.5vw, 3rem); }
+    .side p { margin-top: 0.5rem; }
+    .side dl { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.35); }
+    .side dt { font-size: 0.8125rem; color: var(--gold); }
+    .side dd { margin: 0; font-weight: 600; }
+    .main { padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5rem); }
+    .main header img { width: 8.5rem; margin-bottom: 2rem; }
+    h1 { font-size: clamp(2.4rem, 4vw, 3.5rem); }
+    .main header p { margin-top: 0.5rem; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; margin: 2rem 0; border-bottom: 1px solid var(--line); }
+    .tabs label { position: relative; padding: 0.75rem 1.1rem; border-bottom: 3px solid transparent; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tabs input { position: absolute; opacity: 0; }
+    .tabs label:has(input:checked) { border-bottom-color: var(--bronze); color: var(--ink); }
+    .tabs label:has(input:focus-visible) { outline: 3px solid var(--bronze); }
+    /* Underlined fields, like a register at the front desk */
+    .main .f :is(input, select, textarea) { padding-inline: 0; border-width: 0 0 1px; background-color: transparent; }
+    .main .f :is(input, select, textarea):focus { border-bottom-width: 2px; }
+    .block { margin-top: 2rem; }
+    @media (max-width: 60rem) {
+        main { grid-template-columns: 1fr; }
+        .side { position: relative; height: 20rem; }
+        .side dl { display: none; }
+    }
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="Designs"><a href="contact-a.html">A Photo cards</a><a href="contact-b.html" aria-current="page">B Split screen</a><a href="contact-c.html">C Steps</a><a href="contact-d.html">D Letter</a></nav>
+<main>
+    <aside class="side">
+        <img id="photo" src="../public/images/room-suite.webp" alt="Suite room">
+        <div>
+            <h2 id="photo-title"></h2>
+            <p id="photo-line"></p>
+            <dl>
+                <div><dt>Call</dt><dd>+91 72099 57457</dd></div>
+                <div><dt>Check-in</dt><dd>12:30 PM</dd></div>
+                <div><dt>Check-out</dt><dd>11:30 AM</dd></div>
+                <div><dt>Find us</dt><dd>Matwari, near Gandhi Maidan, Hazaribagh</dd></div>
+            </dl>
+        </div>
+    </aside>
+    <div class="main">
+        <header>
+            <img src="../public/images/logo-ink.png" alt="Hotel A.K. International">
+            <h1>Send an enquiry</h1>
+            <p>Ask about a room, a function, a meeting, or anything else.</p>
+        </header>
+        <form id="form">
+            <fieldset>
+                <legend class="hide">What is your enquiry about?</legend>
+                <div class="tabs" id="tabs"></div>
+            </fieldset>
+            <div data-slot="groups"></div>
+            <div class="block grid" data-slot="contact"></div>
+            <div class="block grid" data-slot="message"></div>
+            <div class="send">
+                <button class="btn" type="submit" data-wa>Send on WhatsApp</button>
+                <p class="wa">Press send in WhatsApp to reach the hotel.</p>
+            </div>
+        </form>
+    </div>
+</main>
+<script src="contact-shared.js"></script>
+<script>
+    document.getElementById("tabs").innerHTML = Object.entries(TYPES).map(([key, t], i) =>
+        `<label><input type="radio" name="type" value="${key}" ${i ? "" : "checked"}>${t.label}</label>`).join("");
+    setupForm(document.getElementById("form"), (type) => {
+        const t = TYPES[type];
+        document.getElementById("photo").src = IMG + t.photo;
+        document.getElementById("photo").alt = t.alt;
+        document.getElementById("photo-title").textContent = t.label;
+        document.getElementById("photo-line").textContent = t.line;
+    });
+</script>
+</body>
+</html>

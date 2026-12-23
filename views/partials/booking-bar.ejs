@@ -1,0 +1,8 @@
+<form class="booking" id="dates" action="/contact" method="get" aria-label="Check dates">
+    <div class="booking__field"><label for="arrive">Arrive</label><input id="arrive" name="arrive" type="date" required></div>
+    <div class="booking__field"><label for="leave">Leave</label><input id="leave" name="leave" type="date" required></div>
+    <div class="booking__field"><label for="guests">Guests</label>
+        <select id="guests" name="guests"><% for (let n = 1; n <= 10; n++) { %><option value="<%= n %>" <% if (n === 2) { %>selected<% } %>><%= n %></option><% } %></select>
+    </div>
+    <button class="button" type="submit">Check dates</button>
+</form>

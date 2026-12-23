@@ -1,0 +1,6 @@
+<% const photoUrl = findPhoto(name); %>
+<% if (photoUrl) { %>
+<img class="photo" src="<%= photoUrl %>" alt="<%= alt %>" <% if (locals.eager) { %>fetchpriority="high"<% } else { %>loading="lazy"<% } %>>
+<% } else { %>
+<div class="photo photo--empty"><span>Photo needed<br><b><%= name %>.jpg</b></span></div>
+<% } %>

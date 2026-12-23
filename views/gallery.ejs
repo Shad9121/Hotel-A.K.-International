@@ -1,0 +1,29 @@
+<%- include("partials/header") %>
+<header class="wrap page-head page-head--center">
+    <h1>Gallery</h1>
+    <p>Choose what you would like to see.</p>
+</header>
+<div class="wrap tabs" role="group" aria-label="Photo categories">
+    <% ["All", ...new Set(hotel.gallery.map((item) => item.category))].forEach((category) => { %>
+    <button type="button" data-filter="<%= category %>" aria-pressed="<%= category === "All" %>"><%= category %></button>
+    <% }) %>
+</div>
+<div class="wrap gallery">
+    <% hotel.gallery.forEach((item) => { %>
+    <figure data-category="<%= item.category %>">
+        <a href="<%= findPhoto(item.photo) %>" aria-label="Enlarge: <%= item.caption %>">
+            <%- include("partials/photo", { name: item.photo, alt: item.caption }) %>
+        </a>
+        <figcaption aria-hidden="true"><%= item.caption %></figcaption>
+    </figure>
+    <% }) %>
+</div>
+<dialog class="viewer" aria-label="Photo viewer">
+    <button type="button" class="viewer__close" data-close>Close</button>
+    <img alt="">
+    <p aria-live="polite"></p>
+    <button type="button" class="viewer__arrow viewer__arrow--prev" data-step="-1" aria-label="Previous photo">&lsaquo;</button>
+    <button type="button" class="viewer__arrow viewer__arrow--next" data-step="1" aria-label="Next photo">&rsaquo;</button>
+</dialog>
+<%- include("partials/enquire-band") %>
+<%- include("partials/footer") %>

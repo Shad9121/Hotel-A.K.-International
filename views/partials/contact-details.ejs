@@ -1,0 +1,6 @@
+<address class="contact-details">
+    <p><%- fill(hotel.address, "Hotel address") %></p>
+    <p><% if (hotel.phone) { %><a href="tel:<%= hotel.phone.replace(/[^\d+]/g, "") %>"><%= hotel.phone %></a><% } else { %><%- fill("", "Phone number") %><% } %></p>
+    <p><% if (hotel.email) { %><a href="mailto:<%= hotel.email %>"><%= hotel.email %></a><% } else { %><%- fill("", "Email address") %><% } %></p>
+    <% if (hotel.mapUrl) { %><p><a href="<%= hotel.mapUrl %>">Get directions</a></p><% } %>
+</address>

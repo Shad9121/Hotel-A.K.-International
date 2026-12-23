@@ -1,0 +1,17 @@
+<ul class="facility-cards">
+    <% items.forEach((facility) => { %>
+    <li class="facility-card">
+        <span class="facility-card__icon"><%- include("facility-icon", { icon: facility.icon }) %></span>
+        <h3><%= facility.name %></h3>
+        <p><%= facility.description %></p>
+        <ul class="points">
+            <% facility.points.forEach((point) => { %>
+            <li><%= point %></li>
+            <% }) %>
+        </ul>
+        <% if (facility.confirm) { %>
+        <span class="tag">To be confirmed</span>
+        <% } %>
+    </li>
+    <% }) %>
+</ul>

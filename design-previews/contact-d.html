@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design D: Letter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="contact-shared.css">
+<style>
+    body { background: var(--stone); }
+    main { max-width: 54rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+    .card { position: relative; padding: clamp(1.75rem, 6vw, 4.5rem); background: var(--white); border: 1px solid var(--bronze); }
+    .card::before { content: ""; position: absolute; inset: 0.5rem; border: 1px solid var(--gold); pointer-events: none; }
+    .card > * { position: relative; }
+    header { text-align: center; }
+    header img { width: 10rem; margin: 0 auto 1.5rem; }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.5rem); }
+    header p { margin-top: 0.5rem; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 2rem 0; }
+    .chips label { position: relative; padding: 0.55rem 1.25rem; border: 1px solid var(--line); border-radius: 99px; font-weight: 600; cursor: pointer; }
+    .chips input { position: absolute; opacity: 0; }
+    .chips label:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--white); }
+    .chips label:has(input:focus-visible) { outline: 3px solid var(--bronze); outline-offset: 3px; }
+    /* The letter: blanks sit inside the sentences */
+    .letter { font: 600 clamp(1.35rem, 2.6vw, 1.7rem)/2.5 var(--display); }
+    .letter p { margin-bottom: 0.5rem; }
+    .letter input, .letter select, .letter textarea { max-width: 100%; padding: 0 0.4rem; border: 0; border-bottom: 2px solid var(--bronze); border-radius: 0; background: #f8f3ea; color: var(--bronze-dark); font: 600 1.05rem/2 var(--body); text-align: center; vertical-align: baseline; }
+    .letter .name { width: 15rem; }
+    .letter .wide { width: 18rem; }
+    .letter .num { width: 4.5rem; }
+    .letter textarea { display: block; width: 100%; padding: 0.5rem 0.75rem; text-align: left; resize: vertical; line-height: 1.6; }
+    .send { flex-direction: column; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="Designs"><a href="contact-a.html">A Photo cards</a><a href="contact-b.html">B Split screen</a><a href="contact-c.html">C Steps</a><a href="contact-d.html" aria-current="page">D Letter</a></nav>
+<main>
+    <form id="form" class="card">
+        <header>
+            <img src="../public/images/logo-ink.png" alt="Hotel A.K. International">
+            <h1>Write to us</h1>
+            <p>Fill in the blanks. Leave any you do not know yet.</p>
+        </header>
+        <fieldset>
+            <legend class="hide">What is your enquiry about?</legend>
+            <div class="chips" id="chips"></div>
+        </fieldset>
+        <div class="letter">
+            <p>Dear Hotel A.K. International,</p>
+            <p>My name is <input class="name" data-label="Full name" aria-label="Full name" autocomplete="name" placeholder="your name" required>
+               and you can reach me on <input class="name" data-label="Phone" aria-label="Phone" type="tel" autocomplete="tel" placeholder="phone number" required>
+               or at <input class="wide" data-label="Email" aria-label="Email, optional" type="email" autocomplete="email" placeholder="email (optional)">.</p>
+
+            <fieldset data-group="room">
+                <p>I would like to stay from <input data-label="Check-in" aria-label="Check-in" type="date">
+                   to <input data-label="Check-out" aria-label="Check-out" type="date">.
+                   We are <input class="num" data-label="Adults" aria-label="Adults" type="number" min="1" placeholder="2"> adults and
+                   <input class="num" data-label="Children" aria-label="Children" type="number" min="0" placeholder="0"> children,
+                   and we need <input class="num" data-label="Rooms" aria-label="Number of rooms" type="number" min="1" placeholder="1"> rooms.
+                   The room I have in mind is <select data-label="Room type" aria-label="Room type"><option>Not sure</option><option>Standard Room</option><option>Deluxe Room</option><option>Super Deluxe Room</option><option>Super Deluxe Family Room</option><option>Suite Room</option></select>.</p>
+            </fieldset>
+
+            <fieldset data-group="party">
+                <p>We are planning <select data-label="Function" aria-label="Function type"><option value="">a function</option><option>Wedding</option><option>Reception</option><option>Engagement</option><option>Birthday</option><option>Other</option></select>
+                   on <input data-label="Date" aria-label="Function date" type="date">,
+                   in the <select data-label="Time" aria-label="Day or evening"><option value="">day or evening</option><option>Day</option><option>Evening</option><option>Not sure</option></select>,
+                   with about <input class="num" data-label="Guests" aria-label="Guests" type="number" min="1"> guests.
+                   Catering: <select data-label="Catering" aria-label="Catering"><option value="">yes or no</option><option>Yes</option><option>No</option><option>Not sure</option></select>.
+                   Rooms for our guests: <input class="num" data-label="Rooms for guests" aria-label="Rooms for guests" type="number" min="0">.</p>
+            </fieldset>
+
+            <fieldset data-group="meeting">
+                <p>I am writing for <input class="wide" data-label="Company" aria-label="Company name" autocomplete="organization" placeholder="company name">.
+                   We would like the conference room on <input data-label="Date" aria-label="Meeting date" type="date">
+                   for a <select data-label="Duration" aria-label="Duration"><option value="">half or full day</option><option>Half day</option><option>Full day</option></select>,
+                   with <input class="num" data-label="People" aria-label="Number of people" type="number" min="1"> people.
+                   Tea or food: <select data-label="Tea or food" aria-label="Tea or food"><option value="">choose one</option><option>Tea and snacks</option><option>Meal</option><option>Both</option><option>Not needed</option></select>.
+                   Rooms for overnight stay: <input class="num" data-label="Rooms for stay" aria-label="Rooms for overnight stay" type="number" min="0">.</p>
+            </fieldset>
+
+            <p><label for="message">Also, I want to say <small class="optional">(optional)</small></label></p>
+            <textarea id="message" data-label="Message" rows="3" maxlength="1000"></textarea>
+        </div>
+        <div class="send">
+            <button class="btn" type="submit" data-wa>Send on WhatsApp</button>
+            <p class="wa">Press send in WhatsApp to reach the hotel.</p>
+        </div>
+    </form>
+</main>
+<script src="contact-shared.js"></script>
+<script>
+    document.getElementById("chips").innerHTML = Object.entries(TYPES).map(([key, t], i) =>
+        `<label><input type="radio" name="type" value="${key}" ${i ? "" : "checked"}>${t.label}</label>`).join("");
+    setupForm(document.getElementById("form"));
+</script>
+</body>
+</html>

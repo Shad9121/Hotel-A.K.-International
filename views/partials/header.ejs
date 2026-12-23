@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title ? `${title} | ${hotel.name}` : hotel.name %></title>
+    <meta name="description" content="<%= title ? `${title} at ${hotel.name}.` : `The official website of ${hotel.name}. Choose your dates and plan your stay.` %>">
+    <meta name="theme-color" content="#1b1b1b">
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap">
+    <link rel="stylesheet" href="/css/style.css">
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="/js/site.js" defer></script>
+</head>
+<body class="<%= locals.photoTop ? "has-photo-top" : "" %><%= locals.brightPhoto ? " has-bright-photo" : "" %>">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="wrap site-header__row">
+            <a class="brand" href="/"><img src="/images/logo-ink.png" width="720" height="286" alt="<%= hotel.name %>, home"></a>
+            <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+            <nav class="site-nav" id="site-nav" aria-label="Main">
+                <% [["home", "Home"], ["facilities", "Facilities"], ["gallery", "Gallery"], ["contact", "Contact"]].forEach(([key, label]) => { %>
+                <a href="/<%= key === "home" ? "" : key %>" <% if (page === key) { %>aria-current="page"<% } %>><%= label %></a>
+                <% }) %>
+                <a class="site-nav__book" href="/#dates">Check dates</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">

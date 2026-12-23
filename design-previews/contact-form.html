@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Contact form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap">
+<link rel="stylesheet" href="../public/css/style.css">
+<style>
+    [hidden] { display: none !important; }
+    .proto-bar { padding: 0.6rem 1rem; background: var(--ink); color: var(--white); text-align: center; }
+    .field select { width: 100%; min-height: 3.1rem; padding: 0.7rem 0.9rem; border: 1px solid #7d868a; border-radius: 0; background: var(--white); color: var(--ink); font: inherit; }
+    .types, .group { grid-column: 1 / -1; }
+    .types legend { font-weight: 600; margin-bottom: 0.5rem; }
+    .types__row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+    .types label { position: relative; display: grid; place-items: center; min-height: 3.5rem; padding: 0.6rem; border: 1px solid var(--bronze); text-align: center; cursor: pointer; }
+    .types input { position: absolute; opacity: 0; }
+    .types label:has(input:checked) { background: var(--bronze); color: var(--white); }
+    .types label:has(input:focus-visible) { outline: 3px solid var(--bronze); outline-offset: 3px; }
+    .field small { color: var(--muted); }
+    .preview { margin-top: 2rem; padding: 1.25rem; border: 1px dashed var(--bronze); background: var(--stone); white-space: pre-wrap; font: inherit; }
+    @media (max-width: 47rem) { .types__row { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<p class="proto-bar">Prototype only. Nothing is sent. The button shows the WhatsApp message below the form.</p>
+
+<header class="wrap page-head">
+    <h1>Contact us</h1>
+    <p>Ask about a room, a function, a meeting, or anything else before you arrive.</p>
+</header>
+
+<div class="wrap contact-grid">
+    <section aria-labelledby="enquiry-heading">
+        <h2 id="enquiry-heading">Send an enquiry</h2>
+        <p class="notice">Your enquiry opens in WhatsApp. Press send there to reach the hotel.</p>
+
+        <form id="form">
+            <fieldset>
+                <legend class="visually-hidden">Your enquiry</legend>
+
+                <fieldset class="types">
+                    <legend>What is your enquiry about?</legend>
+                    <div class="types__row">
+                        <label><input type="radio" name="type" value="room" checked>Room stay</label>
+                        <label><input type="radio" name="type" value="party">Wedding or party</label>
+                        <label><input type="radio" name="type" value="meeting">Meeting or conference</label>
+                        <label><input type="radio" name="type" value="other">Something else</label>
+                    </div>
+                </fieldset>
+
+                <div class="field"><label for="name">Full name</label><input id="name" data-label="Full name" autocomplete="name" required></div>
+                <div class="field"><label for="phone">Phone</label><input id="phone" data-label="Phone" type="tel" autocomplete="tel" required></div>
+                <div class="field field--wide"><label for="email">Email <small>(optional)</small></label><input id="email" data-label="Email" type="email" autocomplete="email"></div>
+
+                <fieldset class="group" data-group="room">
+                    <legend class="visually-hidden">Room stay details</legend>
+                    <div class="field"><label for="in">Check-in</label><input id="in" data-label="Check-in" type="date"></div>
+                    <div class="field"><label for="out">Check-out</label><input id="out" data-label="Check-out" type="date"></div>
+                    <div class="field"><label for="adults">Adults</label><input id="adults" data-label="Adults" type="number" min="1" max="99"></div>
+                    <div class="field"><label for="children">Children</label><input id="children" data-label="Children" type="number" min="0" max="99"></div>
+                    <div class="field"><label for="rooms">Number of rooms</label><input id="rooms" data-label="Rooms" type="number" min="1" max="99"></div>
+                    <div class="field"><label for="room-type">Room type</label>
+                        <select id="room-type" data-label="Room type">
+                            <option>Not sure</option><option>Standard</option><option>Deluxe</option><option>Super Deluxe</option><option>Super Deluxe Family</option><option>Suite</option>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <fieldset class="group" data-group="party" hidden disabled>
+                    <legend class="visually-hidden">Wedding or party details</legend>
+                    <div class="field"><label for="function">Function type</label>
+                        <select id="function" data-label="Function">
+                            <option value="">Choose one</option><option>Wedding</option><option>Reception</option><option>Engagement</option><option>Birthday</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="field"><label for="function-date">Function date</label><input id="function-date" data-label="Date" type="date"></div>
+                    <div class="field"><label for="party-guests">Guests (roughly)</label><input id="party-guests" data-label="Guests" type="number" min="1" max="9999"></div>
+                    <div class="field"><label for="time">Day or evening</label>
+                        <select id="time" data-label="Time"><option value="">Choose one</option><option>Day</option><option>Evening</option><option>Not sure</option></select>
+                    </div>
+                    <div class="field"><label for="catering">Do you need catering?</label>
+                        <select id="catering" data-label="Catering"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select>
+                    </div>
+                    <div class="field"><label for="party-rooms">Rooms for your guests</label><input id="party-rooms" data-label="Rooms for guests" type="number" min="0" max="999"></div>
+                </fieldset>
+
+                <fieldset class="group" data-group="meeting" hidden disabled>
+                    <legend class="visually-hidden">Meeting details</legend>
+                    <div class="field field--wide"><label for="company">Company name</label><input id="company" data-label="Company" autocomplete="organization"></div>
+                    <div class="field"><label for="meeting-date">Meeting date</label><input id="meeting-date" data-label="Date" type="date"></div>
+                    <div class="field"><label for="people">Number of people</label><input id="people" data-label="People" type="number" min="1" max="999"></div>
+                    <div class="field"><label for="duration">How long?</label>
+                        <select id="duration" data-label="Duration"><option value="">Choose one</option><option>Half day</option><option>Full day</option></select>
+                    </div>
+                    <div class="field"><label for="food">Tea or food</label>
+                        <select id="food" data-label="Tea or food"><option value="">Choose one</option><option>Tea and snacks</option><option>Meal</option><option>Both</option><option>Not needed</option></select>
+                    </div>
+                    <div class="field"><label for="meeting-rooms">Rooms for overnight stay</label><input id="meeting-rooms" data-label="Rooms for stay" type="number" min="0" max="999"></div>
+                </fieldset>
+
+                <div class="field field--wide"><label for="message">Message <small id="message-note">(optional)</small></label><textarea id="message" data-label="Message" rows="5" maxlength="1000"></textarea></div>
+                <button class="button" type="submit">Send on WhatsApp</button>
+            </fieldset>
+        </form>
+
+        <pre class="preview" id="preview" aria-live="polite" hidden></pre>
+    </section>
+
+    <aside class="contact-aside">
+        <h2>The hotel</h2>
+        <div class="contact-details">
+            <p>Matwari, near Gandhi Maidan, Hazaribagh, Jharkhand 825301</p>
+            <p>+91 72099 57457</p>
+        </div>
+        <dl class="facts">
+            <div><dt>Check-in</dt><dd>12:30 PM</dd></div>
+            <div><dt>Check-out</dt><dd>11:30 AM</dd></div>
+        </dl>
+    </aside>
+</div>
+
+<script>
+    const form = document.getElementById("form");
+    const preview = document.getElementById("preview");
+    const message = document.getElementById("message");
+    const chosen = () => form.querySelector('input[name="type"]:checked');
+
+    // Show only the questions for the chosen type. Disabled groups are left out of the message
+    form.addEventListener("change", (event) => {
+        if (event.target.name !== "type") return;
+        form.querySelectorAll("[data-group]").forEach((group) => {
+            group.hidden = group.disabled = group.dataset.group !== chosen().value;
+        });
+        message.required = chosen().value === "other";
+        document.getElementById("message-note").hidden = message.required;
+        preview.hidden = true;
+    });
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const lines = [...form.querySelectorAll("[data-label]")]
+            .filter((field) => !field.matches(":disabled") && field.value.trim())
+            .map((field) => {
+                const value = field.type === "date" ? field.value.split("-").reverse().join("-") : field.value.trim();
+                return `*${field.dataset.label}:* ${value}`;
+            });
+        preview.textContent = ["*New enquiry – Hotel A.K. International*", "", `*Enquiry:* ${chosen().parentElement.textContent.trim()}`, ...lines].join("\n");
+        preview.hidden = false;
+        preview.scrollIntoView({ block: "nearest" });
+    });
+</script>
+</body>
+</html>
