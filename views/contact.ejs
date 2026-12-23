@@ -83,6 +83,7 @@
             </fieldset>
         </form>
     </section>
+    <div class="contact-side">
     <aside class="contact-aside">
         <h2>The hotel</h2>
         <%- include("partials/contact-details") %>
@@ -91,5 +92,7 @@
             <div><dt>Check-out</dt><dd><%- fill(hotel.checkOut, "Time") %></dd></div>
         </dl>
     </aside>
+    <figure class="contact-photo"><img src="/images/corner-photo.webp" width="1200" height="1308" alt="The Hotel A.K. International building seen from the street corner"></figure>
+    </div>
 </div>
 <%- include("partials/footer") %>

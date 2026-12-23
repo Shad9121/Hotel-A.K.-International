@@ -225,6 +225,10 @@ main:focus { outline: none; }
 /* Contact */
 .contact-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: clamp(3rem, 8vw, 8rem); align-items: start; padding-bottom: var(--space); }
 .contact-grid h2 { font-size: 1.95rem; margin-bottom: 1.25rem; }
+/* The building photo takes only the space left under the hotel box: the form alone sets the height */
+.contact-side { display: flex; flex-direction: column; align-self: stretch; gap: 1.5rem; }
+.contact-photo { position: relative; flex: 1; min-height: 0; border: 1px solid var(--bronze); }
+.contact-photo img { position: absolute; top: 0.75rem; left: 0.75rem; width: calc(100% - 1.5rem); height: calc(100% - 1.5rem); object-fit: cover; object-position: 20% 50%; }
 .contact-aside { padding: clamp(1.5rem, 3vw, 2.75rem); background: var(--stone); }
 .contact-aside .facts { margin-bottom: 0; border-color: #c3c9cb; }
 .contact-aside .facts div { border-color: #c3c9cb; }
@@ -278,6 +282,7 @@ fieldset:disabled .button { background: var(--stone); color: var(--muted); curso
 
     .faq { grid-template-columns: 1fr; }
     .contact-grid { grid-template-columns: 1fr; }
+    .contact-photo { display: none; }
 }
 
 @media (max-width: 47rem) {
