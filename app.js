@@ -87,6 +87,8 @@ app.get("/health",async (req, res) => {
 // Staff login and admin panel (/admin), and the staff API (/api/v1)
 const admin = adminRouter();
 app.use(admin.router);
+// The footer shows Staff Login only when the admin panel can run
+app.locals.staffLogin = admin.ready;
 
 // Must stay after every other route
 app.use((req, res) => res.status(404).render("not-found", { title: "Page not found", page: "" }));

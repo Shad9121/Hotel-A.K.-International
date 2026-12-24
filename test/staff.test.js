@@ -68,6 +68,10 @@ test("public pages work as before and set no cookie", async () => {
     assert.equal(other.cookies.length, 0);
 });
 
+test("the public footer links to the staff login once the admin panel is set up", async () => {
+    assert.match((await visit().get("/")).text, /href="\/admin\/login"/);
+});
+
 test("admin pages and the staff API need a login", async () => {
     const visitor = visit();
     for (const url of ["/admin", "/admin/staff", "/admin/staff/1", "/admin/roles", "/admin/activity", "/admin/password"]) {

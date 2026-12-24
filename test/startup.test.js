@@ -29,4 +29,8 @@ test("the server starts when index.js is loaded by another program", async (t) =
         status = await fetch(`http://127.0.0.1:${port}/`).then((res) => res.status, () => undefined);
     }
     assert.equal(status, 200, "nothing is listening");
+
+    // Visitors must not be sent to a login that cannot work
+    const home = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+    assert.ok(!home.includes('href="/admin/login"'), "Staff Login link is shown without an admin panel");
 });

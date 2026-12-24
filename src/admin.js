@@ -41,7 +41,7 @@ function adminRouter() {
     if (missing) {
         console.warn(`Admin panel is off: ${missing}.`);
         router.use(["/admin", "/api/v1/auth", "/api/v1/admin"], (req, res) => res.status(503).type("text").send("The admin panel is not set up yet."));
-        return { router, close: () => {} };
+        return { router, ready: false, close: () => {} };
     }
 
     const { middleware: session, store } = security.sessions(pool);
@@ -98,7 +98,7 @@ function adminRouter() {
     // Only these two parts of /api/v1: public APIs added later must not get staff sessions
     router.use("/api/v1", (req, res, next) => (/^\/(auth|admin)(\/|$)/.test(req.path) ? api(req, res, next) : next()));
 
-    return { router, close: () => store.close() };
+    return { router, ready: true, close: () => store.close() };
 }
 
 module.exports = { adminRouter };

@@ -7,7 +7,7 @@
                 <a href="/facilities">Facilities</a>
                 <a href="/gallery">Gallery</a>
                 <a href="/contact">Contact</a>
-                <a href="/admin/login">Staff Login</a>
+                <% if (staffLogin) { %><a href="/admin/login">Staff Login</a><% } %>
             </nav>
             <% if (hotel.address || hotel.phone || hotel.email) { %><%- include("contact-details") %><% } %>
         </div>
