@@ -6,6 +6,7 @@ const auth = require("./auth");
 const search = require("./search");
 const galleryAdmin = require("./gallery");
 const attendanceAdmin = require("./attendance");
+const offersAdmin = require("./offers");
 const { idTypes } = require("../booking/service");
 const { MAX_PRICE, readPrices } = require("../prices");
 
@@ -34,6 +35,10 @@ const messages = {
     notReady: "This room is not Ready. Change it on the Rooms page first.",
     occupied: "Another guest is still checked in to this room.",
     changed: "This booking was already changed. Check the list again.",
+    offerSaved: "Offer saved. It shows on the booking page during its dates.",
+    offerOn: "The offer is on again.",
+    offerOff: "The offer is off. The website shows the usual prices.",
+    offerClash: "Another offer is already on for some of these dates. Turn it off first.",
     pricesSaved: "Room prices saved. The website shows them now.",
     priceInvalid: `Nothing was saved. A price must be a whole number from 1 to ${MAX_PRICE}, or empty.`,
     photoAdded: "Photo added to the gallery.",
@@ -120,10 +125,11 @@ router.post("/logout", async (req, res) => {
 
 router.use(galleryAdmin);
 router.use(attendanceAdmin);
+router.use(offersAdmin);
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
-            b.price_per_night, b.price_per_night * (b.check_out - b.check_in) AS amount,
+            b.price_per_night, b.price_per_night * (b.check_out - b.check_in) AS amount, b.offer_name,
             b.check_out - b.check_in AS nights,
             to_char(b.check_in, 'DD-MM-YYYY') AS check_in, to_char(b.check_out, 'DD-MM-YYYY') AS check_out,
             b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in,

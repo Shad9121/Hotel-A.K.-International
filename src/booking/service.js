@@ -1,6 +1,7 @@
 // Rules and database work for bookings made on the website
 const crypto = require("node:crypto");
 const { pool, transaction } = require("../../db/pool");
+const { runningOffer, offerPrice } = require("../offers");
 
 const LIMITS = { nights: 30, daysAhead: 365, rooms: 5, adults: 10, children: 10 };
 const idTypes = { aadhaar: "Aadhaar card", passport: "Passport", driving_licence: "Driving licence", voter_id: "Voter ID" };
@@ -92,7 +93,9 @@ async function createBooking(stay, type, guest, requestKey, seenPrice) {
                 [stay.arrive, stay.leave, today(), type, stay.rooms])).rows;
             if (rooms.length < stay.rooms) return null;
 
-            const price = (await db.query("SELECT price FROM room_prices WHERE type = $1", [type])).rows[0]?.price ?? null;
+            const usual = (await db.query("SELECT price FROM room_prices WHERE type = $1", [type])).rows[0]?.price ?? null;
+            const offer = await runningOffer(db);
+            const price = offerPrice(usual, type, offer);
             if (String(price ?? "") !== seenPrice) return { priceChanged: true };
 
             const reference = newReference();
@@ -102,10 +105,10 @@ async function createBooking(stay, type, guest, requestKey, seenPrice) {
                 [reference, requestKey, guest.email, guest.city, guest.address, guest.arrivalTime, guest.idType])).rows[0];
             for (const [index, room] of rooms.entries()) {
                 await db.query(
-                    `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note, online_booking_id, price_per_night)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+                    `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note, online_booking_id, price_per_night, offer_name)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
                     [room.id, guest.name, guest.phone, stay.arrive, stay.leave,
-                        share(stay.adults, stay.rooms, index), share(stay.children, stay.rooms, index), guest.note, online.id, price]);
+                        share(stay.adults, stay.rooms, index), share(stay.children, stay.rooms, index), guest.note, online.id, price, price < usual ? offer.name : null]);
             }
             return { reference, isNew: true };
         });
@@ -119,7 +122,7 @@ async function createBooking(stay, type, guest, requestKey, seenPrice) {
 async function findBooking(reference) {
     return (await pool.query(
         `SELECT o.reference, min(b.guest_name) AS name, min(r.type) AS type, count(*)::int AS rooms,
-                sum(b.adults)::int AS adults, sum(b.children)::int AS children,
+                sum(b.adults)::int AS adults, sum(b.children)::int AS children, min(b.offer_name) AS offer,
                 to_char(min(b.check_in), 'DD-MM-YYYY') AS arrive, to_char(max(b.check_out), 'DD-MM-YYYY') AS leave,
                 bool_and(b.status = 'cancelled') AS cancelled,
                 CASE WHEN count(b.price_per_night) = count(*) THEN sum(b.price_per_night * (b.check_out - b.check_in))::int END AS amount

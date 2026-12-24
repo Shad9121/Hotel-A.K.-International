@@ -6,6 +6,7 @@
     </div>
 </div>
 <div class="wrap">
+    <% if (offer && step < 5) { %><%- include("offer") %><% } %>
     <ol class="book-steps">
         <% ["Dates", "Room", "Your details", "Review", "Confirmed"].forEach((label, index) => { %>
         <li<% if (index + 1 === step) { %> aria-current="step"<% } %>><%= index + 1 %>. <%= label %></li>

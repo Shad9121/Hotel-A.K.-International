@@ -1,0 +1,55 @@
+<%- include("partials/top") %>
+<h1>Offers</h1>
+<h2>Add an offer</h2>
+<p class="hint">A running offer lowers the room price for website bookings and opens a popup on the booking page. Only one offer can run on any date. Front desk bookings keep the usual price.</p>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<form method="post" action="/admin/offers" class="panel offer-form">
+    <label>Offer name <input name="name" value="<%= values.name %>" required maxlength="40" placeholder="New Year offer"></label>
+    <label>Discount in
+        <select name="kind">
+            <option value="percent">Percent (%)</option>
+            <option value="rupees"<% if (values.kind === "rupees") { %> selected<% } %>>Rupees (₹) per night</option>
+        </select>
+    </label>
+    <label>Discount <input name="amount" type="number" value="<%= values.amount %>" required min="1" step="1" inputmode="numeric"></label>
+    <label>First booking day <input name="start" type="date" value="<%= values.start %>" required></label>
+    <label>Last booking day <input name="end" type="date" value="<%= values.end %>" min="<%= today %>" required></label>
+    <label class="full">One line for guests (optional) <input name="line" value="<%= values.line %>" maxlength="90"></label>
+    <fieldset>
+        <legend>Rooms in this offer</legend>
+        <% for (const [id, name] of Object.entries(roomTypes)) { %>
+        <label><input type="checkbox" name="rooms" value="<%= id %>" data-room="<%= name %>" data-usual="<%= prices[id] || "" %>"<% if (values.rooms.includes(id)) { %> checked<% } %>> <%= name %><% if (!prices[id]) { %> (no price yet)<% } %></label>
+        <% } %>
+    </fieldset>
+    <p class="says" data-example></p>
+    <p class="full"><button type="submit">Save offer</button></p>
+</form>
+<h2>All offers</h2>
+<div class="table">
+<% if (!offers.length) { %>
+    <p class="empty">No offers yet. The booking page shows the usual prices.</p>
+<% } else { %>
+    <table>
+        <thead><tr><th>Offer</th><th>Discount</th><th>Book between</th><th>Rooms</th><th>Now</th><th><span class="hidden">Change</span></th></tr></thead>
+        <tbody>
+        <% const dmy = (date) => date.split("-").reverse().join("-"); %>
+        <% for (const o of offers) { %>
+            <% const ended = o.end < today; %>
+            <tr>
+                <td><%= o.name %></td>
+                <td><%= offerCut(o) %></td>
+                <td><%= dmy(o.start) %> to <%= dmy(o.end) %></td>
+                <td><%= o.rooms.length === Object.keys(roomTypes).length ? "All rooms" : o.rooms.map((id) => roomTypes[id] || id).join(", ") %></td>
+                <td><span class="tag"><%= ended ? "Ended" : !o.active ? "Turned off" : o.start > today ? "Starts later" : "Running" %></span></td>
+                <td>
+                <% if (!ended) { %>
+                    <form method="post" action="/admin/offers/<%= o.id %>/<%= o.active ? "off" : "on" %>"><button type="submit" class="plain"><%= o.active ? "Turn off" : "Turn on" %></button></form>
+                <% } %>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+<% } %>
+</div>
+<%- include("partials/bottom") %>

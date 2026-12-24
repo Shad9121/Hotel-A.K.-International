@@ -10,6 +10,7 @@
 <article class="choice">
     <div class="room__media">
         <figure class="room__shot">
+            <% if (offer && prices[option.id] < usual[option.id]) { %><span class="offer-flag"><%= offerCut(offer) %></span><% } %>
             <% if (option.photo) { %>
             <%- include("../partials/photo", { name: option.photo, alt: isSample(option.photo) ? `Reference photo for the ${option.name}` : option.name }) %>
             <% } else { %>
@@ -31,8 +32,8 @@
         <dl class="facts">
             <div><dt>Guests per room</dt><dd><%- fill(option.guests, "To be confirmed") %></dd></div>
             <div><dt>Room size</dt><dd><%- fill(option.size, "To be confirmed") %></dd></div>
-            <div><dt>Price per night</dt><dd><%- fill(priceText(prices[option.id]), "To be confirmed") %></dd></div>
-            <div><dt>Total for <%= stay.nights %> <%= stay.nights === 1 ? "night" : "nights" %>, <%= stay.rooms %> <%= stay.rooms === 1 ? "room" : "rooms" %></dt><dd><%- fill(priceText(prices[option.id] * stay.nights * stay.rooms), "To be confirmed") %></dd></div>
+            <div><dt>Price per night</dt><dd><%- priceHtml(prices[option.id], usual[option.id]) %></dd></div>
+            <div><dt>Total for <%= stay.nights %> <%= stay.nights === 1 ? "night" : "nights" %>, <%= stay.rooms %> <%= stay.rooms === 1 ? "room" : "rooms" %></dt><dd><%- priceHtml(prices[option.id] * stay.nights * stay.rooms, usual[option.id] * stay.nights * stay.rooms) %></dd></div>
         </dl>
         <p><%= option.amenities || "Air conditioning, Wi-Fi, television and telephone. Facilities may differ from room to room." %></p>
         <div class="choice__pick">

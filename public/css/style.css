@@ -364,3 +364,43 @@ fieldset:disabled .button { background: var(--stone); color: var(--muted); curso
 @media (max-width: 75rem) { .choice { grid-template-columns: 1fr; gap: 1rem; } }
 @media (max-width: 60rem) { .book { grid-template-columns: 1fr; gap: 2.5rem; } .summary { position: static; } }
 @media (max-width: 40rem) { .book-fields { grid-template-columns: 1fr; } .book-hero { min-height: 20rem; } }
+
+/* Offers on the booking pages: struck prices, the strip, and the popup (the hotel's chandelier beside a bronze-framed note) */
+.old { margin-right: 0.3rem; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.room__shot .offer-flag { position: absolute; left: 0; top: 0; z-index: 1; padding: 0.35rem 0.9rem; background: var(--bronze); color: var(--white); font-weight: 700; }
+.offer-save { margin-bottom: 0.5rem; color: var(--bronze-dark); font-weight: 700; }
+.offer-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.5rem; margin-top: 2rem; padding: 0.85rem 1.25rem; border: 1px solid var(--bronze); background: #f4f0ea; }
+.offer-strip + .book-steps { margin-top: 1.5rem; }
+.offer-strip button { display: none; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--bronze-dark); font: 700 1rem/1.4 var(--body); font-size-adjust: 0.48; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
+.js .offer-strip button { display: block; }
+
+.offer { position: fixed; inset: 0; width: min(52rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 0; background: var(--white); color: var(--ink); }
+.offer[open] { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); animation: offer-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.offer::backdrop { background: rgb(12 10 8 / 0.68); }
+.offer:focus-visible { outline: none; }
+.offer__photo { position: relative; min-height: 100%; overflow: hidden; }
+.offer__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: offer-settle 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.offer__photo + .offer__body { grid-column: 2; }
+.offer__body { grid-column: 1 / -1; margin: 0.75rem; padding: 2rem 1.5rem 1.25rem; border: 1px solid var(--bronze); text-align: center; }
+.offer__close { position: absolute; top: 1.15rem; right: 1.15rem; z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: var(--white); color: var(--ink); cursor: pointer; }
+.offer h2 { margin: 0; padding-inline: 1.75rem; font-size: 1.5rem; overflow-wrap: anywhere; }
+.offer__cut { margin: 0.5rem 0 0.25rem; color: var(--bronze); font: 400 4.25rem/1.05 var(--display); white-space: nowrap; }
+.offer__cut .rs { font-family: var(--body); font-weight: 500; }
+.offer__when { font-size: 1.1rem; font-weight: 700; }
+.offer__line { margin-top: 0.25rem; color: var(--muted); overflow-wrap: anywhere; }
+.offer__rooms { margin: 1.25rem 0 0.5rem; padding: 0; border-top: 1px solid var(--line); list-style: none; text-align: left; font-variant-numeric: tabular-nums; }
+.offer__rooms li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.45rem; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.offer__rooms li span:last-child { font-weight: 700; white-space: nowrap; }
+.offer__note { color: var(--muted); font-size: 0.9375rem; }
+.offer .button { width: 100%; margin-top: 1.1rem; }
+.offer__later { min-height: 2.75rem; margin-top: 0.4rem; padding-inline: 1rem; border: 0; background: none; color: var(--muted); font: 500 1rem/1.3 var(--body); font-size-adjust: 0.48; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
+@keyframes offer-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes offer-settle { from { transform: scale(1.12); } }
+@media (max-width: 44rem) {
+    .offer[open] { display: block; }
+    .offer__photo { height: 7rem; min-height: 0; }
+    .offer__body { margin: 0.5rem; padding: 1.25rem 1rem 0.75rem; }
+    .offer__cut { font-size: 3rem; }
+    .offer__rooms { margin-top: 0.75rem; }
+    .offer__rooms li { padding-block: 0.35rem; }
+}

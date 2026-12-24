@@ -6,6 +6,7 @@ const { pool, logError } = require("../../db/pool");
 const { sameOrigin } = require("../admin/auth");
 const booking = require("./service");
 const { publicPrices, priceText } = require("../prices");
+const { publicOffer, offerPrice, offerCut, longDate, priceHtml } = require("../offers");
 
 const router = express.Router();
 const findRoom = (id) => hotel.rooms.options.find((room) => room.id === id);
@@ -19,7 +20,7 @@ const HOUR = 60 * 60 * 1000;
 const bookedRecently = (ip) => (recent.get(ip) || []).filter((time) => time > Date.now() - HOUR);
 
 const show = (res, view, locals, status = 200) => res.status(status).render(`book/${view}`, {
-    title: "Book your stay", page: "book", error: "", stay: null, room: null, showDate, stayQuery, ...locals,
+    title: "Book your stay", page: "book", error: "", stay: null, room: null, showDate, stayQuery, offerCut, longDate, priceHtml, ...locals,
 });
 
 router.use((req, res, next) => {
@@ -31,8 +32,17 @@ router.use((req, res, next) => {
 });
 router.use(express.urlencoded({ extended: false, limit: "10kb" }));
 router.use(sameOrigin);
+// "usual" is the price set for the room, "prices" is what a guest pays today.
+// The offer is only announced when it really lowers at least one price
+async function loadPrices(res) {
+    const usual = await publicPrices();
+    const offer = await publicOffer();
+    const prices = Object.fromEntries(Object.entries(usual).map(([type, price]) => [type, offerPrice(price, type, offer)]));
+    const lowers = Object.keys(usual).some((type) => prices[type] < usual[type]);
+    Object.assign(res.locals, { usual, prices, offer: lowers ? offer : null });
+}
 router.use(async (req, res, next) => {
-    res.locals.prices = await publicPrices();
+    await loadPrices(res);
     next();
 });
 
@@ -111,7 +121,7 @@ router.post("/confirm", async (req, res) => {
     const seenPrice = typeof req.body.price === "string" ? req.body.price : "";
     const made = await booking.createBooking(stay, room.id, checked.guest, requestKey, seenPrice);
     if (made?.priceChanged) {
-        res.locals.prices = await publicPrices();
+        await loadPrices(res);
         return reviewPage(res, stay, room, checked.guest, "The price of this room has just changed. Please check it and confirm again.", 409);
     }
     if (!made) return roomsPage(res, stay, `The ${room.name} is no longer free for these dates. Please choose again.`, 409);
@@ -126,7 +136,7 @@ router.get("/confirmed/:reference", async (req, res, next) => {
     const room = findRoom(found.type);
     const roomName = room ? room.name : found.type;
     const message = [`*Booking ${found.reference} – ${hotel.name}*`, `Name: ${found.name}`, `Room: ${roomName} x ${found.rooms}`,
-        `Arrive: ${found.arrive}`, `Leave: ${found.leave}`, ...(found.amount ? [`Amount: ${priceText(found.amount)}`] : [])].join("\n");
+        `Arrive: ${found.arrive}`, `Leave: ${found.leave}`, ...(found.offer ? [`Offer: ${found.offer}`] : []), ...(found.amount ? [`Amount: ${priceText(found.amount)}`] : [])].join("\n");
     show(res, "confirmed", {
         step: 5, found, roomName,
         whatsapp: `https://wa.me/${hotel.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`,

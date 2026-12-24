@@ -15,7 +15,7 @@
 <div class="app">
     <nav aria-label="Admin menu">
         <strong>A.K. International</strong>
-        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"]]) { %>
+        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["offers", "/admin/offers", "Offers"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"]]) { %>
         <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %></a>
         <% } %>
         <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offers and discounts – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.views { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 16px; background:#fff; border-bottom:1px solid var(--line); }
+.views button[aria-pressed="false"] { background:#fff; color:var(--ink); border-color:var(--line); }
+.views i { width:1px; align-self:stretch; background:var(--line); margin:0 6px; }
+.views span { margin-left:auto; color:var(--muted); }
+.app { min-height:calc(100vh - 64px); }
+iframe { display:block; width:100%; height:calc(100vh - 64px); border:0; background:#fff; margin:0 auto; }
+iframe.phone { width:390px; border-inline:1px solid var(--line); }
+.hint { margin-bottom:10px; }
+.offer-form fieldset { grid-column:1 / -1; border:0; display:flex; flex-wrap:wrap; gap:8px 20px; }
+.offer-form legend { font-weight:500; margin-bottom:6px; }
+.offer-form fieldset label { display:flex; gap:6px; align-items:center; font-weight:400; }
+.offer-form fieldset input { width:auto; }
+.offer-form .full { grid-column:1 / -1; }
+.says { grid-column:1 / -1; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="views">
+  <button type="button" data-view="admin" aria-pressed="true">1. Admin: Offers page</button>
+  <button type="button" data-view="booking" aria-pressed="false">2. Booking page</button>
+  <i></i>
+  <button type="button" data-style="a" aria-pressed="true">Popup A: photo card</button>
+  <button type="button" data-style="b" aria-pressed="false">Popup B: royal dark</button>
+  <i></i>
+  <button type="button" id="phone" aria-pressed="false">Mobile size</button>
+  <button type="button" id="again" class="plain">Show popup again</button>
+  <span>Prototype only. Offer and prices are samples, nothing is saved.</span>
+</div>
+
+<div class="app" data-panel="admin">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#">Dashboard</a><a href="#">Bookings</a><a href="#">Rooms</a><a href="#" aria-current="page">Offers</a><a href="#">Gallery</a><a href="#">Attendance</a>
+  </nav>
+  <main>
+    <p class="notice" role="status" id="notice" hidden></p>
+    <h1>Offers</h1>
+    <h2>Add an offer</h2>
+    <p class="hint">A running offer lowers the room price on the booking page and opens a popup there. Only one offer can run on any date.</p>
+    <form id="offer" class="panel offer-form">
+      <label>Offer name <input name="name" required maxlength="40" placeholder="New Year offer"></label>
+      <label>Discount in
+        <select name="kind"><option value="percent">Percent (%)</option><option value="rupees">Rupees (₹) per night</option></select>
+      </label>
+      <label>Discount <input name="amount" type="number" required min="1" step="1" inputmode="numeric"></label>
+      <label>First booking day <input name="start" type="date" required></label>
+      <label>Last booking day <input name="end" type="date" required></label>
+      <label class="full">One line for guests (optional) <input name="line" maxlength="90"></label>
+      <fieldset id="roomBoxes"><legend>Rooms in this offer</legend></fieldset>
+      <p class="says" id="says"></p>
+      <p class="full"><button type="submit">Save offer</button></p>
+    </form>
+    <h2>All offers</h2>
+    <div class="table"><table>
+      <thead><tr><th>Offer</th><th>Discount</th><th>Book between</th><th>Rooms</th><th>Now</th><th><span class="hidden">Change</span></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table></div>
+  </main>
+</div>
+
+<iframe data-panel="booking" title="Booking page preview" hidden></iframe>
+
+<script>
+const rooms = [
+  { id:"suite", name:"Suite Room", photo:"room-suite.webp", price:3500, text:"Our suite category. Ask us about its layout and whether it suits your stay." },
+  { id:"family", name:"Super Deluxe Family Room", photo:"samples/room-family.jpg", price:3000, text:"Travelling together? Tell us how many adults and children are coming." },
+  { id:"super-deluxe", name:"Super Deluxe Room", photo:"samples/room-super-deluxe.jpg", price:2500, text:"Ask us how it differs from the Deluxe Room before you choose." },
+  { id:"deluxe", name:"Deluxe Room", photo:"2-bed.jpeg", price:1800, text:"Send us your dates and we will confirm what this room includes." },
+  { id:"standard", name:"Standard Room", photo:"samples/room-standard.jpg", price:1200, text:"For a straightforward stay. Ask us about availability on your dates." },
+];
+const stay = { nights:2, rooms:1 };
+const day = add => new Date(Date.now() + add * 86400000).toLocaleDateString("en-CA", { timeZone:"Asia/Kolkata" });
+const today = day(0);
+const offers = [{ name:"New Year offer", kind:"percent", amount:15, start:today, end:day(7), line:"Welcome the New Year with us in Hazaribagh.", rooms:rooms.map(r => r.id), on:true }];
+let style = "a", seen = false, view = "admin";
+
+const $ = s => document.querySelector(s);
+const money = n => "₹" + n.toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const dmy = d => d.split("-").reverse().join("-");
+const long = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+const running = () => offers.find(o => o.on && o.start <= today && today <= o.end);
+const cut = o => o.kind === "percent" ? `${o.amount}% off` : `${money(o.amount)} off`;
+const price = (room, o) => !o || !o.rooms.includes(room.id) ? room.price
+  : Math.max(1, o.kind === "percent" ? Math.round(room.price * (100 - o.amount) / 100) : room.price - o.amount);
+const was = (now, before) => now < before
+  ? `<span class="hidden-text">Usual price </span><s class="old">${money(before)}</s> <span class="hidden-text">Offer price </span>${money(now)} + taxes`
+  : `${money(now)} + taxes`;
+
+const css = `
+.hidden-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.old { color:var(--muted); font-weight:500; margin-right:.3rem; }
+.room__shot { position:relative; }
+.flag { position:absolute; left:0; top:0; z-index:1; padding:.35rem .9rem; background:var(--bronze); color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
+.strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem 1.5rem; margin-top:2rem; padding:.85rem 1.25rem; border:1px solid var(--bronze); background:#f4f0ea; }
+.strip + .book-steps { margin-top:1.5rem; }
+.strip button { border:0; background:none; padding:0; font:700 1rem/1.4 var(--body); font-size-adjust:.48; color:var(--bronze-dark); text-decoration:underline; text-underline-offset:.3em; cursor:pointer; }
+.save-line { color:var(--bronze-dark); font-weight:700; }
+
+dialog.offer { position:fixed; inset:0; margin:auto; padding:0; border:0; width:min(52rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:auto; background:#fff; color:var(--ink); overscroll-behavior:contain; }
+dialog.offer::backdrop { background:rgb(12 10 8 / .68); }
+dialog.offer[open] { animation:rise .55s cubic-bezier(.16,1,.3,1) both; }
+@keyframes rise { from { opacity:0; transform:translateY(22px); } }
+.offer__close { position:absolute; right:.6rem; top:.6rem; z-index:2; display:grid; place-items:center; width:2.75rem; height:2.75rem; border:0; background:#fff; color:var(--ink); cursor:pointer; }
+.offer__body { padding:2.25rem 2.25rem 1.75rem; text-align:center; }
+.offer h2 { margin:0; font-size:1.5rem; }
+.offer__cut { margin:.5rem 0 .25rem; font:400 4.25rem/1.05 var(--display); color:var(--bronze); white-space:nowrap; }
+.offer__cut .rs { font-family:var(--body); font-weight:500; }
+.offer__when { font-size:1.1rem; font-weight:700; }
+.offer__line { color:var(--muted); margin-top:.25rem; }
+.offer__rooms { margin:1.25rem 0 .5rem; padding:0; list-style:none; border-top:1px solid var(--line); text-align:left; font-variant-numeric:tabular-nums; }
+.offer__rooms li { display:flex; justify-content:space-between; gap:1rem; padding:.5rem 0; border-bottom:1px solid var(--line); line-height:1.35; }
+.offer__rooms li span:last-child { white-space:nowrap; font-weight:700; }
+.offer__note { font-size:.9375rem; color:var(--muted); }
+.offer .button { width:100%; margin-top:1.1rem; }
+.offer__later { margin-top:.4rem; min-height:2.75rem; border:0; background:none; color:var(--muted); font:500 1rem/1.3 var(--body); font-size-adjust:.48; text-decoration:underline; text-underline-offset:.3em; cursor:pointer; }
+
+/* A: invitation card, the hotel's chandelier beside a bronze-framed note */
+.offer--a[open] { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1fr); }
+.offer--a .offer__photo { position:relative; overflow:hidden; min-height:100%; }
+.offer--a .offer__photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:settle 1.6s cubic-bezier(.16,1,.3,1) both; }
+@keyframes settle { from { transform:scale(1.12); } }
+.offer--a .offer__body { margin:.75rem; padding:2rem 1.5rem 1.25rem; border:1px solid var(--bronze); }
+.offer--a .offer__close { right:1.15rem; top:1.15rem; }
+
+/* B: royal dark, type only, double bronze frame */
+dialog.offer--b { width:min(33rem, calc(100% - 2rem)); background:var(--ink); color:#fff; }
+dialog.offer:focus-visible { outline:none; }
+.offer--b .offer__photo { display:none; }
+.offer--b .offer__body { margin:.6rem; border:1px solid #b7905a; outline:1px solid #b7905a; outline-offset:-6px; padding:3rem 2rem 1.5rem; }
+.offer--b .offer__cut { color:#dcb87f; font-size:5rem; }
+.offer--b .offer__line, .offer--b .offer__note, .offer--b .offer__later, .offer--b .old { color:#c5c2bd; }
+.offer--b .offer__rooms, .offer--b .offer__rooms li { border-color:#45413b; }
+.offer--b .offer__close { background:var(--ink); color:#fff; right:1.1rem; top:1.1rem; }
+
+@media (max-width:44rem) {
+  .offer--a[open] { display:block; }
+  .offer--a .offer__photo { min-height:0; height:7rem; }
+  .offer__rooms { margin-top:.75rem; }
+  .offer__rooms li { padding:.35rem 0; }
+  .offer__body { padding:1.5rem 1.25rem 1rem; }
+  .offer--a .offer__body { padding:1.25rem 1rem .75rem; margin:.5rem; }
+  .offer__cut, .offer--b .offer__cut { font-size:3rem; }
+}`;
+
+function popup(o) {
+  const list = rooms.filter(r => o.rooms.includes(r.id)).map(r => `<li><span>${r.name}</span><span><s class="old">${money(r.price)}</s> ${money(price(r, o))}</span></li>`).join("");
+  return `<dialog class="offer offer--${style}" aria-labelledby="offerName" tabindex="-1">
+    <button type="button" class="offer__close" data-close aria-label="Close offer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div class="offer__photo"><img src="../public/images/jhumar.jpeg" alt="The chandelier at Hotel A.K. International"></div>
+    <div class="offer__body">
+      <h2 id="offerName">${esc(o.name)}</h2>
+      <p class="offer__cut">${cut(o).replace("₹", '<span class="rs">₹</span>')}</p>
+      <p class="offer__when">Book by ${long(o.end)}</p>
+      ${o.line ? `<p class="offer__line">${esc(o.line)}</p>` : ""}
+      <ul class="offer__rooms">${list}</ul>
+      <p class="offer__note">Price per room per night. Taxes are extra.</p>
+      <button type="button" class="button" data-close>Book at offer price</button>
+      <button type="button" class="offer__later" data-close>Not now</button>
+    </div>
+  </dialog>`;
+}
+
+function booking() {
+  const o = running();
+  const picked = rooms.find(r => r.id === "deluxe");
+  const now = price(picked, o), total = now * stay.nights * stay.rooms, full = picked.price * stay.nights * stay.rooms;
+  const choices = rooms.map(r => `<article class="choice"><div class="room__media"><figure class="room__shot">${o && o.rooms.includes(r.id) ? `<span class="flag">${cut(o)}</span>` : ""}<img class="photo" src="../public/images/${r.photo}" alt="${r.name}"></figure></div>
+    <div><h3>${r.name}</h3><p>${r.text}</p>
+      <dl class="facts"><div><dt>Price per night</dt><dd>${was(price(r, o), r.price)}</dd></div>
+        <div><dt>Total for ${stay.nights} nights, ${stay.rooms} room</dt><dd>${was(price(r, o) * stay.nights * stay.rooms, r.price * stay.nights * stay.rooms)}</dd></div></dl>
+      <div class="choice__pick"><strong>2 rooms left</strong><a class="button" href="#">Select</a></div></div></article>`).join("");
+  return `<!DOCTYPE html><html class="js" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+  <link rel="stylesheet" href="../public/css/style.css"><style>${css}
+  .book-hero { background-image:linear-gradient(rgb(0 0 0 / .55), rgb(0 0 0 / .25) 45%, rgb(0 0 0 / .7)), url("../public/images/room-suite.webp"); }</style></head>
+  <body class="has-photo-top">
+  <header class="site-header"><div class="wrap site-header__row"><a class="brand" href="#"><img src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International"></a>
+    <nav class="site-nav" aria-label="Main"><a href="#">Home</a><a href="#">Facilities</a><a href="#">Gallery</a><a href="#">Contact</a><a class="site-nav__book" href="#">Check dates</a></nav></div></header>
+  <div class="book-hero"><div class="wrap"><h1>Book your stay</h1><p>Choose your dates and your room. It takes about two minutes.</p></div></div>
+  <div class="wrap">
+    ${o ? `<div class="strip"><span><strong>${esc(o.name)}: ${cut(o)}.</strong> Book by ${long(o.end)}.</span><button type="button" data-open>See offer</button></div>` : ""}
+    <ol class="book-steps"><li>1. Dates</li><li aria-current="step">2. Room</li><li>3. Your details</li><li>4. Review</li><li>5. Confirmed</li></ol>
+    <div class="book"><div><h2 id="choose" tabindex="-1">Choose a room</h2>${choices}</div>
+      <aside class="summary" aria-label="Your booking"><h2>Your booking</h2><dl class="facts">
+        <div><dt>Arrive</dt><dd>${dmy(day(3))}</dd></div><div><dt>Leave</dt><dd>${dmy(day(5))}</dd></div><div><dt>Nights</dt><dd>${stay.nights}</dd></div>
+        <div><dt>Room</dt><dd>${picked.name}</dd></div><div><dt>Price per night</dt><dd>${was(now, picked.price)}</dd></div><div><dt>Total</dt><dd>${was(total, full)}</dd></div>
+      </dl>${total < full ? `<p class="save-line">You save ${money(full - total)} with ${esc(o.name)}.</p>` : ""}<p class="book-note">Taxes are extra and are added at the hotel.</p></aside></div></div>
+  ${o ? popup(o) : ""}</body></html>`;
+}
+
+// The popup opens by itself once per visit; after that the strip brings it back
+function renderBooking(open) {
+  const frame = $('[data-panel="booking"]');
+  frame.onload = () => {
+    const doc = frame.contentDocument, box = doc.querySelector("dialog");
+    if (!box) return;
+    const openBox = () => { box.showModal(); box.focus(); };
+    doc.querySelector("[data-open]").onclick = openBox;
+    box.querySelectorAll("[data-close]").forEach(b => b.onclick = () => box.close());
+    box.onclick = e => { if (e.target === box) box.close(); };
+    if (open || !seen) { seen = true; setTimeout(openBox, 350); }
+  };
+  frame.srcdoc = booking();
+}
+
+function show(next, open) {
+  view = next;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === next));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== next);
+  if (next === "booking") renderBooking(open);
+}
+
+/* Admin side */
+const form = $("#offer");
+$("#roomBoxes").insertAdjacentHTML("beforeend", rooms.map(r => `<label><input type="checkbox" name="rooms" value="${r.id}" checked> ${r.name}</label>`).join(""));
+form.start.value = form.start.min = today;
+form.end.value = day(7);
+form.amount.value = 15;
+
+const read = () => ({ ...Object.fromEntries(new FormData(form)), name:form.elements.name.value.trim(), amount:Number(form.amount.value),
+  rooms:new FormData(form).getAll("rooms"), on:true });
+const clash = o => offers.find(x => x !== o && x.on && o.start <= x.end && x.start <= o.end);
+
+function says() {
+  const o = read(), sample = rooms.find(r => r.id === o.rooms[0]);
+  $("#says").textContent = sample && o.amount > 0 ? `Example: ${sample.name} will show ${money(price(sample, o))} instead of ${money(sample.price)} per night.` : "";
+}
+
+function note(text) { $("#notice").textContent = text; $("#notice").hidden = false; $("#notice").scrollIntoView({ block:"nearest" }); }
+
+function list() {
+  $("#list").innerHTML = offers.map((o, i) => {
+    const now = !o.on ? "Turned off" : o.end < today ? "Ended" : o.start > today ? "Starts later" : "Running";
+    return `<tr><td>${esc(o.name)}</td><td>${cut(o)}</td><td>${dmy(o.start)} to ${dmy(o.end)}</td><td>${o.rooms.length === rooms.length ? "All rooms" : o.rooms.length + " of " + rooms.length}</td>
+      <td><span class="tag">${now}</span></td><td><button type="button" class="plain" data-toggle="${i}">${o.on ? "Turn off" : "Turn on"}</button></td></tr>`;
+  }).join("");
+}
+
+form.addEventListener("input", says);
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const o = read();
+  const limit = o.kind === "percent" ? 90 : Math.min(...rooms.filter(r => o.rooms.includes(r.id)).map(r => r.price)) - 1;
+  if (!o.name) return note("Enter a name for the offer.");
+  if (!o.rooms.length) return note("Tick at least one room.");
+  if (o.amount > limit) return note(o.kind === "percent" ? "Percent discount can be at most 90." : `The rupee discount must be less than the cheapest ticked room, so at most ${money(limit)}.`);
+  if (o.end < o.start) return note("The last booking day is before the first one. Check the dates.");
+  if (clash(o)) return note(`"${clash(o).name}" already runs on these dates. Turn it off first, or choose other dates.`);
+  offers.unshift(o);
+  seen = false;
+  list();
+  note("Offer saved. Open the booking page to see it.");
+});
+$("#list").addEventListener("click", e => {
+  const b = e.target.closest("[data-toggle]");
+  if (!b) return;
+  const o = offers[b.dataset.toggle];
+  if (!o.on && clash(o)) return note(`"${clash(o).name}" already runs on these dates. Turn it off first.`);
+  o.on = !o.on;
+  seen = false;
+  list();
+  note(o.on ? `${o.name} is on again.` : `${o.name} is off. The booking page shows usual prices and no popup.`);
+});
+
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+document.querySelectorAll("[data-style]").forEach(b => b.addEventListener("click", () => {
+  style = b.dataset.style;
+  document.querySelectorAll("[data-style]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  show("booking", true);
+}));
+$("#phone").addEventListener("click", e => {
+  const on = $("iframe").classList.toggle("phone");
+  e.target.setAttribute("aria-pressed", on);
+  show("booking", true);
+});
+$("#again").addEventListener("click", () => show("booking", true));
+
+list(); says();
+const hash = location.hash.slice(1);
+if (hash === "a" || hash === "b") document.querySelector(`[data-style="${hash}"]`).click();
+else { seen = hash === "page"; show(hash === "booking" || hash === "page" ? "booking" : "admin"); }
+</script>
+</body>
+</html>

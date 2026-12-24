@@ -12,6 +12,7 @@
     <div><dt>Arrive</dt><dd><%= found.arrive %></dd></div>
     <div><dt>Leave</dt><dd><%= found.leave %></dd></div>
     <div><dt>Guests</dt><dd><%= found.adults %> adults<% if (found.children) { %>, <%= found.children %> children<% } %></dd></div>
+    <% if (found.offer) { %><div><dt>Offer</dt><dd><%= found.offer %></dd></div><% } %>
     <% if (found.amount) { %><div><dt>Amount</dt><dd><%= priceText(found.amount) %></dd></div><% } %>
     <div><dt>Check-in from</dt><dd><%- fill(hotel.checkIn, "To be confirmed") %></dd></div>
 </dl>

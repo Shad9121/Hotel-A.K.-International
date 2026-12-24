@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-23T20:42:23.416Z",
         "reason": "False positive: light grey text sits on the dark ink page background, not on white"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design-previews/offer.html"
+        ],
+        "createdAt": "2026-12-24T20:57:44.299Z",
+        "reason": "False positive: table cells get 10px 14px padding from the linked public/css/admin.css"
       }
     ]
   }

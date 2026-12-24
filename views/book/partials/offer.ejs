@@ -1,0 +1,26 @@
+<%# The running offer: a slim strip on the page, and a popup that opens once per visit on the first two steps %>
+<div class="offer-strip">
+    <p><strong><%= offer.name %>: <%= offerCut(offer) %>.</strong> Book by <%= longDate(offer.end) %>.</p>
+    <button type="button" data-offer-open>See offer</button>
+</div>
+<dialog class="offer" aria-labelledby="offer-name" tabindex="-1" data-offer="<%= offer.id %>"<% if (step <= 2) { %> data-auto<% } %>>
+    <button type="button" class="offer__close" data-offer-close aria-label="Close offer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <% const picture = findPhoto("jhumar"); %>
+    <% if (picture) { %><div class="offer__photo"><img src="<%= picture %>" alt="The chandelier at <%= hotel.name %>"></div><% } %>
+    <div class="offer__body">
+        <h2 id="offer-name"><%= offer.name %></h2>
+        <p class="offer__cut"><% if (offer.kind === "rupees") { %><span class="rs">₹</span><%= offer.amount.toLocaleString("en-IN") %> off<% } else { %><%= offerCut(offer) %><% } %></p>
+        <p class="offer__when">Book by <%= longDate(offer.end) %></p>
+        <% if (offer.line) { %><p class="offer__line"><%= offer.line %></p><% } %>
+        <ul class="offer__rooms">
+            <% hotel.rooms.options.forEach((option) => { %>
+            <% if (prices[option.id] < usual[option.id]) { %>
+            <li><span><%= option.name %></span><span><s class="old">₹<%= usual[option.id].toLocaleString("en-IN") %></s> ₹<%= prices[option.id].toLocaleString("en-IN") %></span></li>
+            <% } %>
+            <% }) %>
+        </ul>
+        <p class="offer__note">Price per room per night. Taxes are extra.</p>
+        <button type="button" class="button" data-offer-close>Book at offer price</button>
+        <button type="button" class="offer__later" data-offer-close>Not now</button>
+    </div>
+</dialog>

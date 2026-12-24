@@ -236,3 +236,20 @@ if (photoForm) {
         button.textContent = "Add photo";
     });
 }
+
+// Offers: shows what one room will cost while the discount is being typed
+const offerForm = document.querySelector(".offer-form");
+
+if (offerForm) {
+    const rupees = (amount) => `₹${amount.toLocaleString("en-IN")}`;
+    const example = () => {
+        const room = offerForm.querySelector("input[name='rooms']:checked:not([data-usual=''])");
+        const amount = Math.floor(Number(offerForm.elements.amount.value));
+        const usual = Number(room?.dataset.usual);
+        const now = offerForm.elements.kind.value === "percent" ? Math.round(usual * (100 - amount) / 100) : usual - amount;
+        offerForm.querySelector("[data-example]").textContent = room && amount > 0 && now >= 1
+            ? `Example: ${room.dataset.room} will show ${rupees(now)} instead of ${rupees(usual)} per night.` : "";
+    };
+    offerForm.addEventListener("input", example);
+    example();
+}

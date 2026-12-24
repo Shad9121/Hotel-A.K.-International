@@ -119,3 +119,12 @@ button:disabled { opacity:.5; cursor:default; }
     .day-table .mark { display:grid; grid-template-columns:repeat(4, 1fr); }
     .day-table .mark button { min-width:0; padding:11px 2px; }
 }
+
+/* Offers */
+.offer-form fieldset { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 20px; border:0; }
+.offer-form legend { font-weight:500; margin-bottom:6px; }
+.offer-form fieldset label { display:flex; gap:6px; align-items:center; font-weight:400; }
+.offer-form fieldset input { width:auto; }
+.offer-form .full, .offer-form .says { grid-column:1 / -1; }
+.says { color:var(--muted); }
+.says:empty { display:none; }

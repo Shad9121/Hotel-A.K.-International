@@ -189,3 +189,38 @@ topics.forEach((button) => button.addEventListener("click", () => showTopic(butt
 if (topics.length) {
     showTopic(topics[0]);
 }
+
+// Offer popup on the booking pages: opens by itself once per visit, the strip opens it again
+const offer = document.querySelector("dialog.offer");
+
+if (offer) {
+    // The box itself takes the focus, so no button looks chosen before the guest does anything
+    const openOffer = () => {
+        offer.showModal();
+        offer.focus();
+    };
+    document.querySelector("[data-offer-open]").addEventListener("click", openOffer);
+    offer.addEventListener("click", (event) => {
+        const box = offer.getBoundingClientRect();
+        // A tap on the dark area around the box closes it
+        const outside = event.target === offer && (event.clientX < box.left || event.clientX > box.right
+            || event.clientY < box.top || event.clientY > box.bottom);
+        if (outside || event.target.closest("[data-offer-close]")) {
+            offer.close();
+        }
+    });
+
+    // Storage can be switched off in private windows: then the popup opens on each of these pages
+    let seen = "";
+    try {
+        seen = sessionStorage.getItem("offer-seen");
+    } catch {}
+    if (offer.hasAttribute("data-auto") && seen !== offer.dataset.offer) {
+        setTimeout(() => {
+            openOffer();
+            try {
+                sessionStorage.setItem("offer-seen", offer.dataset.offer);
+            } catch {}
+        }, 350);
+    }
+}

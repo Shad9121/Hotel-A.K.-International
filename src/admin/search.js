@@ -48,12 +48,12 @@ const cell = (value, asText = false) => {
 
 function toCsv(bookings, { roomTypes, statuses, idTypes }) {
     const head = ["Booking no", "Guest", "Phone", "Room", "Room type", "Check-in", "Check-out", "Nights", "Adults", "Children",
-        "Status", "Source", "City", "Email", "Address", "ID type", "Arrival time", "Note", "Price per night", "Amount before tax"];
+        "Status", "Source", "City", "Email", "Address", "ID type", "Arrival time", "Note", "Price per night", "Amount before tax", "Offer"];
     const rows = bookings.map((b) => [
         cell(b.reference), cell(b.guest_name), cell(b.phone, true), cell(b.room), cell(roomTypes[b.type] || b.type),
         cell(b.check_in), cell(b.check_out), cell(b.nights), cell(b.adults), cell(b.children), cell(statuses[b.status]),
         cell(b.reference ? "Website" : "Front desk"), cell(b.city), cell(b.email), cell(b.address),
-        cell(idTypes[b.id_type]), cell(b.arrival_time), cell(b.note), cell(b.price_per_night), cell(b.amount),
+        cell(idTypes[b.id_type]), cell(b.arrival_time), cell(b.note), cell(b.price_per_night), cell(b.amount), cell(b.offer_name),
     ]);
     // The mark at the start tells Excel the file is UTF-8, so Hindi names show correctly
     return `\uFEFF${[head.map((name) => cell(name)), ...rows].map((row) => row.join(",")).join("\r\n")}`;

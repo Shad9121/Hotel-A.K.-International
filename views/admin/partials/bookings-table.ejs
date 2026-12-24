@@ -21,7 +21,7 @@
                 <td><%= b.check_in %></td>
                 <td><%= b.check_out %></td>
                 <td><%= b.adults %><% if (b.children) { %> + <%= b.children %> child<% } %></td>
-                <td><%= priceText(b.amount) || "Not set" %></td>
+                <td><%= priceText(b.amount) || "Not set" %><% if (b.offer_name) { %><small><%= b.offer_name %></small><% } %></td>
                 <td><span class="tag"><%= statuses[b.status] %></span></td>
                 <td class="actions">
                 <% if (b.status === "booked") { %>
