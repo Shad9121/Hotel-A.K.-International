@@ -1,0 +1,21 @@
+        </div>
+        <% if (stay) { %>
+        <aside class="summary" aria-label="Your booking">
+            <h2>Your booking</h2>
+            <dl class="facts">
+                <div><dt>Arrive</dt><dd><%= showDate(stay.arrive) %></dd></div>
+                <div><dt>Leave</dt><dd><%= showDate(stay.leave) %></dd></div>
+                <div><dt>Nights</dt><dd><%= stay.nights %></dd></div>
+                <div><dt>Guests</dt><dd><%= stay.adults %> adults<% if (stay.children) { %>, <%= stay.children %> children<% } %></dd></div>
+                <div><dt>Rooms</dt><dd><%= stay.rooms %></dd></div>
+                <% if (room) { %>
+                <div><dt>Room</dt><dd><%= room.name %></dd></div>
+                <div><dt>Price</dt><dd><%- fill(room.price, "To be confirmed") %></dd></div>
+                <% } %>
+            </dl>
+            <a class="text-link" href="/book?adults=<%= stay.adults %>">Start again</a>
+        </aside>
+        <% } %>
+    </div>
+</div>
+<%- include("../../partials/footer") %>

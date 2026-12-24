@@ -3,6 +3,7 @@ const express = require("express");
 const hotel = require("../../data/hotel");
 const { pool, transaction, logError } = require("../../db/pool");
 const auth = require("./auth");
+const { idTypes } = require("../booking/service");
 
 const router = express.Router();
 const roomTypes = Object.fromEntries(hotel.rooms.options.map((room) => [room.id, room.name]));
@@ -38,7 +39,7 @@ router.use((req, res, next) => {
         "X-Robots-Tag": "noindex, nofollow",
         "Referrer-Policy": "same-origin",
     });
-    Object.assign(res.locals, { roomTypes, conditions, statuses, admin: null, page: "", notice: messages[req.query.msg] || "" });
+    Object.assign(res.locals, { roomTypes, conditions, statuses, idTypes, admin: null, page: "", notice: messages[req.query.msg] || "" });
     if (!pool) {
         return res.status(503).render("admin/message", { heading: "Admin panel unavailable", text: "The database is not set up on this server." });
     }
@@ -86,8 +87,10 @@ router.post("/logout", async (req, res) => {
 const bookingList = async (where, order = "b.check_in, b.id") => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room,
             to_char(b.check_in, 'DD-MM-YYYY') AS check_in, to_char(b.check_out, 'DD-MM-YYYY') AS check_out,
-            b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in
+            b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in,
+            o.reference, o.email, o.city, o.address, o.arrival_time, o.id_type
      FROM bookings b JOIN rooms r ON r.id = b.room_id
+     LEFT JOIN online_bookings o ON o.id = b.online_booking_id
      WHERE ${where} ORDER BY ${order} LIMIT 200`)).rows;
 
 const roomList = async () => (await pool.query(
@@ -107,6 +110,7 @@ router.get("/", async (req, res) => {
     res.render("admin/dashboard", {
         page: "dashboard",
         counts,
+        website: await bookingList("b.status = 'booked' AND o.id IS NOT NULL", "b.created_at DESC, b.id DESC"),
         arrivals: await bookingList(`b.status = 'booked' AND b.check_in <= ${TODAY} AND b.check_out > ${TODAY}`),
         departures: await bookingList(`b.status = 'checked_in' AND b.check_out <= ${TODAY}`, "b.check_out, b.id"),
     });

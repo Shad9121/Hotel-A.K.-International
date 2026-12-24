@@ -332,3 +332,35 @@ fieldset:disabled .button { background: var(--stone); color: var(--muted); curso
     html { scroll-behavior: auto; }
     *, *::before { animation: none !important; transition: none !important; }
 }
+
+/* Booking pages (/book) */
+.book-hero { display: flex; align-items: flex-end; min-height: 26rem; color: var(--white); background: linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0.7)), url("/images/room-suite.webp") center / cover; }
+.book-hero .wrap { padding-block: 3rem; }
+.book-hero p { max-width: 34rem; margin-top: 0.5rem; font-size: 1.2rem; }
+.book-steps { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 2.5rem 0; padding: 0 0 0.75rem; border-bottom: 1px solid var(--line); list-style: none; color: var(--muted); }
+.book-steps [aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline 2px var(--bronze); text-underline-offset: 0.5em; }
+.book { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem; align-items: start; padding-bottom: 5rem; }
+.book--single { grid-template-columns: minmax(0, 52rem); }
+.book h2 { margin-bottom: 1.5rem; font-size: 1.9rem; }
+.book-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.book-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+.book-fields .book-actions { margin-top: 0.5rem; }
+.book-back { padding: 0.6rem 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.form-error { margin-bottom: 1.5rem; padding: 0.75rem 1rem; border: 1px solid #a32a1f; color: #a32a1f; font-weight: 700; }
+.book-note { margin-bottom: 1.5rem; color: var(--muted); }
+.book-ref { margin-top: 0.5rem; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.choice { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2rem; align-items: start; padding-block: 2rem; border-top: 1px solid var(--line); }
+.choice h3 { font-size: 1.6rem; }
+.choice p { margin-top: 0.35rem; color: var(--muted); line-height: 1.5; }
+.choice .facts { margin-block: 1rem; }
+.choice .facts div { padding-block: 0.4rem; }
+.choice__caption { font-size: 0.9375rem; }
+.choice__pick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+.button--off, .button--off:hover { background: var(--stone); color: var(--muted); cursor: not-allowed; }
+.summary { position: sticky; top: 1rem; padding: 1.5rem; border: 1px solid var(--line); }
+.summary h2 { margin: 0; font-size: 1.35rem; }
+.summary .facts { margin-block: 1rem; }
+
+@media (max-width: 75rem) { .choice { grid-template-columns: 1fr; gap: 1rem; } }
+@media (max-width: 60rem) { .book { grid-template-columns: 1fr; gap: 2.5rem; } .summary { position: static; } }
+@media (max-width: 40rem) { .book-fields { grid-template-columns: 1fr; } .book-hero { min-height: 20rem; } }

@@ -4,7 +4,7 @@
   "description": "a full stack web app for hotel ak international",
   "main": "index.js",
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "start": "node index.js",
     "setup": "node scripts/setup.js",
     "migrate": "node db/migrate.js",

@@ -24,7 +24,7 @@ describe("admin panel", { skip: !testDatabaseUrl() && "set TEST_DATABASE_URL to 
         await migrate(testDatabaseUrl());
         db = new Client({ connectionString: testDatabaseUrl() });
         await db.connect();
-        await db.query("TRUNCATE bookings, rooms, admin_sessions, admins RESTART IDENTITY CASCADE");
+        await db.query("TRUNCATE bookings, online_bookings, rooms, admin_sessions, admins RESTART IDENTITY CASCADE");
         await db.query("INSERT INTO admins (username, password_hash) VALUES ('owner', $1)", [await hashPassword("a-test-password")]);
         server = await startServer({ DATABASE_URL: testDatabaseUrl() });
     });

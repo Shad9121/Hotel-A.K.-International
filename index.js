@@ -6,6 +6,7 @@ const hotel = require("./data/hotel");
 const { fill, findPhoto, usesSamplePhotos } = require("./data/viewHelpers");
 const { pool, logError } = require("./db/pool");
 const adminPanel = require("./src/admin/routes");
+const bookingPages = require("./src/booking/routes");
 
 const app = express();
 const port = process.env.PORT || 1000;
@@ -75,6 +76,7 @@ app.post("/contact", express.urlencoded({ extended: false }), (req, res) => {
 });
 
 app.use("/admin", adminPanel);
+app.use("/book", bookingPages);
 
 app.get("/health", async (req, res) => {
     if (!pool) {

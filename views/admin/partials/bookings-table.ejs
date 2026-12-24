@@ -7,7 +7,15 @@
         <tbody>
         <% for (const b of list) { %>
             <tr>
-                <td><%= b.guest_name %><% if (b.note) { %><small><%= b.note %></small><% } %></td>
+                <td>
+                    <%= b.guest_name %>
+                    <% if (b.reference) { %>
+                    <small><span class="tag">Website</span> <%= b.reference %></small>
+                    <small><%= [b.city, b.address, b.email].filter(Boolean).join(" · ") %></small>
+                    <small><%= idTypes[b.id_type] %><% if (b.arrival_time) { %> · arrives <%= b.arrival_time %><% } %></small>
+                    <% } %>
+                    <% if (b.note) { %><small><%= b.note %></small><% } %>
+                </td>
                 <td><a href="tel:<%= b.phone.replace(/[^\d+]/g, "") %>"><%= b.phone %></a></td>
                 <td><%= b.room %></td>
                 <td><%= b.check_in %></td>

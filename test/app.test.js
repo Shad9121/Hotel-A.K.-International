@@ -24,6 +24,11 @@ describe("without a database", () => {
         assert.strictEqual((await fetch(`${server.base}/admin`)).status, 503);
     });
 
+    test("/book falls back to the enquiry form, keeping the dates", async () => {
+        const res = await fetch(`${server.base}/book?arrive=2027-01-10&leave=2027-01-12&guests=2`, { redirect: "manual" });
+        assert.strictEqual(res.headers.get("location"), "/contact?arrive=2027-01-10&leave=2027-01-12&guests=2");
+    });
+
     test("the contact form sends the guest to WhatsApp with their details", async () => {
         const res = await fetch(`${server.base}/contact`, {
             method: "POST",

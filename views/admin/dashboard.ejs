@@ -6,6 +6,8 @@
     <div class="card"><b><%= counts.departures %></b><span>Due to check out</span></div>
     <div class="card"><b><%= counts.free %></b><span>Rooms free today</span></div>
 </div>
+<h2>Website bookings</h2>
+<%- include("partials/bookings-table", { list: website, empty: "No upcoming bookings from the website." }) %>
 <h2>Arrivals</h2>
 <%- include("partials/bookings-table", { list: arrivals, empty: "No one is waiting to check in." }) %>
 <h2>Check-outs due</h2>

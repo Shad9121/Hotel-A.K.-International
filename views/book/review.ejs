@@ -1,0 +1,25 @@
+<%- include("partials/top") %>
+<h2>Check your details</h2>
+<dl class="facts">
+    <div><dt>Name</dt><dd><%= guest.name %></dd></div>
+    <div><dt>WhatsApp number</dt><dd><%= guest.phone %></dd></div>
+    <% if (guest.email) { %><div><dt>Email</dt><dd><%= guest.email %></dd></div><% } %>
+    <div><dt>City</dt><dd><%= guest.city %></dd></div>
+    <% if (guest.address) { %><div><dt>Address</dt><dd><%= guest.address %></dd></div><% } %>
+    <% if (guest.arrivalTime) { %><div><dt>Arrival time</dt><dd><%= guest.arrivalTime %></dd></div><% } %>
+    <div><dt>ID at check-in</dt><dd><%= idTypes[guest.idType] %></dd></div>
+    <% if (guest.note) { %><div><dt>Note</dt><dd><%= guest.note %></dd></div><% } %>
+</dl>
+<p class="book-note">Online payment is not available yet, so you will not be charged now.</p>
+<div class="book-actions">
+    <form method="post" action="/book/confirm">
+        <%- include("partials/hidden") %>
+        <input type="hidden" name="requestKey" value="<%= requestKey %>">
+        <button class="button" type="submit">Confirm booking</button>
+    </form>
+    <form method="post" action="/book/details">
+        <%- include("partials/hidden") %>
+        <button class="book-back" type="submit">Change details</button>
+    </form>
+</div>
+<%- include("partials/bottom") %>

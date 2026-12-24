@@ -1,0 +1,49 @@
+<%- include("partials/top") %>
+<h2>Choose a room</h2>
+<% if (!Object.values(free).some((count) => count >= stay.rooms)) { %>
+<p class="book-note">No room can be booked online for these dates. Try other dates, or <a class="text-link" href="/contact?arrive=<%= stay.arrive %>&amp;leave=<%= stay.leave %>">contact the hotel</a>.</p>
+<% } %>
+<% hotel.rooms.options.forEach((option) => { %>
+<% const left = free[option.id] || 0; %>
+<% const isSample = (name) => (findPhoto(name) || "").startsWith("/images/samples/"); %>
+<% const extra = (option.more || []).filter((name) => findPhoto(name) && (isSample(option.photo) || !isSample(name))); %>
+<article class="choice">
+    <div class="room__media">
+        <figure class="room__shot">
+            <% if (option.photo) { %>
+            <%- include("../partials/photo", { name: option.photo, alt: isSample(option.photo) ? `Reference photo for the ${option.name}` : option.name }) %>
+            <% } else { %>
+            <div class="room__soon">Photo coming soon</div>
+            <% } %>
+        </figure>
+        <% if (extra.length) { %>
+        <div class="room__thumbs">
+            <% [option.photo, ...extra].forEach((name, index) => { %>
+            <button type="button" aria-pressed="<%= index === 0 %>" aria-label="Show photo <%= index + 1 %> of <%= extra.length + 1 %>"><img src="<%= findPhoto(name) %>" alt="" loading="lazy"></button>
+            <% }) %>
+        </div>
+        <% } %>
+        <% if (isSample(option.photo)) { %><p class="choice__caption">Reference photo, not the actual room</p><% } %>
+    </div>
+    <div>
+        <h3><%= option.name %></h3>
+        <p><%= option.text %></p>
+        <dl class="facts">
+            <div><dt>Guests per room</dt><dd><%- fill(option.guests, "To be confirmed") %></dd></div>
+            <div><dt>Room size</dt><dd><%- fill(option.size, "To be confirmed") %></dd></div>
+            <div><dt>Price per night</dt><dd><%- fill(option.price, "To be confirmed") %></dd></div>
+        </dl>
+        <p><%= option.amenities || "Air conditioning, Wi-Fi, television and telephone. Facilities may differ from room to room." %></p>
+        <div class="choice__pick">
+            <strong><%= left ? `${left} ${left === 1 ? "room" : "rooms"} left` : "Full on these dates" %></strong>
+            <% if (left >= stay.rooms) { %>
+            <a class="button" href="/book/details?<%= stayQuery(stay) %>&amp;type=<%= option.id %>">Select</a>
+            <% } else { %>
+            <span class="button button--off" aria-disabled="true"><%= left ? "Not enough rooms" : "Not available" %></span>
+            <% } %>
+        </div>
+    </div>
+</article>
+<% }) %>
+<div class="book-actions"><a class="text-link" href="/book?adults=<%= stay.adults %>">Change dates</a></div>
+<%- include("partials/bottom") %>

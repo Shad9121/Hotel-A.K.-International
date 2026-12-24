@@ -1,0 +1,13 @@
+<%- include("partials/top") %>
+<h2>When are you coming?</h2>
+<form method="get" action="/book/rooms" class="book-fields">
+    <div class="field"><label for="arrive">Arrive</label><input id="arrive" name="arrive" type="date" required value="<%= values.arrive %>"></div>
+    <div class="field"><label for="leave">Leave</label><input id="leave" name="leave" type="date" required value="<%= values.leave %>"></div>
+    <div class="field"><label for="adults">Adults</label><input id="adults" name="adults" type="number" required min="1" max="<%= limits.adults %>" value="<%= values.adults || 2 %>"></div>
+    <div class="field"><label for="children">Children</label><input id="children" name="children" type="number" min="0" max="<%= limits.children %>" value="<%= values.children || 0 %>"></div>
+    <div class="field"><label for="rooms">Number of rooms</label>
+        <select id="rooms" name="rooms"><% for (let n = 1; n <= limits.rooms; n++) { %><option<% if (n === values.rooms) { %> selected<% } %>><%= n %></option><% } %></select>
+    </div>
+    <div class="book-actions field--wide"><button class="button" type="submit">See rooms</button></div>
+</form>
+<%- include("partials/bottom") %>

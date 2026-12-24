@@ -1,0 +1,23 @@
+<%- include("partials/top") %>
+<h2>Who is staying?</h2>
+<form method="post" action="/book/review" class="book-fields">
+    <%- include("partials/hidden") %>
+    <div class="field field--wide"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="100" value="<%= values.name || "" %>"></div>
+    <div class="field"><label for="phone">WhatsApp number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="20" value="<%= values.phone || "" %>"></div>
+    <div class="field"><label for="email">Email <small>(optional)</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="100" value="<%= values.email || "" %>"></div>
+    <div class="field"><label for="city">City you are coming from</label><input id="city" name="city" autocomplete="address-level2" required maxlength="80" value="<%= values.city || "" %>"></div>
+    <div class="field"><label for="arrivalTime">Expected arrival time <small>(optional)</small></label><input id="arrivalTime" name="arrivalTime" type="time" value="<%= values.arrivalTime || "" %>"></div>
+    <div class="field field--wide"><label for="address">Address <small>(optional)</small></label><input id="address" name="address" autocomplete="street-address" maxlength="200" value="<%= values.address || "" %>"></div>
+    <div class="field field--wide"><label for="idType">ID you will show at check-in</label>
+        <select id="idType" name="idType" required>
+            <option value="">Choose one</option>
+            <% for (const [id, label] of Object.entries(idTypes)) { %><option value="<%= id %>"<% if (values.idType === id) { %> selected<% } %>><%= label %></option><% } %>
+        </select>
+    </div>
+    <div class="field field--wide"><label for="note">Anything we should know? <small>(optional)</small></label><textarea id="note" name="note" rows="3" maxlength="500"><%= values.note || "" %></textarea></div>
+    <div class="book-actions field--wide">
+        <button class="button" type="submit">Review booking</button>
+        <a class="text-link" href="/book/rooms?<%= stayQuery(stay) %>">Back to rooms</a>
+    </div>
+</form>
+<%- include("partials/bottom") %>

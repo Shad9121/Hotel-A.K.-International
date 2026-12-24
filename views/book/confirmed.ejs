@@ -1,0 +1,21 @@
+<%- include("partials/top") %>
+<% if (found.cancelled) { %>
+<h2>This booking was cancelled</h2>
+<p>Please call the hotel on <%= hotel.phone %> if this is a mistake.</p>
+<% } else { %>
+<h2>Thank you, <%= found.name %></h2>
+<p>Your booking is confirmed. Keep this booking number:</p>
+<% } %>
+<p class="book-ref"><%= found.reference %></p>
+<dl class="facts">
+    <div><dt>Room</dt><dd><%= roomName %> × <%= found.rooms %></dd></div>
+    <div><dt>Arrive</dt><dd><%= found.arrive %></dd></div>
+    <div><dt>Leave</dt><dd><%= found.leave %></dd></div>
+    <div><dt>Guests</dt><dd><%= found.adults %> adults<% if (found.children) { %>, <%= found.children %> children<% } %></dd></div>
+    <div><dt>Check-in from</dt><dd><%- fill(hotel.checkIn, "To be confirmed") %></dd></div>
+</dl>
+<div class="book-actions">
+    <% if (!found.cancelled) { %><a class="button" href="<%= whatsapp %>" target="_blank" rel="noopener">Send a copy on WhatsApp</a><% } %>
+    <a class="text-link" href="/">Back to home</a>
+</div>
+<%- include("partials/bottom") %>

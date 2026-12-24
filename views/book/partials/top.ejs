@@ -1,0 +1,16 @@
+<%- include("../../partials/header", { photoTop: true }) %>
+<div class="book-hero">
+    <div class="wrap">
+        <h1>Book your stay</h1>
+        <p>Choose your dates and your room. It takes about two minutes.</p>
+    </div>
+</div>
+<div class="wrap">
+    <ol class="book-steps">
+        <% ["Dates", "Room", "Your details", "Review", "Confirmed"].forEach((label, index) => { %>
+        <li<% if (index + 1 === step) { %> aria-current="step"<% } %>><%= index + 1 %>. <%= label %></li>
+        <% }) %>
+    </ol>
+    <div class="book<% if (!stay) { %> book--single<% } %>">
+        <div>
+            <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>

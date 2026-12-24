@@ -10,3 +10,8 @@ Needs PostgreSQL on your computer.
 3. `npm start` and open http://localhost:1000/admin
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
+
+## Online booking
+
+Guests book at `/book` (the home page booking bar leads there). A booking is confirmed at once and appears in the admin panel.
+Add the hotel's rooms in the admin panel first: only those can be booked. Without a database, `/book` sends visitors to the contact form.
