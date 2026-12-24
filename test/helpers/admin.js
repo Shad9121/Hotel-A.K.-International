@@ -29,7 +29,7 @@ async function startApp() {
     // A second, separate connection for tests that need to hold a lock while requests arrive
     const other = new Pool({ connectionString: process.env.DATABASE_URL, max: 3 });
 
-    const { app, admin } = require("../../index");
+    const { app, admin } = require("../../app");
     const { pool } = require("../../db/pool");
     const server = app.listen(0);
     await once(server, "listening");
