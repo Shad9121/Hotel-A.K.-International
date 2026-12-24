@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard graphs – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.proto { display:flex; flex-wrap:wrap; gap:10px; align-items:center; color:var(--muted); margin-bottom:12px; }
+.proto button { padding:2px 10px; }
+.trends { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:28px 0 12px; }
+.trends h2 { margin:0; }
+.range { display:inline-flex; border:1px solid var(--line); background:#fff; }
+.range button { background:#fff; color:var(--ink); border:0; border-right:1px solid var(--line); padding:6px 14px; }
+.range button:last-child { border-right:0; }
+.range button[aria-pressed="true"] { background:var(--bronze); color:#fff; }
+.graphs { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; }
+.graph { background:#fff; border:1px solid var(--line); padding:14px 16px 12px; min-width:0; }
+.graph h3 { font:500 1rem/1.3 "Alegreya Sans", sans-serif; color:var(--muted); }
+.graph .value { font-size:1.6rem; font-weight:700; line-height:1.25; }
+.graph .value span { font-size:.95rem; font-weight:400; color:var(--muted); margin-left:6px; }
+.plot { position:relative; height:128px; margin-top:8px; }
+.plot svg { display:block; width:100%; height:100%; overflow:visible; }
+.plot text { font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+.plot .grid { stroke:#e6e9e9; stroke-width:1; }
+.plot .bar { fill:var(--bronze); }
+.plot .hit { fill:transparent; }
+.plot .hit:hover { fill:rgb(27 27 27 / .06); }
+.plot .none { position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:var(--muted); padding:0 16px; }
+.tip { position:absolute; bottom:100%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:4px 10px; white-space:nowrap; font-size:.95rem; pointer-events:none; z-index:2; }
+.note { margin-top:8px; font-size:.95rem; color:var(--muted); line-height:1.35; min-height:2.7em; }
+.note b { color:var(--ink); }
+details { margin-top:10px; }
+summary { cursor:pointer; color:var(--bronze); }
+details .table { margin-top:8px; max-height:260px; overflow:auto; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#" aria-current="page">Dashboard</a><a href="#">Bookings</a><a href="#">Rooms</a><a href="#">Offers</a><a href="#">Gallery</a><a href="#">Attendance</a>
+  </nav>
+  <main>
+    <p class="proto">Prototype only, with made-up numbers. <button type="button" class="plain" id="blank" aria-pressed="false">See it with no data</button></p>
+    <h1>Dashboard</h1>
+    <div class="cards">
+      <div class="card"><b>2</b><span>Waiting to check in</span></div>
+      <div class="card"><b>7</b><span>Guests staying</span></div>
+      <div class="card"><b>1</b><span>Due to check out</span></div>
+      <div class="card"><b>9</b><span>Rooms free today</span></div>
+    </div>
+
+    <div class="trends">
+      <h2>Trends</h2>
+      <div class="range" role="group" aria-label="Period shown in the graphs">
+        <button type="button" data-range="7" aria-pressed="false">7 days</button>
+        <button type="button" data-range="30" aria-pressed="true">30 days</button>
+        <button type="button" data-range="12" aria-pressed="false">12 months</button>
+      </div>
+    </div>
+    <div class="graphs">
+      <section class="graph" aria-labelledby="t-rooms"><h3 id="t-rooms">Rooms booked</h3><p class="value" id="v-rooms"></p><div class="plot" id="p-rooms"></div><p class="note" id="n-rooms"></p></section>
+      <section class="graph" aria-labelledby="t-money"><h3 id="t-money">Booking amount</h3><p class="value" id="v-money"></p><div class="plot" id="p-money"></div><p class="note" id="n-money"></p></section>
+      <section class="graph" aria-labelledby="t-staff"><h3 id="t-staff">Staff present</h3><p class="value" id="v-staff"></p><div class="plot" id="p-staff"></div><p class="note" id="n-staff"></p></section>
+    </div>
+    <details><summary>Show the numbers as a table</summary>
+      <div class="table"><table><thead><tr><th>Date</th><th>Rooms booked</th><th>Booking amount</th><th>Staff present</th></tr></thead><tbody id="numbers"></tbody></table></div>
+    </details>
+
+    <h2>Website bookings</h2>
+    <div class="table"><p class="empty">The lists stay as they are today.</p></div>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const rupees = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const short = n => n >= 100000 ? `₹${+(n / 100000).toFixed(1)}L` : n >= 1000 ? `₹${+(n / 1000).toFixed(1)}K` : `₹${n}`;
+const wave = (i, low, high) => Math.round(low + (high - low) * (0.5 + 0.34 * Math.sin(i * 0.9) + 0.16 * Math.sin(i * 2.3 + 1)));
+function points(range) {
+  const monthly = range === 12;
+  return Array.from({ length: range }, (_, i) => {
+    const date = new Date();
+    if (monthly) { date.setDate(1); date.setMonth(date.getMonth() - (range - 1 - i)); }
+    else date.setDate(date.getDate() - (range - 1 - i));
+    const scale = monthly ? 30 : 1;
+    const half = wave(i + 2, 0, 1) * scale, leave = wave(i + 5, 0, 1) * scale, absent = wave(i + 7, 0, 1) * (monthly ? 15 : 1);
+    return {
+      label: date.toLocaleDateString("en-IN", monthly ? { month:"short" } : { day:"numeric", month:"short" }),
+      full: date.toLocaleDateString("en-IN", monthly ? { month:"long", year:"numeric" } : { day:"numeric", month:"short", year:"numeric" }),
+      rooms: wave(i, 25, 90), money: wave(i + 3, 1800, 14000) * (monthly ? 26 : 1),
+      present: 8 * scale - half - leave - absent, half, leave, absent,
+    };
+  });
+}
+const share = d => Math.round(100 * (d.present + d.half / 2) / (d.present + d.half + d.leave + d.absent));
+let range = location.hash === "#12" ? 12 : location.hash === "#7" ? 7 : 30, blank = location.hash === "#blank";
+document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.range) === range));
+
+function draw(id, data, value, max, axis, tip, emptyText) {
+  const box = $(id);
+  if (blank) { box.innerHTML = `<p class="none">${emptyText}</p>`; return; }
+  const W = box.clientWidth, H = box.clientHeight, left = 40, bottom = 18, top = 6;
+  const plotW = W - left, plotH = H - bottom - top, slot = plotW / data.length;
+  const width = Math.max(2, Math.min(24, slot - 2));
+  const y = v => top + plotH - (v / max) * plotH;
+  const grid = [0, max / 2, max].map(v => `<line class="grid" x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${axis(v)}</text>`).join("");
+  const bars = data.map((d, i) => {
+    const x = left + i * slot + (slot - width) / 2, h = (value(d) / max) * plotH, r = Math.min(4, width / 2, h);
+    return h > 0 ? `<path class="bar" d="M${x} ${top + plotH}v${-(h - r)}q0 ${-r} ${r} ${-r}h${width - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : "";
+  }).join("");
+  const picks = [0, Math.floor((data.length - 1) / 2), data.length - 1];
+  const labels = picks.map((i, n) => `<text x="${n === 0 ? left : n === 2 ? W : left + i * slot + slot / 2}" y="${H - 3}" text-anchor="${["start", "middle", "end"][n]}">${data[i].label}</text>`).join("");
+  const hits = data.map((d, i) => `<rect class="hit" data-i="${i}" x="${left + i * slot}" y="${top}" width="${slot}" height="${plotH}"/>`).join("");
+  box.innerHTML = `<svg role="img" aria-label="${box.previousElementSibling.textContent}. The table below has each value.">${grid}${bars}${labels}${hits}</svg><div class="tip" hidden></div>`;
+  const bubble = box.querySelector(".tip");
+  box.querySelectorAll(".hit").forEach(hit => {
+    hit.addEventListener("pointerenter", () => {
+      const i = Number(hit.dataset.i);
+      bubble.textContent = `${data[i].full}: ${tip(data[i])}`;
+      bubble.hidden = false;
+      const half = bubble.offsetWidth / 2;
+      bubble.style.left = `${Math.min(W - half, Math.max(half, left + i * slot + slot / 2))}px`;
+    });
+    hit.addEventListener("pointerleave", () => (bubble.hidden = true));
+  });
+}
+
+function render() {
+  const data = points(range), span = range === 12 ? "12 months" : `${range} days`;
+  const sum = key => data.reduce((total, d) => total + d[key], 0);
+  const value = (id, big, small) => { $(id).innerHTML = blank ? `–<span>over ${span}</span>` : `${big}<span>${small}</span>`; };
+
+  value("v-rooms", `${Math.round(sum("rooms") / data.length)}%`, `average over ${span}`);
+  $("n-rooms").textContent = "Rooms with a booking each night, out of all rooms. Cancelled bookings are left out.";
+  const money = sum("money");
+  value("v-money", rupees(money), `+ taxes, ${span}`);
+  $("n-money").textContent = "Value of bookings by the day they were made. It is not money received.";
+  value("v-staff", `${share({ present: sum("present"), half: sum("half"), leave: sum("leave"), absent: sum("absent") })}%`, `over ${span}`);
+  $("n-staff").innerHTML = blank ? "A half day counts as half." : `Present <b>${sum("present")}</b> · Half day <b>${sum("half")}</b> · Leave <b>${sum("leave")}</b> · Absent <b>${sum("absent")}</b>`;
+
+  const top = Math.max(...data.map(d => d.money));
+  const step = 10 ** Math.floor(Math.log10(top));
+  draw("p-rooms", data, d => d.rooms, 100, v => `${v}%`, d => `${d.rooms}% booked`, "No bookings in this period.");
+  draw("p-money", data, d => d.money, Math.ceil(top / step) * step, short, d => `${rupees(d.money)} + taxes`, "No priced bookings yet. Set room prices on the Rooms page.");
+  draw("p-staff", data, share, 100, v => `${v}%`, d => `${share(d)}% present`, "No attendance marked in this period.");
+
+  $("numbers").innerHTML = blank ? `<tr><td colspan="4">Nothing to show yet.</td></tr>`
+    : [...data].reverse().map(d => `<tr><td>${d.full}</td><td>${d.rooms}%</td><td>${rupees(d.money)}</td><td>${share(d)}%</td></tr>`).join("");
+}
+
+document.querySelectorAll("[data-range]").forEach(button => button.addEventListener("click", () => {
+  range = Number(button.dataset.range);
+  document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", b === button));
+  render();
+}));
+$("blank").addEventListener("click", event => {
+  blank = !blank;
+  event.target.setAttribute("aria-pressed", blank);
+  event.target.textContent = blank ? "See it with data" : "See it with no data";
+  render();
+});
+let waiting;
+addEventListener("resize", () => { clearTimeout(waiting); waiting = setTimeout(render, 150); });
+document.fonts.ready.then(render);
+</script>
+</body>
+</html>

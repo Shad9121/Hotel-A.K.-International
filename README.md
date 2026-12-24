@@ -11,6 +11,10 @@ Needs PostgreSQL on your computer.
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
 
+## Dashboard graphs
+
+The admin Dashboard shows rooms booked, booking amount and staff present for 7 days, 30 days or 12 months.
+
 ## Room prices
 
 Set one price per night for each room type at the top of the admin **Rooms** page. The home page and booking pages show it as "+ taxes"; an empty price shows "To be confirmed". Each booking keeps the price it was made with.

@@ -126,6 +126,7 @@ router.post("/logout", async (req, res) => {
 router.use(galleryAdmin);
 router.use(attendanceAdmin);
 router.use(offersAdmin);
+router.use(require("./charts"));
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,

@@ -1,0 +1,26 @@
+/* The three small graphs on the admin dashboard */
+#charts .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:28px 0 12px; }
+#charts h2 { margin:0; }
+#charts .chart-range { display:inline-flex; border:1px solid var(--line); background:#fff; }
+#charts .chart-range button { background:#fff; color:var(--ink); border:0; border-right:1px solid var(--line); padding:6px 14px; }
+#charts .chart-range button:last-child { border-right:0; }
+#charts .chart-range button[aria-pressed="true"] { background:var(--bronze); color:#fff; }
+#charts .chart-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; }
+#charts .chart { background:#fff; border:1px solid var(--line); padding:14px 16px 12px; min-width:0; }
+#charts h3 { font:500 1rem/1.3 "Alegreya Sans", system-ui, sans-serif; color:var(--muted); }
+#charts .chart-value { font-size:1.6rem; font-weight:700; line-height:1.25; }
+#charts .chart-value span { font-size:.95rem; font-weight:400; color:var(--muted); margin-left:6px; }
+#charts .chart-plot { position:relative; height:128px; margin-top:8px; }
+#charts svg { display:block; width:100%; height:100%; overflow:visible; }
+#charts svg text { font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+#charts svg line { stroke:#e6e9e9; stroke-width:1; }
+#charts svg path { fill:var(--bronze); }
+#charts svg rect { fill:transparent; }
+#charts svg rect:hover { fill:rgb(27 27 27 / .06); }
+#charts .chart-none { position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:var(--muted); padding:0 16px; }
+#charts .chart-tip { position:absolute; bottom:100%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:4px 10px; white-space:nowrap; font-size:.95rem; pointer-events:none; z-index:2; }
+#charts .chart-note { margin-top:8px; font-size:.95rem; color:var(--muted); line-height:1.35; min-height:2.7em; }
+#charts .chart-note b { color:var(--ink); }
+#charts details { margin-top:10px; }
+#charts summary { cursor:pointer; color:var(--bronze); }
+#charts details .table { margin-top:8px; max-height:260px; overflow:auto; }
