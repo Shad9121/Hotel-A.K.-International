@@ -68,7 +68,7 @@ module.exports = {
         // Fill in guests, size, amenities and price once confirmed; until then they show "To be confirmed"
         options: [
             { id: "suite", name: "Suite Room", photo: "room-suite", guests: "", size: "", amenities: "", price: "", text: "Our suite category. Ask us about its layout and whether it suits your stay." },
-            { id: "family", name: "Super Deluxe Family Room", photo: "", guests: "", size: "", amenities: "", price: "", text: "Travelling together? Tell us how many adults and children are coming." },
+            { id: "family", name: "Super Deluxe Family Room", photo: "room-family", guests: "", size: "", amenities: "", price: "", text: "Travelling together? Tell us how many adults and children are coming." },
             { id: "super-deluxe", name: "Super Deluxe Room", photo: "room-super-deluxe", more: ["room-super-deluxe-2", "room-super-deluxe-3"], guests: "", size: "", amenities: "", price: "", text: "Ask us how it differs from the Deluxe Room before you choose." },
             { id: "deluxe", name: "Deluxe Room", photo: "2-bed", caption: "One of our rooms", guests: "", size: "", amenities: "", price: "", text: "Send us your dates and we will confirm what this room includes." },
             { id: "standard", name: "Standard Room", photo: "room-standard", guests: "", size: "", amenities: "", price: "", text: "For a straightforward stay. Ask us about availability on your dates." },

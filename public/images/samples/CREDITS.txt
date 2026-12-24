@@ -20,3 +20,4 @@ room-super-deluxe.jpg  https://images.unsplash.com/photo-1618773928121-c32242e63
 room-standard.jpg  https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af
 room-super-deluxe-2.jpg  https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4
 room-super-deluxe-3.jpg  https://images.unsplash.com/photo-1631049552057-403cdb8f0658
+room-family.jpg  https://images.unsplash.com/photo-1595576508898-0ad5c879a061
