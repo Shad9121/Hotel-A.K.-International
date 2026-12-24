@@ -5,3 +5,86 @@ document.addEventListener("submit", (event) => {
         event.preventDefault();
     }
 });
+
+// While the panel is open, look for new website bookings every 10 seconds
+let latest = Number(document.body.dataset.latest);
+const title = document.title;
+let unseen = 0;
+let sound;
+
+// Browsers only allow sound after the person has clicked or typed on the page
+["pointerdown", "keydown"].forEach((type) => document.addEventListener(type, () => {
+    sound = sound || new AudioContext();
+    sound.resume();
+}, { once: true }));
+
+function beep() {
+    if (!sound || sound.state !== "running") {
+        return;
+    }
+    [0, 0.2].forEach((delay) => {
+        const tone = sound.createOscillator();
+        const volume = sound.createGain();
+        tone.frequency.value = 880;
+        volume.gain.value = 0.2;
+        tone.connect(volume).connect(sound.destination);
+        tone.start(sound.currentTime + delay);
+        tone.stop(sound.currentTime + delay + 0.12);
+    });
+}
+
+function announce(text) {
+    const note = document.createElement("p");
+    const close = document.createElement("button");
+    note.className = "notice notice--new";
+    note.textContent = text;
+    close.type = "button";
+    close.className = "plain";
+    close.textContent = "Close";
+    close.addEventListener("click", () => {
+        note.remove();
+        unseen = 0;
+        document.title = title;
+    });
+    note.append(close);
+    document.querySelector("#alerts").append(note);
+}
+
+// Replaces only the lists, so anything half typed in a form stays
+async function refreshLists() {
+    const page = new DOMParser().parseFromString(await (await fetch(location.pathname + location.search)).text(), "text/html");
+    document.querySelectorAll("[data-live]").forEach((part) => {
+        const fresh = page.querySelector(`[data-live="${part.dataset.live}"]`);
+        if (fresh) {
+            part.replaceWith(fresh);
+        }
+    });
+}
+
+async function check() {
+    try {
+        const reply = await fetch(`/admin/latest?after=${latest}`, { redirect: "manual" });
+        if (reply.type === "opaqueredirect") {
+            announce("You have been logged out. Reload the page and log in again.");
+            return;
+        }
+        if (reply.ok) {
+            const data = await reply.json();
+            if (data.bookings.length) {
+                latest = data.latest;
+                data.bookings.forEach((b) => announce(`New website booking: ${b.name}, ${b.room}, arriving ${b.arrive}`));
+                unseen += data.bookings.length;
+                document.title = `(${unseen}) ${title}`;
+                beep();
+                await refreshLists();
+            }
+        }
+    } catch {
+        // The connection dropped: the next check tries again
+    }
+    setTimeout(check, 10000);
+}
+
+if (document.body.dataset.latest !== undefined) {
+    setTimeout(check, 10000);
+}

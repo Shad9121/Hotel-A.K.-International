@@ -79,6 +79,27 @@ router.post("/login", async (req, res) => {
 
 router.use(auth.requireAdmin(pool));
 
+// The open panel asks this for website bookings made after the last one it knows
+const latestId = async () => (await pool.query("SELECT coalesce(max(id), 0)::int AS id FROM online_bookings")).rows[0].id;
+
+router.use(async (req, res, next) => {
+    // Read before the lists, so a booking arriving in between is announced rather than missed
+    if (req.method === "GET") res.locals.latest = await latestId();
+    next();
+});
+
+router.get("/latest", async (req, res) => {
+    const after = isId(String(req.query.after)) ? Number(req.query.after) : res.locals.latest;
+    const { rows } = await pool.query(
+        `SELECT o.id, min(b.guest_name) AS name, min(r.type) AS type, to_char(min(b.check_in), 'DD-MM-YYYY') AS arrive
+         FROM online_bookings o JOIN bookings b ON b.online_booking_id = o.id JOIN rooms r ON r.id = b.room_id
+         WHERE o.id > $1 GROUP BY o.id ORDER BY o.id LIMIT 20`, [after]);
+    res.json({
+        latest: rows.length ? rows[rows.length - 1].id : after,
+        bookings: rows.map(({ name, type, arrive }) => ({ name, room: roomTypes[type] || type, arrive })),
+    });
+});
+
 router.post("/logout", async (req, res) => {
     await auth.endSession(pool, req, res);
     res.redirect(303, "/admin/login");

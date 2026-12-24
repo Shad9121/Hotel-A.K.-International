@@ -1,5 +1,6 @@
 <%- include("partials/top") %>
 <h1>Dashboard</h1>
+<div data-live="dashboard">
 <div class="cards">
     <div class="card"><b><%= counts.arrivals %></b><span>Waiting to check in</span></div>
     <div class="card"><b><%= counts.staying %></b><span>Guests staying</span></div>
@@ -12,4 +13,5 @@
 <%- include("partials/bookings-table", { list: arrivals, empty: "No one is waiting to check in." }) %>
 <h2>Check-outs due</h2>
 <%- include("partials/bookings-table", { list: departures, empty: "No check-outs are due." }) %>
+</div>
 <%- include("partials/bottom") %>

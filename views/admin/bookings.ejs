@@ -28,5 +28,7 @@
 <% } %>
 <h2><%= past ? "Past and cancelled bookings" : "Current bookings" %></h2>
 <p class="switch"><a href="<%= past ? "/admin/bookings" : "/admin/bookings?show=past" %>"><%= past ? "Show current bookings" : "Show past and cancelled" %></a></p>
+<div data-live="bookings">
 <%- include("partials/bookings-table", { list: bookings, empty: past ? "Nothing here yet." : "No bookings yet." }) %>
+</div>
 <%- include("partials/bottom") %>

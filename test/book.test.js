@@ -89,6 +89,17 @@ describe("website booking", { skip: !testDatabaseUrl() && "set TEST_DATABASE_URL
         }
     });
 
+    test("the open panel is told about new website bookings", async () => {
+        assert.strictEqual((await get("/admin/latest?after=0")).status, 303);
+        const login = await post("/admin/login", { username: "owner", password: "a-test-password" });
+        const headers = { cookie: login.headers.get("set-cookie").split(";")[0] };
+        const ask = async (after) => (await fetch(`${server.base}/admin/latest?after=${after}`, { headers })).json();
+        const all = await ask(0);
+        assert.strictEqual(all.bookings.length, 3);
+        assert.deepStrictEqual(all.bookings[0], { name: "Test Guest", room: "Deluxe Room", arrive: day(5).split("-").reverse().join("-") });
+        assert.deepStrictEqual((await ask(all.latest)).bookings, []);
+    });
+
     test("several rooms share the guests", async () => {
         await confirm(5, { type: "standard", rooms: "2", adults: "3", children: "1" });
         const { rows } = await db.query("SELECT adults, children FROM bookings b JOIN rooms r ON r.id = b.room_id WHERE r.type = 'standard' ORDER BY r.number");

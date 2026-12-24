@@ -60,3 +60,5 @@ td button { padding:4px 12px; }
     .app main { padding:20px 14px; }
     .panel .wide { grid-column:auto; }
 }
+.notice--new { display:flex; justify-content:space-between; align-items:center; gap:14px; border-color:var(--bronze); font-weight:700; }
+.notice--new button { padding:4px 12px; font-weight:400; }
