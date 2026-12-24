@@ -7,8 +7,8 @@
     --muted: #596064;
     --bronze: #86663a;
     --bronze-dark: #6c5029;
-    --display: "Cormorant Garamond", Georgia, serif;
-    --body: "Cormorant Garamond", Georgia, serif;
+    --display: "Marcellus", Georgia, serif;
+    --body: "Alegreya Sans", "Segoe UI", sans-serif;
     --gutter: max(1.25rem, calc((100vw - 82rem) / 2));
     --space: clamp(4.5rem, 10vw, 9rem);
 }
@@ -16,12 +16,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; accent-color: var(--bronze); }
 body, h1, h2, h3, p, figure, dl, dd, ul, fieldset { margin: 0; padding: 0; }
-body { background: var(--white); color: var(--ink); font: italic 500 1.0625rem/1.7 var(--body); font-size-adjust: 0.47; }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; font-size-adjust: none; line-height: 1.2; text-wrap: balance; }
-h1 { font-size: clamp(2.55rem, 5.75vw, 5rem); }
-h2 { font-size: clamp(2.15rem, 3.85vw, 3.35rem); }
-h3 { font-size: 1.75rem; }
+body { background: var(--white); color: var(--ink); font: 500 1.0625rem/1.7 var(--body); font-size-adjust: 0.48; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; font-size-adjust: none; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2.42rem, 5.46vw, 4.75rem); }
+h2 { font-size: clamp(2.04rem, 3.66vw, 3.18rem); }
+h3 { font-size: 1.66rem; }
 a { color: inherit; text-underline-offset: 0.3em; }
+address { font-style: normal; }
 ::selection { background: var(--bronze); color: var(--white); }
 :focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
 main:focus { outline: none; }
@@ -37,7 +38,7 @@ main:focus { outline: none; }
 .photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--stone); }
 .photo--empty { display: grid; place-items: center; padding: 1rem; color: var(--muted); text-align: center; }
 
-.button { display: inline-block; padding: 1rem 2rem; border: 0; border-radius: 0; background: var(--bronze); color: var(--white); font: italic 700 1rem/1.3 var(--body); font-size-adjust: 0.47; text-decoration: none; text-align: center; cursor: pointer; transition: background-color 0.25s; }
+.button { display: inline-block; padding: 1rem 2rem; border: 0; border-radius: 0; background: var(--bronze); color: var(--white); font: 700 1rem/1.3 var(--body); font-size-adjust: 0.48; text-decoration: none; text-align: center; cursor: pointer; transition: background-color 0.25s; }
 .button:hover { background: var(--bronze-dark); }
 .text-link { font-weight: 600; text-decoration-color: var(--bronze); text-decoration-thickness: 1px; transition: color 0.25s; }
 .text-link:hover { color: var(--bronze); }
@@ -77,11 +78,12 @@ main:focus { outline: none; }
 .hero__text { position: relative; z-index: 2; align-self: center; padding: 9rem 1.25rem 3rem; text-align: center; }
 .hero__text p { margin-top: 1.25rem; font-size: 1.25rem; }
 
-.booking { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 0.7fr auto; margin: 0 var(--gutter) clamp(1.5rem, 6vh, 4rem); background: var(--white); color: var(--ink); scroll-margin-top: 50vh; }
-.booking__field { min-width: 0; padding: 1.15rem 1.75rem; border-right: 1px solid var(--line); }
-.booking__field:focus-within { background: var(--stone); }
-.booking label { display: block; font-size: 0.9375rem; color: var(--muted); }
-.booking input, .booking select { width: 100%; min-height: 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: italic 600 1.125rem/1.5 var(--body); font-size-adjust: 0.47; cursor: pointer; }
+/* Frosted glass, so the hotel photo shows through */
+.booking { --edge: rgb(255 255 255 / 0.6); position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 0.7fr auto; margin: 0 var(--gutter) clamp(1.5rem, 6vh, 4rem); border: 1px solid var(--edge); background: rgb(255 255 255 / 0.34); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); color: var(--ink); scroll-margin-top: 50vh; }
+.booking__field { min-width: 0; padding: 1.15rem 1.75rem; border-right: 1px solid var(--edge); }
+.booking__field:focus-within { background: rgb(255 255 255 / 0.35); }
+.booking label { display: block; font-size: 0.9375rem; color: var(--ink); }
+.booking input, .booking select { width: 100%; min-height: 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 600 1.125rem/1.5 var(--body); font-size-adjust: 0.48; cursor: pointer; }
 .booking .button { padding-inline: 3rem; }
 
 /* Home opening: the name sits on the open sky, clear of the building. The background colour shows while the photo loads */
@@ -103,7 +105,7 @@ main:focus { outline: none; }
 .rooms__head p { margin-top: 0.9rem; font-size: 1.1875rem; color: #c3c9cb; }
 .room-tabs { display: none; }
 .js .room-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; }
-.room-tabs button { min-height: 3rem; padding: 0.6rem 1.1rem; border: 1px solid #4a4f52; background: none; color: var(--white); font: italic 600 1.125rem/1.25 var(--body); font-size-adjust: 0.47; cursor: pointer; }
+.room-tabs button { min-height: 3rem; padding: 0.6rem 1.1rem; border: 1px solid #4a4f52; background: none; color: var(--white); font: 600 1.125rem/1.25 var(--body); font-size-adjust: 0.48; cursor: pointer; }
 .room-tabs button[aria-selected="true"] { border-color: var(--bronze); background: var(--bronze); }
 .room { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; padding: 0.75rem; border: 1px solid var(--bronze); }
 .room + .room { margin-top: 1.5rem; }
@@ -138,7 +140,7 @@ main:focus { outline: none; }
 .faq__lead { margin-block: 1rem 2rem; color: var(--muted); }
 .faq__topics { display: none; margin-bottom: 2rem; border-top: 1px solid var(--line); }
 .js .faq__topics { display: grid; }
-.faq__topics button { padding: 0.85rem 1rem; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; background: none; color: var(--muted); font: italic 700 1.3rem/1.3 var(--display); text-align: left; cursor: pointer; }
+.faq__topics button { padding: 0.85rem 1rem; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; background: none; color: var(--muted); font: 400 1.3rem/1.3 var(--display); text-align: left; cursor: pointer; }
 .faq__topics button[aria-pressed="true"] { border-left-color: var(--bronze); background: var(--stone); color: var(--ink); }
 .faq__group + .faq__group { margin-top: 2.5rem; }
 .faq__group h3 { padding-bottom: 0.75rem; }
@@ -175,13 +177,13 @@ main:focus { outline: none; }
 
 .tabs { display: none; }
 .js .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2.5rem; padding-top: clamp(1.5rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
-.tabs button { padding: 0.9rem 0.25rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: 600 1.0625rem/1.4 var(--body); cursor: pointer; }
+.tabs button { padding: 0.9rem 0.25rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: 600 1.0625rem/1.4 var(--body); font-size-adjust: 0.48; cursor: pointer; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { border-bottom-color: var(--bronze); color: var(--ink); }
 .tab-panel__title { padding-top: 3rem; }
 .tag { display: inline-block; margin-top: 0.75rem; padding: 0.1rem 0.6rem; border: 1px dashed var(--bronze); font-size: 0.875rem; }
 .facilities { display: grid; gap: clamp(3.5rem, 8vw, 7rem); padding-block: clamp(2.5rem, 6vw, 5rem); }
-.facilities h3 { font-size: clamp(2.15rem, 3.85vw, 3.35rem); }
+.facilities h3 { font-size: clamp(2.04rem, 3.66vw, 3.18rem); }
 .facilities article { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); }
 .facilities article:nth-child(even) { grid-template-columns: 1fr 1.15fr; }
 .facilities article:nth-child(even) > .photo { order: 2; }
@@ -232,7 +234,7 @@ main:focus { outline: none; }
 .contact-aside { padding: clamp(1.5rem, 3vw, 2.75rem); background: var(--stone); }
 .contact-aside .facts { margin-bottom: 0; border-color: #c3c9cb; }
 .contact-aside .facts div { border-color: #c3c9cb; }
-.contact-details { display: grid; gap: 0.4rem; font-style: italic; overflow-wrap: anywhere; }
+.contact-details { display: grid; gap: 0.4rem; overflow-wrap: anywhere; }
 .notice { display: flex; align-items: center; gap: 1.15rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .notice svg { flex: none; width: 3.5rem; height: 3.5rem; padding: 0.75rem; border-radius: 50%; background: var(--bronze); color: var(--white); }
 .notice p { color: var(--muted); }
@@ -268,11 +270,11 @@ fieldset:disabled .button { background: var(--stone); color: var(--muted); curso
 .site-footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.25rem; border-top: 1px solid #3d4143; font-size: 0.9375rem; color: #c3c9cb; }
 
 @media (max-width: 60rem) {
-    .js .menu-button { display: block; padding: 0.7rem 1.1rem; border: 1px solid currentColor; background: transparent; color: inherit; font: italic 600 1rem/1.2 var(--body); font-size-adjust: 0.47; cursor: pointer; }
+    .js .menu-button { display: block; padding: 0.7rem 1.1rem; border: 1px solid currentColor; background: transparent; color: inherit; font: 600 1rem/1.2 var(--body); font-size-adjust: 0.48; cursor: pointer; }
     .js .site-nav { display: none; }
     .js .site-nav.is-open { display: grid; width: 100%; gap: 0; margin-top: 0.75rem; padding: 0.75rem 1.5rem 1.5rem; background: var(--white); color: var(--ink); }
     body:not(.has-photo-top) .site-nav.is-open { padding-inline: 0; }
-    .site-nav.is-open a:not(.site-nav__book) { padding-block: 0.95rem; border-bottom: 1px solid var(--line); background: none; font: italic 600 1.65rem/1.3 var(--display); }
+    .site-nav.is-open a:not(.site-nav__book) { padding-block: 0.95rem; border-bottom: 1px solid var(--line); background: none; font: 400 1.65rem/1.3 var(--display); }
     .site-nav.is-open a[aria-current] { color: var(--bronze); }
     .site-nav.is-open .site-nav__book { margin-top: 1.5rem; padding-block: 1rem; border: 0; background: var(--bronze); color: var(--white); text-align: center; }
     .brand img { width: 9.5rem; }
@@ -291,7 +293,7 @@ fieldset:disabled .button { background: var(--stone); color: var(--muted); curso
     .hero--building .hero__text { padding-top: 6.75rem; }
     .hero--building .hero__text p { margin-top: 0.75rem; font-size: 1rem; }
     .booking { grid-template-columns: 1fr 1fr; margin-bottom: 1.25rem; scroll-margin-top: 20vh; }
-    .booking__field { padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
+    .booking__field { padding: 0.8rem 1rem; border-bottom: 1px solid var(--edge); }
     .booking__field:nth-child(2) { border-right: 0; }
     .booking__field:nth-child(3) { border-bottom: 0; }
     .booking .button { padding-inline: 1rem; }

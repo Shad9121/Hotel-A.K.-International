@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hotel A.K. International</title>
+    <meta name="description" content="The official website of Hotel A.K. International. Choose your dates and plan your stay.">
+    <meta name="theme-color" content="#1b1b1b">
+    <link rel="icon" href="../public/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap">
+    <link rel="stylesheet" href="../public/css/style.css">
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="../public/js/site.js" defer></script>
+</head>
+<body class="has-photo-top has-bright-photo">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="wrap site-header__row">
+            <a class="brand" href="/"><img src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International, home"></a>
+            <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+            <nav class="site-nav" id="site-nav" aria-label="Main">
+                
+                <a href="/" aria-current="page">Home</a>
+                
+                <a href="/facilities" >Facilities</a>
+                
+                <a href="/gallery" >Gallery</a>
+                
+                <a href="/contact" >Contact</a>
+                
+                <a class="site-nav__book" href="/#dates">Check dates</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+
+<section class="hero hero--building">
+    
+
+<img class="photo" src="../public/images/home-hero.webp" alt="The front of Hotel A.K. International" fetchpriority="high">
+
+
+    <div class="hero__text">
+        <h1>Hotel A.K. International</h1>
+        <p>For work trips, family holidays and weddings.</p>
+    </div>
+    <form class="booking" id="dates" action="/contact" method="get" aria-label="Check dates">
+    <div class="booking__field"><label for="arrive">Arrive</label><input id="arrive" name="arrive" type="date" required></div>
+    <div class="booking__field"><label for="leave">Leave</label><input id="leave" name="leave" type="date" required></div>
+    <div class="booking__field"><label for="guests">Guests</label>
+        <select id="guests" name="guests"><option value="1" >1</option><option value="2" selected>2</option><option value="3" >3</option><option value="4" >4</option><option value="5" >5</option><option value="6" >6</option><option value="7" >7</option><option value="8" >8</option><option value="9" >9</option><option value="10" >10</option></select>
+    </div>
+    <button class="button" type="submit">Check dates</button>
+</form>
+
+</section>
+
+<section class="about">
+    <div class="about__text">
+        <h2>About the hotel</h2>
+        
+        <p>Hotel A.K. International is a place to stay for work, for family time and for celebrations. You can eat at the hotel, park here and use Wi-Fi during your stay. Reception is open 24 hours, so there is always someone to help.</p>
+        
+        <p>Planning a wedding, a party or a meeting? Our event space and our rooms are in one place, so your guests can stay where you celebrate.</p>
+        
+        <p><a class="text-link" href="/facilities">Explore our facilities</a></p>
+    </div>
+    
+
+<img class="photo" src="../public/images/home-about.jpeg" alt="" loading="lazy">
+
+
+</section>
+
+<section class="wrap rooms" aria-labelledby="rooms-title">
+    <div class="rooms__head">
+        <h2 id="rooms-title">Rooms and accommodation</h2>
+        <p>Five room categories, from Standard to Suite. Choose the one that suits your stay, and we will confirm its details when you enquire.</p>
+    </div>
+    
+    
+    <div class="room-tabs" role="tablist" aria-label="Room categories">
+        
+        <button type="button" role="tab" id="tab-suite" aria-controls="room-suite" aria-selected="true">Suite Room</button>
+        
+        <button type="button" role="tab" id="tab-family" aria-controls="room-family" aria-selected="false">Super Deluxe Family Room</button>
+        
+        <button type="button" role="tab" id="tab-super-deluxe" aria-controls="room-super-deluxe" aria-selected="false">Super Deluxe Room</button>
+        
+        <button type="button" role="tab" id="tab-deluxe" aria-controls="room-deluxe" aria-selected="false">Deluxe Room</button>
+        
+        <button type="button" role="tab" id="tab-standard" aria-controls="room-standard" aria-selected="false">Standard Room</button>
+        
+    </div>
+    
+    <article class="room" id="room-suite" role="tabpanel" aria-labelledby="tab-suite">
+        
+        
+        
+        <div class="room__media">
+            <figure class="room__shot">
+                
+                
+                
+                
+
+<img class="photo" src="../public/images/room-suite.webp" alt="Suite Room" loading="lazy">
+
+
+                
+                
+            </figure>
+            
+        </div>
+        <div class="room__text">
+            <h3>Suite Room</h3>
+            <p>Our suite category. Ask us about its layout and whether it suits your stay.</p>
+            <dl class="facts">
+                <div><dt>Guests</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room size</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room facilities</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Price</dt><dd><span class="gap">To be confirmed</span></dd></div>
+            </dl>
+            <a class="button" href="/contact">Enquire now</a>
+        </div>
+    </article>
+    
+    <article class="room" id="room-family" role="tabpanel" aria-labelledby="tab-family">
+        
+        
+        
+        <div class="room__media">
+            <figure class="room__shot">
+                
+                <div class="room__soon">Photo coming soon</div>
+                
+            </figure>
+            
+        </div>
+        <div class="room__text">
+            <h3>Super Deluxe Family Room</h3>
+            <p>Travelling together? Tell us how many adults and children are coming.</p>
+            <dl class="facts">
+                <div><dt>Guests</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room size</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room facilities</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Price</dt><dd><span class="gap">To be confirmed</span></dd></div>
+            </dl>
+            <a class="button" href="/contact">Enquire now</a>
+        </div>
+    </article>
+    
+    <article class="room" id="room-super-deluxe" role="tabpanel" aria-labelledby="tab-super-deluxe">
+        
+        
+        
+        <div class="room__media">
+            <figure class="room__shot">
+                
+                
+                
+                
+
+<img class="photo" src="../public/images/samples/room-super-deluxe.jpg" alt="Reference photo for the Super Deluxe Room" loading="lazy">
+
+
+                <figcaption>Reference photo, not the actual room</figcaption>
+                
+            </figure>
+            
+            <div class="room__thumbs">
+                
+                <button type="button" aria-pressed="true" aria-label="Show photo 1 of 3"><img src="../public/images/samples/room-super-deluxe.jpg" alt="" loading="lazy"></button>
+                
+                <button type="button" aria-pressed="false" aria-label="Show photo 2 of 3"><img src="../public/images/samples/room-super-deluxe-2.jpg" alt="" loading="lazy"></button>
+                
+                <button type="button" aria-pressed="false" aria-label="Show photo 3 of 3"><img src="../public/images/samples/room-super-deluxe-3.jpg" alt="" loading="lazy"></button>
+                
+            </div>
+            
+        </div>
+        <div class="room__text">
+            <h3>Super Deluxe Room</h3>
+            <p>Ask us how it differs from the Deluxe Room before you choose.</p>
+            <dl class="facts">
+                <div><dt>Guests</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room size</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room facilities</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Price</dt><dd><span class="gap">To be confirmed</span></dd></div>
+            </dl>
+            <a class="button" href="/contact">Enquire now</a>
+        </div>
+    </article>
+    
+    <article class="room" id="room-deluxe" role="tabpanel" aria-labelledby="tab-deluxe">
+        
+        
+        
+        <div class="room__media">
+            <figure class="room__shot">
+                
+                
+                
+                
+
+<img class="photo" src="../public/images/2-bed.jpeg" alt="A room at our hotel" loading="lazy">
+
+
+                <figcaption>One of our rooms</figcaption>
+                
+            </figure>
+            
+        </div>
+        <div class="room__text">
+            <h3>Deluxe Room</h3>
+            <p>Send us your dates and we will confirm what this room includes.</p>
+            <dl class="facts">
+                <div><dt>Guests</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room size</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room facilities</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Price</dt><dd><span class="gap">To be confirmed</span></dd></div>
+            </dl>
+            <a class="button" href="/contact">Enquire now</a>
+        </div>
+    </article>
+    
+    <article class="room" id="room-standard" role="tabpanel" aria-labelledby="tab-standard">
+        
+        
+        
+        <div class="room__media">
+            <figure class="room__shot">
+                
+                
+                
+                
+
+<img class="photo" src="../public/images/samples/room-standard.jpg" alt="Reference photo for the Standard Room" loading="lazy">
+
+
+                <figcaption>Reference photo, not the actual room</figcaption>
+                
+            </figure>
+            
+        </div>
+        <div class="room__text">
+            <h3>Standard Room</h3>
+            <p>For a straightforward stay. Ask us about availability on your dates.</p>
+            <dl class="facts">
+                <div><dt>Guests</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room size</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Room facilities</dt><dd><span class="gap">To be confirmed</span></dd></div>
+                <div><dt>Price</dt><dd><span class="gap">To be confirmed</span></dd></div>
+            </dl>
+            <a class="button" href="/contact">Enquire now</a>
+        </div>
+    </article>
+    
+    <div class="rooms__common">
+        <h3>At the hotel</h3>
+        <p>Facilities may differ from room to room, so please ask when you enquire.</p>
+        <ul class="points">
+            
+            <li>Air conditioning</li>
+            
+            <li>Wi-Fi</li>
+            
+            <li>Television</li>
+            
+            <li>Telephone</li>
+            
+            <li>Tea and coffee (in some rooms)</li>
+            
+            <li>Reception service</li>
+            
+            <li>Wake-up call</li>
+            
+            <li>Restaurant</li>
+            
+            <li>Car parking</li>
+            
+            <li>Electricity backup</li>
+            
+        </ul>
+    </div>
+</section>
+
+
+<section class="wrap faq" aria-labelledby="faq-title">
+    <div>
+        <h2 id="faq-title">Good to know</h2>
+        <p class="faq__lead">Frequently asked questions</p>
+        
+        <div class="faq__topics" role="group" aria-label="Question topics">
+            
+            <button type="button" data-topic="stay" aria-controls="faq-stay" aria-pressed="true">Your stay</button>
+            
+            <button type="button" data-topic="food" aria-controls="faq-food" aria-pressed="false">Food</button>
+            
+            <button type="button" data-topic="events" aria-controls="faq-events" aria-pressed="false">Weddings and meetings</button>
+            
+            <button type="button" data-topic="travel" aria-controls="faq-travel" aria-pressed="false">Parking and travel</button>
+            
+        </div>
+        <a class="button" href="/contact">Ask us something else</a>
+    </div>
+    <div>
+        
+        <div class="faq__group" id="faq-stay">
+            <h3>Your stay</h3>
+            
+            <details open>
+                <summary>Can I arrive late at night?</summary>
+                <p>Yes. Reception is open 24 hours, so late arrivals and early departures are fine.</p>
+            </details>
+            
+            <details >
+                <summary>Which room types do you have?</summary>
+                <p>Five: Standard, Deluxe, Super Deluxe, Super Deluxe Family and Suite.</p>
+            </details>
+            
+            <details >
+                <summary>Are the rooms air-conditioned?</summary>
+                <p>Yes.</p>
+            </details>
+            
+            <details >
+                <summary>Is Wi-Fi free?</summary>
+                <p>Yes, Wi-Fi is free during your stay.</p>
+            </details>
+            
+            <details >
+                <summary>Is there a lift?</summary>
+                <p>Yes, which helps elderly guests and anyone with heavy luggage.</p>
+            </details>
+            
+            <details >
+                <summary>What happens in a power cut?</summary>
+                <p>The hotel has backup power.</p>
+            </details>
+            
+            <details >
+                <summary>When are check-in and check-out?</summary>
+                <p>Check-in is from 12:30 PM and check-out is by 11:30 AM.</p>
+            </details>
+            
+        </div>
+        
+        <div class="faq__group" id="faq-food">
+            <h3>Food</h3>
+            
+            <details open>
+                <summary>Is there a restaurant at the hotel?</summary>
+                <p>Yes, there is an indoor dining room within the hotel.</p>
+            </details>
+            
+            <details >
+                <summary>Is breakfast served?</summary>
+                <p>Yes, breakfast is served at the hotel.</p>
+            </details>
+            
+            <details >
+                <summary>Can I eat in my room?</summary>
+                <p>Yes, room service brings meals and refreshments to your door.</p>
+            </details>
+            
+        </div>
+        
+        <div class="faq__group" id="faq-events">
+            <h3>Weddings and meetings</h3>
+            
+            <details open>
+                <summary>Do you host weddings and parties?</summary>
+                <p>Yes, in our celebration hall. Guest rooms are in the same building.</p>
+            </details>
+            
+            <details >
+                <summary>Can the hotel arrange the food?</summary>
+                <p>Yes, we offer catering for weddings, parties and functions.</p>
+            </details>
+            
+            <details >
+                <summary>Is there a room for meetings?</summary>
+                <p>Yes, a conference room with a U-shaped table.</p>
+            </details>
+            
+        </div>
+        
+        <div class="faq__group" id="faq-travel">
+            <h3>Parking and travel</h3>
+            
+            <details open>
+                <summary>Is there parking?</summary>
+                <p>Yes, there is parking for our guests at the hotel.</p>
+            </details>
+            
+            <details >
+                <summary>Can you help with a taxi?</summary>
+                <p>Yes, our travel desk helps with taxis and local travel.</p>
+            </details>
+            
+            <details >
+                <summary>Can I leave my bags after check-out?</summary>
+                <p>Yes. Collect them when you are ready to go.</p>
+            </details>
+            
+        </div>
+        
+    </div>
+    <address class="mini-contact">
+        <h3>Contact us</h3>
+        <ul>
+            <li>
+                
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+
+                <div><small>Address</small>Matwari, near Gandhi Maidan, Hazaribagh, Jharkhand 825301
+                    <a class="text-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=23.9951993%2C85.3780754">Get directions</a></div>
+            </li>
+            <li>
+                
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.500l3 4.5-2 2a13 13 0 0 0 6.5 6.5l2-2 4.5 3-2 3C10 21 3 14 3.500 5.5z"/></svg>
+
+                <div><small>Phone</small><a href="tel:+917209957457">+91 72099 57457</a></div>
+            </li>
+            <li>
+                
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>
+
+                <div><small>Email</small><span class="gap">Email address</span></div>
+            </li>
+        </ul>
+    </address>
+</section>
+
+
+<section class="closing">
+    <div class="wrap closing__row">
+        <h2>When would you like to stay?</h2>
+        <a class="button" href="/#dates">Check dates</a>
+    </div>
+</section>
+
+    </main>
+    <footer class="site-footer">
+        <div class="wrap site-footer__grid">
+            <a class="site-footer__logo" href="/"><img src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International, home" loading="lazy"></a>
+            <nav class="site-footer__links" aria-label="Footer">
+                <a href="/">Home</a>
+                <a href="/facilities">Facilities</a>
+                <a href="/gallery">Gallery</a>
+                <a href="/contact">Contact</a>
+            </nav>
+            <address class="contact-details">
+    <p>Matwari, near Gandhi Maidan, Hazaribagh, Jharkhand 825301</p>
+    <p><a href="tel:+917209957457">+91 72099 57457</a></p>
+    <p><span class="gap">Email address</span></p>
+    <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=23.9951993%2C85.3780754">Get directions</a></p>
+</address>
+
+        </div>
+        <div class="wrap site-footer__legal">
+            <p>&copy; 2026 Hotel A.K. International</p>
+            <p>Preview: some photos are samples and do not show the hotel.</p>
+        </div>
+    </footer>
+
+<style>
+/* Shared by the three transparent styles */
+body:not([data-look="now"]) .booking { border: 1px solid var(--edge); background: var(--fill); color: var(--text); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+body:not([data-look="now"]) .booking__field { border-color: var(--edge); }
+body:not([data-look="now"]) .booking__field:focus-within { background: var(--focus); }
+body:not([data-look="now"]) .booking :is(label, input, select) { color: var(--text); }
+body:not([data-look="now"]) .booking option { color: #1b1b1b; }
+
+body[data-look="light"] { --fill: rgb(255 255 255 / 0.34); --edge: rgb(255 255 255 / 0.6); --text: #111; --blur: blur(14px) saturate(1.3); --focus: rgb(255 255 255 / 0.35); }
+body[data-look="dark"] { --fill: rgb(38 26 20 / 0.42); --edge: rgb(255 255 255 / 0.28); --text: #fff; --blur: blur(14px) saturate(1.3); --focus: rgb(255 255 255 / 0.14); }
+body[data-look="clear"] { --fill: rgb(20 16 14 / 0.16); --edge: rgb(255 255 255 / 0.75); --text: #fff; --blur: none; --focus: rgb(255 255 255 / 0.16); }
+body:is([data-look="dark"], [data-look="clear"]) .booking input::-webkit-calendar-picker-indicator { filter: invert(1); }
+body[data-look="clear"] .booking :is(label, input, select) { text-shadow: 0 1px 6px rgb(0 0 0 / 0.85); }
+
+.looks { position: fixed; z-index: 20; top: 45%; right: 0.75rem; display: grid; gap: 0.35rem; padding: 0.6rem; background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25); font: 14px/1.3 system-ui, sans-serif; color: #111; }
+.looks button { padding: 0.5rem 0.75rem; border: 1px solid #bbb; background: #fff; color: #111; font: inherit; text-align: left; cursor: pointer; }
+.looks button[aria-pressed="true"] { background: #111; color: #fff; }
+@media (max-width: 47rem) { .looks { top: 4.5rem; } }
+</style>
+<div class="looks">
+    <button type="button" data-set="now">Abhi wala</button>
+    <button type="button" data-set="light">A: Light glass</button>
+    <button type="button" data-set="dark">B: Dark glass</button>
+    <button type="button" data-set="clear">C: Poora clear</button>
+</div>
+<script>
+const show = (look) => {
+    document.body.dataset.look = look;
+    document.querySelectorAll(".looks button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === look));
+};
+document.querySelectorAll(".looks button").forEach((b) => b.addEventListener("click", () => show(b.dataset.set)));
+show(location.hash.slice(1) || "light");
+</script>
+</body>
+</html>
+
