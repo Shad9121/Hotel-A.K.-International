@@ -10,13 +10,13 @@
     <link rel="stylesheet" href="/css/admin.css">
     <script src="/js/admin.js" defer></script>
 </head>
-<body<% if (admin && locals.latest !== undefined) { %> data-latest="<%= latest %>"<% } %>>
+<body<% if (admin && locals.latest !== undefined) { %> data-latest="<%= latest %>" data-latest-enquiry="<%= latestEnquiry %>"<% } %>>
 <% if (admin) { %>
 <div class="app">
     <nav aria-label="Admin menu">
         <strong>A.K. International</strong>
-        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["offers", "/admin/offers", "Offers"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"]]) { %>
-        <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %></a>
+        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["offers", "/admin/offers", "Offers"], ["enquiries", "/admin/enquiries", "Enquiries"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"]]) { %>
+        <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %><% if (id === "enquiries") { %> <span class="badge" data-live="badge"<% if (!locals.newEnquiries) { %> hidden<% } %>><%= locals.newEnquiries || 0 %></span><% } %></a>
         <% } %>
         <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>
     </nav>

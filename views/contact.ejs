@@ -11,7 +11,7 @@
                 <path d="M12 3a9 9 0 0 0-7.8 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>
                 <path d="M9.200 7.800c-.9.6-1.200 1.800-.6 3.200 1.100 2.500 3 4.200 5.400 5 1.300.3 2.400-.3 2.700-1.500l-2.300-1.200-1 1.100c-1.600-.6-2.800-1.800-3.500-3.300l.9-1-1-2.400Z" fill="currentColor"/>
             </svg>
-            <p><strong>Your enquiry opens in WhatsApp</strong> Press send there to reach the hotel.</p>
+            <p><strong>Your enquiry opens in WhatsApp</strong> Press send there to reach the hotel.<% if (saves) { %> The hotel also keeps a copy of your enquiry.<% } %></p>
         </div>
         <form class="enquiry" method="post" action="/contact" target="_blank" rel="noopener">
             <fieldset>

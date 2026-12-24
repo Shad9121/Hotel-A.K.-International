@@ -128,3 +128,34 @@ button:disabled { opacity:.5; cursor:default; }
 .offer-form .full, .offer-form .says { grid-column:1 / -1; }
 .says { color:var(--muted); }
 .says:empty { display:none; }
+
+/* Enquiries: new ones on the Dashboard, all of them on their own page */
+.badge { display:inline-block; min-width:22px; padding:0 6px; background:var(--bronze); color:#fff; font-weight:700; text-align:center; }
+.cards .card.hot { background:var(--ink); border-color:var(--ink); border-top-color:var(--bronze); color:#fff; }
+.cards .card.hot span { color:#d9d5cd; }
+.d-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:12px; }
+.d-list { background:#fff; border:1px solid var(--bronze); }
+.d-row { display:grid; grid-template-columns:100px minmax(0, 1.1fr) minmax(0, 2fr) auto; gap:14px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.d-row:last-child { border-bottom:0; }
+.muted { color:var(--muted); }
+.acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.acts a.button, .acts button { min-height:38px; padding:5px 12px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 12px; }
+.chips a { border:1px solid var(--line); background:#fff; color:var(--ink); padding:7px 14px; text-decoration:none; }
+.chips a[aria-current="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.st { display:inline-block; padding:1px 10px; border:1px solid currentColor; font-size:.95rem; font-weight:700; white-space:nowrap; }
+.st-new { color:#fff; background:var(--bronze); border-color:var(--bronze); }
+.st-contacted { color:#3f5871; }
+.st-booked { color:#2f6b3c; }
+.st-closed { color:var(--muted); }
+.enquiries tr.is-new td:first-child { font-weight:700; }
+.enquiries td.sum { white-space:normal; min-width:220px; overflow-wrap:anywhere; }
+.enquiries .quote { margin-top:6px; padding:8px 10px; background:var(--stone); white-space:pre-wrap; }
+@media (max-width:1100px) {
+    .d-row { grid-template-columns:1fr; gap:6px; }
+    .enquiries thead { display:none; }
+    .enquiries, .enquiries tbody, .enquiries tr, .enquiries td { display:block; width:100%; }
+    .enquiries tr { padding:8px 0; border-bottom:1px solid var(--line); }
+    .enquiries td { border:0; padding:4px 14px; white-space:normal; }
+    .enquiries small { max-width:none; }
+}

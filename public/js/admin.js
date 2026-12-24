@@ -6,8 +6,9 @@ document.addEventListener("submit", (event) => {
     }
 });
 
-// While the panel is open, look for new website bookings every 10 seconds
+// While the panel is open, look for new website bookings and enquiries every 10 seconds
 let latest = Number(document.body.dataset.latest);
+let latestEnquiry = Number(document.body.dataset.latestEnquiry);
 const title = document.title;
 let unseen = 0;
 let sound;
@@ -123,17 +124,20 @@ document.querySelectorAll("[data-auto-submit] input").forEach((input) => input.a
 
 async function check() {
     try {
-        const reply = await fetch(`/admin/latest?after=${latest}`, { redirect: "manual" });
+        const reply = await fetch(`/admin/latest?after=${latest}&enquiry=${latestEnquiry}`, { redirect: "manual" });
         if (reply.type === "opaqueredirect") {
             announce("You have been logged out. Reload the page and log in again.");
             return;
         }
         if (reply.ok) {
             const data = await reply.json();
-            if (data.bookings.length) {
+            const arrived = data.bookings.length + data.enquiries.length;
+            if (arrived) {
                 latest = data.latest;
+                latestEnquiry = data.latestEnquiry;
                 data.bookings.forEach((b) => announce(`New website booking: ${b.name}, ${b.room}, arriving ${b.arrive}`));
-                unseen += data.bookings.length;
+                data.enquiries.forEach((e) => announce(`New enquiry: ${e.name}, ${e.type}`));
+                unseen += arrived;
                 document.title = `(${unseen}) ${title}`;
                 beep();
                 await refreshLists();

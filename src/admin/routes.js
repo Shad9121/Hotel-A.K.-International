@@ -7,6 +7,7 @@ const search = require("./search");
 const galleryAdmin = require("./gallery");
 const attendanceAdmin = require("./attendance");
 const offersAdmin = require("./offers");
+const enquiriesAdmin = require("./enquiries");
 const { idTypes } = require("../booking/service");
 const { MAX_PRICE, readPrices } = require("../prices");
 
@@ -102,7 +103,10 @@ const latestId = async () => (await pool.query("SELECT coalesce(max(id), 0)::int
 
 router.use(async (req, res, next) => {
     // Read before the lists, so a booking arriving in between is announced rather than missed
-    if (req.method === "GET") res.locals.latest = await latestId();
+    if (req.method === "GET") {
+        res.locals.latest = await latestId();
+        res.locals.latestEnquiry = await enquiriesAdmin.latestEnquiryId();
+    }
     next();
 });
 
@@ -115,6 +119,7 @@ router.get("/latest", async (req, res) => {
     res.json({
         latest: rows.length ? rows[rows.length - 1].id : after,
         bookings: rows.map(({ name, type, arrive }) => ({ name, room: roomTypes[type] || type, arrive })),
+        ...await enquiriesAdmin.enquiriesAfter(isId(String(req.query.enquiry)) ? Number(req.query.enquiry) : res.locals.latestEnquiry),
     });
 });
 
@@ -123,6 +128,8 @@ router.post("/logout", async (req, res) => {
     res.redirect(303, "/admin/login");
 });
 
+// Before the other pages: it puts the new enquiry count into their menu
+router.use(enquiriesAdmin.router);
 router.use(galleryAdmin);
 router.use(attendanceAdmin);
 router.use(offersAdmin);
@@ -153,9 +160,12 @@ router.get("/", async (req, res) => {
            (SELECT count(*) FROM rooms r WHERE r.condition = 'ready' AND NOT EXISTS (
                SELECT 1 FROM bookings b WHERE b.room_id = r.id
                AND (b.status = 'checked_in' OR (b.status = 'booked' AND b.check_in <= ${TODAY} AND b.check_out > ${TODAY}))))::int AS free`)).rows[0];
+    const enquiryCounts = await enquiriesAdmin.enquiryCounts();
     res.render("admin/dashboard", {
         page: "dashboard",
         counts,
+        enquiries: await enquiriesAdmin.enquiryList(["new"], 20),
+        enquiryTotal: Object.values(enquiryCounts).reduce((sum, n) => sum + n, 0),
         website: await bookingList("b.status = 'booked' AND o.id IS NOT NULL", "b.created_at DESC, b.id DESC"),
         arrivals: await bookingList(`b.status = 'booked' AND b.check_in <= ${TODAY} AND b.check_out > ${TODAY}`),
         departures: await bookingList(`b.status = 'checked_in' AND b.check_out <= ${TODAY}`, "b.check_out, b.id"),

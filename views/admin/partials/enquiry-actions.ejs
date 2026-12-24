@@ -1,0 +1,12 @@
+<%# e: the enquiry, back: where to return to, moves: the status buttons to offer %>
+<span class="acts">
+    <a class="button" href="<%= e.whatsapp %>" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="button plain" href="tel:<%= e.tel %>">Call</a>
+    <% for (const [status, label] of moves) { %>
+    <form method="post" action="/admin/enquiries/<%= e.id %>/status" data-inline>
+        <input type="hidden" name="status" value="<%= status %>">
+        <input type="hidden" name="back" value="<%= back %>">
+        <button type="submit" class="plain" data-key="enquiry-<%= e.id %>-<%= status %>"><%= label %></button>
+    </form>
+    <% } %>
+</span>

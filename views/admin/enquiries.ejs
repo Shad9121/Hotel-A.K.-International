@@ -1,0 +1,33 @@
+<%- include("partials/top") %>
+<h1>Enquiries</h1>
+<p class="hint">Sent from the Contact page, newest first. The guest may not have pressed send in WhatsApp, so reply from here.</p>
+<div data-live="enquiries">
+    <div class="chips">
+        <% for (const tab of tabs) { %>
+        <a href="/admin/enquiries?show=<%= tab.id %>"<% if (tab.id === show) { %> aria-current="true"<% } %>><%= tab.label %> <%= tab.n %></a>
+        <% } %>
+    </div>
+    <div class="table">
+    <% if (!list.length) { %>
+        <p class="empty">No enquiry here.</p>
+    <% } else { %>
+        <table class="enquiries">
+            <thead><tr><th>Received</th><th>Guest</th><th>Enquiry</th><th>Details</th><th>Status</th><th>Reply</th></tr></thead>
+            <tbody>
+            <% const movesFrom = { new: [["contacted", "Mark contacted"], ["closed", "Close"]], contacted: [["booked", "Mark booked"], ["closed", "Close"]], booked: [["contacted", "Reopen"]], closed: [["contacted", "Reopen"]] }; %>
+            <% for (const e of list) { %>
+                <tr<% if (e.status === "new") { %> class="is-new"<% } %>>
+                    <td><%= e.received %></td>
+                    <td><%= e.name %><small><%= e.phone %></small><% if (e.email) { %><small><%= e.email %></small><% } %></td>
+                    <td><%= enquiryTypes[e.type] %><% if (e.wanted) { %><small><%= e.wanted %></small><% } %></td>
+                    <td class="sum"><%= e.summary %><% if (e.message) { %><p class="quote"><%= e.message %></p><% } %></td>
+                    <td><span class="st st-<%= e.status %>"><%= enquiryStatuses[e.status] %></span></td>
+                    <td><%- include("partials/enquiry-actions", { e, back: show, moves: movesFrom[e.status] }) %></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    <% } %>
+    </div>
+</div>
+<%- include("partials/bottom") %>

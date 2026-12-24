@@ -63,18 +63,20 @@ const requireAdmin = (db) => async (req, res, next) => {
     next();
 };
 
-// Refuses forms that another website sends using the owner's login
-function sameOrigin(req, res, next) {
-    if (req.method !== "POST") {
-        return next();
-    }
+// False when the browser says the form came from another website
+function isSameOrigin(req) {
     const site = req.get("sec-fetch-site");
     const origin = req.get("origin");
     let allowed = !site || site === "same-origin";
     if (allowed && origin) {
         allowed = URL.canParse(origin) && new URL(origin).host === req.get("host");
     }
-    if (!allowed) {
+    return allowed;
+}
+
+// Refuses forms that another website sends using the owner's login
+function sameOrigin(req, res, next) {
+    if (req.method === "POST" && !isSameOrigin(req)) {
         return res.status(403).send("This request was refused.");
     }
     next();
@@ -100,4 +102,4 @@ const loginLimit = {
     passed: (ip) => failures.delete(ip),
 };
 
-module.exports = { hashPassword, verifyPassword, startSession, endSession, requireAdmin, sameOrigin, loginLimit };
+module.exports = { hashPassword, verifyPassword, startSession, endSession, requireAdmin, sameOrigin, isSameOrigin, loginLimit };

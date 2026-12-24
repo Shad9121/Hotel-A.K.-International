@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquiries in the admin panel – 5 designs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.views { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 16px; background:#fff; border-bottom:1px solid var(--line); }
+.views button[aria-pressed="false"] { background:#fff; color:var(--ink); border-color:var(--line); }
+.views i { width:1px; align-self:stretch; background:var(--line); margin:0 6px; }
+.views span { margin-left:auto; color:var(--muted); }
+.app { min-height:calc(100vh - 64px); }
+.bare .views { display:none; }
+.bare .app { min-height:100vh; }
+#phone-frame { display:block; width:390px; height:760px; margin:16px auto; border:1px solid var(--line); background:#fff; }
+.badge { display:inline-block; min-width:22px; margin-left:8px; padding:0 6px; background:var(--bronze); color:#fff; font-weight:700; text-align:center; }
+.about { color:var(--muted); margin:6px 0 16px; max-width:70ch; }
+
+button, a.button { min-height:38px; }
+.st { display:inline-block; padding:1px 10px; border:1px solid currentColor; font-size:.95rem; font-weight:700; white-space:nowrap; }
+.st-new { color:#fff; background:var(--bronze); border-color:var(--bronze); }
+.st-contacted { color:#3f5871; }
+.st-booked { color:#2f6b3c; }
+.st-closed { color:var(--muted); }
+.acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.acts a.button, .acts button { padding:5px 12px; }
+.muted { color:var(--muted); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chips button { background:#fff; color:var(--ink); border-color:var(--line); }
+.chips button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.quote { background:var(--stone); padding:12px 14px; white-space:pre-wrap; max-width:65ch; }
+.dl { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px 18px; margin:14px 0; }
+.dl dt { color:var(--muted); font-size:.95rem; }
+.dl dd { font-weight:700; }
+
+/* A: table */
+.a-tools { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; }
+.a-tools .chips { margin:0; }
+.a-table td { vertical-align:middle; }
+.a-table td.sum { white-space:normal; min-width:220px; }
+.a-table tr.is-new td:first-child { font-weight:700; }
+.a-table tr.more td { white-space:normal; background:#fafafa; }
+.link { background:none; border:0; color:var(--bronze); padding:0; min-height:0; text-decoration:underline; text-underline-offset:3px; }
+
+/* B: inbox */
+.inbox { display:grid; grid-template-columns:minmax(260px, 340px) minmax(0, 1fr); background:#fff; border:1px solid var(--line); min-height:560px; }
+.inbox ul { list-style:none; border-right:1px solid var(--line); overflow-y:auto; max-height:640px; }
+.inbox li button { display:block; width:100%; text-align:left; background:#fff; color:var(--ink); border:0; border-bottom:1px solid var(--line); padding:12px 14px; }
+.inbox li button[aria-current="true"] { background:#f4f0ea; }
+.inbox .row { display:flex; justify-content:space-between; gap:8px; }
+.inbox .row b { font-weight:500; }
+.inbox .is-new .row b { font-weight:700; }
+.inbox .is-new .row b::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; background:var(--bronze); }
+.inbox small { max-width:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.detail { padding:22px 26px; min-width:0; }
+.detail h2 { margin:0 0 4px; font-size:1.6rem; }
+.detail .mark { flex-wrap:wrap; margin:6px 0 16px; }
+.detail .mark button[aria-pressed="true"] { background:var(--ink); }
+.detail label { display:block; }
+.detail textarea { display:block; width:100%; max-width:65ch; font:inherit; border:1px solid var(--line); padding:10px; margin-top:4px; }
+.back { display:none; }
+
+/* C: board */
+.board { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-items:start; }
+.col { border-top:3px solid var(--mark); padding-top:10px; }
+.col h2 { margin:0 0 10px; display:flex; justify-content:space-between; }
+.tile { background:#fff; border:1px solid var(--line); padding:14px; margin-bottom:10px; }
+.tile h3 { font-size:1.1rem; }
+.tile p { margin:4px 0 10px; }
+.tile .when { font-weight:700; }
+.none { border:1px dashed var(--line); padding:14px; color:var(--muted); }
+
+/* D: dashboard */
+.cards .card.hot { background:var(--ink); border-color:var(--ink); border-top-color:var(--bronze); color:#fff; }
+.cards .card.hot span { color:#d9d5cd; }
+.d-list { background:#fff; border:1px solid var(--bronze); }
+.d-row { display:grid; grid-template-columns:90px minmax(0, 1.1fr) minmax(0, 2fr) auto; gap:14px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+.d-row:last-child { border-bottom:0; }
+.d-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+
+/* E: by date */
+.group-title { display:flex; gap:10px; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.group-title small { display:inline; }
+.e-row { display:grid; grid-template-columns:84px minmax(0, 1fr) auto; gap:16px; align-items:center; background:#fff; border:1px solid var(--line); border-top:0; padding:14px 16px; }
+.e-row:first-of-type { border-top:1px solid var(--line); }
+.date { text-align:center; border:1px solid var(--bronze); padding:6px 0; font-family:Marcellus, Georgia, serif; line-height:1.1; }
+.date b { display:block; font-size:1.8rem; font-weight:400; color:var(--bronze); }
+
+@media (max-width:1000px) {
+  .board { grid-template-columns:1fr; }
+  .d-row { grid-template-columns:1fr; gap:6px; }
+}
+@media (max-width:720px) {
+  .inbox { grid-template-columns:1fr; min-height:0; }
+  .inbox ul { border-right:0; max-height:none; }
+  .inbox .detail { display:none; }
+  .inbox.open ul { display:none; }
+  .inbox.open .detail { display:block; padding:16px; }
+  .back { display:inline-block; margin-bottom:12px; }
+  .a-table thead { display:none; }
+  .a-table, .a-table tbody, .a-table tr, .a-table td { display:block; width:100%; }
+  .a-table tr { border-bottom:1px solid var(--line); padding:8px 0; }
+  .a-table td { border:0; padding:4px 14px; white-space:normal; }
+  .e-row { grid-template-columns:64px minmax(0, 1fr); }
+  .e-row .acts { grid-column:1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="views">
+  <button type="button" data-view="a">A: Table</button>
+  <button type="button" data-view="b">B: Inbox</button>
+  <button type="button" data-view="c">C: Follow-up board</button>
+  <button type="button" data-view="d">D: On Dashboard</button>
+  <button type="button" data-view="e">E: By date wanted</button>
+  <i></i>
+  <button type="button" id="arrive" class="plain">Demo: new enquiry arrives</button>
+  <button type="button" id="phone" class="plain" aria-pressed="false">Mobile size</button>
+  <span>Prototype only. All names and numbers are samples.</span>
+</div>
+
+<div class="app" id="app">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#" id="nav-dash">Dashboard</a><a href="#">Bookings</a><a href="#">Rooms</a><a href="#">Offers</a><a href="#" id="nav-enq">Enquiries<span class="badge" id="badge"></span></a><a href="#">Gallery</a><a href="#">Attendance</a>
+  </nav>
+  <main>
+    <div id="alerts" role="status"></div>
+    <div id="screen"></div>
+  </main>
+</div>
+<iframe id="phone-frame" title="Mobile preview" hidden></iframe>
+
+<script>
+const day = add => { const d = new Date(); d.setDate(d.getDate() + add); return d; };
+const dm = d => d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+const TYPES = { room:"Room stay", party:"Wedding or party", meeting:"Meeting", other:"Other" };
+const STATUS = { new:"New", contacted:"Contacted", booked:"Booked", closed:"Closed" };
+const items = [
+  { id:1, type:"party", name:"Priya Sharma", phone:"90000 11111", at:"Today 11:40", status:"new", when:45, facts:{ Function:"Wedding", Guests:"250", Time:"Evening", Catering:"Yes", "Rooms for guests":"12" }, message:"Please tell us the hall charge and food rate per plate." },
+  { id:2, type:"room", name:"Rahul Verma", phone:"90000 22222", at:"Today 09:15", status:"new", when:3, out:5, facts:{ Adults:"2", Children:"1", "Number of rooms":"1", "Room type":"Deluxe Room" }, message:"We will reach late, around 11 pm." },
+  { id:3, type:"meeting", name:"Anita Kumari", phone:"90000 33333", email:"anita@example.com", at:"Yesterday 17:05", status:"new", when:9, facts:{ Company:"Sample Traders", People:"25", Duration:"Full day", "Tea or food":"Both", "Rooms for stay":"3" }, message:"" },
+  { id:4, type:"room", name:"Imran Ali", phone:"90000 44444", at:"Yesterday 12:30", status:"contacted", when:14, out:15, facts:{ Adults:"4", "Number of rooms":"2", "Room type":"Not sure" }, message:"" },
+  { id:5, type:"party", name:"Suresh Prasad", phone:"90000 55555", at:"22 Dec 18:20", status:"contacted", when:20, facts:{ Function:"Birthday", Guests:"60", Time:"Evening", Catering:"Yes" }, message:"Cake and decoration needed." },
+  { id:6, type:"room", name:"Neha Singh", phone:"90000 66666", at:"21 Dec 10:00", status:"booked", when:6, out:7, facts:{ Adults:"2", "Number of rooms":"1", "Room type":"Suite Room" }, message:"" },
+  { id:7, type:"other", name:"Vikash Kumar", phone:"90000 77777", at:"20 Dec 15:45", status:"closed", when:null, facts:{}, message:"Is parking available for a bus?" },
+];
+let view = "a", status = "open", picked = 1, more = 0, opened = false;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const by = id => items.find(x => x.id === Number(id));
+const wanted = x => x.when === null ? "No date" : x.out ? `${dm(day(x.when))} – ${dm(day(x.out))}` : dm(day(x.when));
+const summary = x => ({ room:`${x.facts.Adults || "?"} adults, ${x.facts["Number of rooms"] || "1"} ${x.facts["Number of rooms"] > 1 ? "rooms" : "room"}, ${x.facts["Room type"] || "Not sure"}`,
+  party:`${x.facts.Function}, about ${x.facts.Guests} guests`, meeting:`${x.facts.Company}, ${x.facts.People} people, ${x.facts.Duration}`, other:x.message })[x.type];
+const tag = x => `<span class="st st-${x.status}">${STATUS[x.status]}</span>`;
+const wa = x => `https://wa.me/91${x.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Namaste ${x.name}, this is Hotel A.K. International about your enquiry.`)}`;
+const reply = x => `<a class="button" href="${wa(x)}" target="_blank" rel="noopener">WhatsApp</a><a class="button plain" href="tel:+91${x.phone.replace(/\D/g, "")}">Call</a>`;
+const next = x => x.status === "new" ? `<button type="button" class="plain" data-set="contacted" data-id="${x.id}">Mark contacted</button>`
+  : x.status === "contacted" ? `<button type="button" class="plain" data-set="booked" data-id="${x.id}">Mark booked</button><button type="button" class="plain" data-set="closed" data-id="${x.id}">Close</button>` : "";
+const dl = x => `<dl class="dl"><div><dt>Phone</dt><dd>${x.phone}</dd></div>${x.email ? `<div><dt>Email</dt><dd>${esc(x.email)}</dd></div>` : ""}<div><dt>Date wanted</dt><dd>${wanted(x)}</dd></div>${Object.entries(x.facts).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${x.message ? `<p class="quote">${esc(x.message)}</p>` : ""}`;
+const count = s => items.filter(x => x.status === s).length;
+const inFilter = x => status === "all" || (status === "open" ? x.status === "new" || x.status === "contacted" : x.status === status);
+const chips = () => `<div class="chips">${[["open","Waiting"],["new","New"],["contacted","Contacted"],["booked","Booked"],["closed","Closed"],["all","All"]]
+  .map(([id, label]) => `<button type="button" data-filter="${id}" aria-pressed="${status === id}">${label} ${items.filter(x => id === "all" || (id === "open" ? x.status === "new" || x.status === "contacted" : x.status === id)).length}</button>`).join("")}</div>`;
+const head = (title, about) => `<h1>${title}</h1><p class="about">${about}</p>`;
+
+const designs = {
+  a: () => head("Enquiries", "Every enquiry from the Contact page in one list, newest first, like the Bookings page.") +
+    `<div class="a-tools">${chips()}</div><div class="table" style="margin-top:12px"><table class="a-table"><thead><tr><th>Received</th><th>Guest</th><th>Enquiry</th><th>Date wanted</th><th>Details</th><th>Status</th><th>Reply</th></tr></thead><tbody>${
+    items.filter(inFilter).map(x => `<tr class="${x.status === "new" ? "is-new" : ""}"><td>${x.at}</td><td>${esc(x.name)}<small>${x.phone}</small></td><td>${TYPES[x.type]}</td><td>${wanted(x)}</td>
+      <td class="sum">${esc(summary(x))}<br><button type="button" class="link" data-more="${x.id}" aria-expanded="${more === x.id}">${more === x.id ? "Hide" : "Show all"}</button></td><td>${tag(x)}</td><td><span class="acts">${reply(x)}${next(x)}</span></td></tr>
+      ${more === x.id ? `<tr class="more"><td colspan="7">${dl(x)}</td></tr>` : ""}`).join("") || `<tr><td colspan="7" class="empty">Nothing here.</td></tr>`}</tbody></table></div>`,
+
+  b: () => { const x = by(picked); return head("Enquiries", "Works like a mail inbox: pick a name on the left, everything about that guest opens on the right.") + chips() +
+    `<div class="inbox${opened ? " open" : ""}"><ul>${items.filter(inFilter).map(i => `<li class="${i.status === "new" ? "is-new" : ""}"><button type="button" data-pick="${i.id}" aria-current="${i.id === picked}"><span class="row"><b>${esc(i.name)}</b><span class="muted">${i.at}</span></span><span class="row"><span>${TYPES[i.type]}, ${wanted(i)}</span></span><small>${esc(summary(i))}</small></button></li>`).join("")}</ul>
+    <div class="detail"><button type="button" class="plain back" data-back>← All enquiries</button><h2>${esc(x.name)}</h2><p class="muted">${TYPES[x.type]} · received ${x.at}</p>${dl(x)}
+      <p style="margin-top:16px">Status</p><div class="mark">${Object.entries(STATUS).map(([id, label]) => `<button type="button" data-set="${id}" data-id="${x.id}" aria-pressed="${x.status === id}">${label}</button>`).join("")}</div>
+      <label>Your note (only staff see it)<textarea rows="2" data-note="${x.id}" placeholder="Example: hall rate told, will confirm on Monday">${esc(x.note || "")}</textarea></label>
+      <p class="acts" style="margin-top:14px">${reply(x)}<button type="button" class="plain">Make a booking</button></p></div></div>`; },
+
+  c: () => head("Enquiries", "Each enquiry moves from left to right, so no guest is forgotten. Closed ones are hidden.") +
+    `<div class="board">${[["new","New","var(--bronze)"],["contacted","Contacted","#3f5871"],["booked","Booked","#2f6b3c"]].map(([id, label, mark]) => `<section class="col" style="--mark:${mark}"><h2>${label}<span class="muted">${count(id)}</span></h2>${
+      items.filter(x => x.status === id).map(x => `<article class="tile"><h3>${esc(x.name)}</h3><span class="muted">${TYPES[x.type]} · ${x.at}</span><p><span class="when">${wanted(x)}</span><br>${esc(summary(x))}</p><div class="acts">${reply(x)}${next(x)}</div></article>`).join("") || `<p class="none">No enquiry here.</p>`}</section>`).join("")}</div>`,
+
+  d: () => { const fresh = items.filter(x => x.status === "new"); return `<h1>Dashboard</h1>
+    <div class="cards"><div class="card hot"><b>${fresh.length}</b><span>New enquiries</span></div><div class="card"><b>2</b><span>Waiting to check in</span></div><div class="card"><b>5</b><span>Guests staying</span></div><div class="card"><b>1</b><span>Due to check out</span></div><div class="card"><b>8</b><span>Rooms free today</span></div></div>
+    <div class="d-head"><h2>New enquiries</h2><button type="button" class="link" data-go="a">See all ${items.length} enquiries</button></div>
+    <div class="d-list">${fresh.map(x => `<div class="d-row"><span class="muted">${x.at}</span><span><strong>${esc(x.name)}</strong><br><span class="muted">${TYPES[x.type]}, ${wanted(x)}</span></span><span>${esc(summary(x))}</span><span class="acts">${reply(x)}${next(x)}</span></div>`).join("") || `<p class="empty">All enquiries have been answered.</p>`}</div>
+    <h2>Website bookings</h2><div class="table"><table><thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Status</th></tr></thead><tbody><tr><td>Sample Guest</td><td>106</td><td>${dm(day(2))}</td><td><span class="tag">Booked</span></td></tr></tbody></table></div>`; },
+
+  e: () => { const open = items.filter(x => x.status !== "closed").sort((a, b) => (a.when ?? 9999) - (b.when ?? 9999));
+    return head("Enquiries by date wanted", "Sorted by when the guest wants to come, not when they wrote. The nearest date is at the top, useful for wedding and hall dates.") +
+    [["Next 7 days", x => x.when !== null && x.when <= 7], ["Next 30 days", x => x.when > 7 && x.when <= 30], ["Later", x => x.when > 30]].map(([label, test]) => {
+      const rows = open.filter(test); return `<h2 class="group-title">${label} <small>${rows.length}</small></h2>${rows.map(x => `<div class="e-row"><div class="date"><b>${day(x.when).getDate()}</b>${day(x.when).toLocaleDateString("en-GB", { month:"short" })}</div>
+        <div><strong>${esc(x.name)}</strong> ${tag(x)}<br>${TYPES[x.type]}: ${esc(summary(x))}<br><span class="muted">${x.phone} · written ${x.at}</span></div><div class="acts">${reply(x)}${next(x)}</div></div>`).join("") || `<p class="none">No enquiry for these days.</p>`}`; }).join(""); },
+};
+
+function draw() {
+  $("#screen").innerHTML = designs[view]();
+  $("#badge").textContent = count("new");
+  $("#badge").hidden = !count("new");
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+  $("#nav-dash").toggleAttribute("aria-current", view === "d");
+  $("#nav-enq").toggleAttribute("aria-current", view !== "d");
+  $("#nav-dash").setAttribute("aria-current", view === "d" ? "page" : "false");
+  $("#nav-enq").setAttribute("aria-current", view === "d" ? "false" : "page");
+}
+
+function go(id) {
+  view = id; opened = false; status = "open";
+  history.replaceState(null, "", `#${id}`);
+  draw();
+  if (!$("#phone-frame").hidden) phone(true);
+}
+
+function phone(on) {
+  $("#app").hidden = on;
+  $("#phone-frame").hidden = !on;
+  $("#phone").setAttribute("aria-pressed", on);
+  if (on) $("#phone-frame").src = `enquiries.html?bare&t=${Date.now()}#${view}`;
+}
+
+$("#screen").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.set) by(b.dataset.id).status = b.dataset.set;
+  else if (b.dataset.filter) status = b.dataset.filter;
+  else if (b.dataset.pick) { picked = Number(b.dataset.pick); opened = true; }
+  else if (b.dataset.more) more = more === Number(b.dataset.more) ? 0 : Number(b.dataset.more);
+  else if ("back" in b.dataset) opened = false;
+  else if (b.dataset.go) return go(b.dataset.go);
+  else return;
+  draw();
+});
+$("#screen").addEventListener("input", e => { if (e.target.dataset.note) by(e.target.dataset.note).note = e.target.value; });
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+$("#phone").addEventListener("click", () => phone($("#phone-frame").hidden));
+$("#arrive").addEventListener("click", () => {
+  items.unshift({ id:items.length + 1, type:"room", name:"Demo Guest", phone:"90000 88888", at:"Just now", status:"new", when:2, out:3, facts:{ Adults:"2", "Number of rooms":"1", "Room type":"Standard Room" }, message:"" });
+  $("#alerts").innerHTML = `<p class="notice notice--new">New enquiry: Demo Guest, Room stay<button type="button" class="plain">Close</button></p>`;
+  $("#alerts button").onclick = () => { $("#alerts").innerHTML = ""; };
+  draw();
+  if (!$("#phone-frame").hidden) phone(false);
+});
+
+if (location.search.includes("bare")) document.body.classList.add("bare");
+const first = location.hash.slice(1);
+view = designs[first] ? first : "a";
+draw();
+</script>
+</body>
+</html>

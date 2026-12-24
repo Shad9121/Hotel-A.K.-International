@@ -2,12 +2,27 @@
 <h1>Dashboard</h1>
 <div data-live="dashboard">
 <div class="cards">
+    <div class="card hot"><b><%= newEnquiries %></b><span>New enquiries</span></div>
     <div class="card"><b><%= counts.arrivals %></b><span>Waiting to check in</span></div>
     <div class="card"><b><%= counts.staying %></b><span>Guests staying</span></div>
     <div class="card"><b><%= counts.departures %></b><span>Due to check out</span></div>
     <div class="card"><b><%= counts.free %></b><span>Rooms free today</span></div>
 </div>
 <%- include("partials/charts") %>
+<div class="d-head"><h2>New enquiries</h2><a href="/admin/enquiries?show=all">See all <%= enquiryTotal %> <%= enquiryTotal === 1 ? "enquiry" : "enquiries" %></a></div>
+<div class="d-list">
+<% if (!enquiries.length) { %>
+    <p class="empty">No new enquiry is waiting.</p>
+<% } %>
+<% for (const e of enquiries) { %>
+    <div class="d-row">
+        <span class="muted"><%= e.received %></span>
+        <span><strong><%= e.name %></strong><br><span class="muted"><%= enquiryTypes[e.type] %><% if (e.wanted) { %>, <%= e.wanted %><% } %></span></span>
+        <span class="d-what"><%= e.summary || e.message %></span>
+        <%- include("partials/enquiry-actions", { e, back: "dashboard", moves: [["contacted", "Mark contacted"]] }) %>
+    </div>
+<% } %>
+</div>
 <h2>Website bookings</h2>
 <%- include("partials/bookings-table", { list: website, empty: "No upcoming bookings from the website." }) %>
 <h2>Arrivals</h2>
