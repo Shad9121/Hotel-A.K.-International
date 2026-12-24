@@ -51,14 +51,8 @@ function announce(text) {
 }
 
 // Replaces only the lists, so anything half typed in a form stays
-let refreshes = 0;
-async function refreshLists() {
-    const mine = ++refreshes;
-    const page = new DOMParser().parseFromString(await (await fetch(location.pathname + location.search)).text(), "text/html");
-    // A newer search has started since: its answer is the one to show
-    if (mine !== refreshes) {
-        return;
-    }
+const readPage = async (reply) => new DOMParser().parseFromString(await reply.text(), "text/html");
+function swap(page) {
     document.querySelectorAll("[data-live]").forEach((part) => {
         const fresh = page.querySelector(`[data-live="${part.dataset.live}"]`);
         if (fresh) {
@@ -66,6 +60,60 @@ async function refreshLists() {
         }
     });
 }
+
+let refreshes = 0;
+async function refreshLists() {
+    const mine = ++refreshes;
+    const page = await readPage(await fetch(location.pathname + location.search));
+    // A newer search has started since: its answer is the one to show
+    if (mine !== refreshes) {
+        return;
+    }
+    swap(page);
+}
+
+// Attendance buttons save without reloading the page. One at a time, so quick clicks stay in order
+let saving = Promise.resolve();
+
+async function save(address, body, key) {
+    try {
+        const reply = await fetch(address, { method: "POST", body });
+        const page = await readPage(reply);
+        // No list in the answer means the login has ended
+        if (!reply.ok || !page.querySelector("[data-live]")) {
+            location.reload();
+            return;
+        }
+        swap(page);
+        const notice = page.querySelector(".notice");
+        if (notice) {
+            announce(notice.textContent);
+        }
+        // Keyboard users stay on the button they pressed
+        document.querySelector(`[data-key="${key}"]:not(:disabled)`)?.focus();
+    } catch {
+        announce("Not saved. Check the connection and try again.");
+    }
+}
+
+document.addEventListener("submit", (event) => {
+    if (!event.target.matches("form[data-inline]")) {
+        return;
+    }
+    event.preventDefault();
+    const address = event.target.getAttribute("action");
+    const body = new URLSearchParams(new FormData(event.target, event.submitter));
+    const key = event.submitter.dataset.key;
+    saving = saving.then(() => save(address, body, key));
+});
+
+// Choosing a date or month shows it at once
+document.querySelectorAll("[data-auto-submit] input").forEach((input) => input.addEventListener("change", () => {
+    // While a year is still being typed it reads as 0002, 0020, ...
+    if (input.value >= "2000") {
+        input.form.requestSubmit();
+    }
+}));
 
 async function check() {
     try {

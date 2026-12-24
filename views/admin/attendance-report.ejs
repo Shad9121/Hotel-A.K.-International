@@ -1,0 +1,40 @@
+<%- include("partials/top") %>
+<%- include("partials/attendance-tabs") %>
+<div class="bar">
+    <form method="get" action="/admin/attendance/report" data-auto-submit>
+        <label>Month <input type="month" name="month" value="<%= month %>" max="<%= thisMonth %>" required></label>
+        <noscript><button type="submit">Show</button></noscript>
+    </form>
+    <% if (people.length) { %><a class="button" href="/admin/attendance.csv?month=<%= month %>">Download Excel</a><% } %>
+</div>
+
+<% if (!people.length) { %>
+<div class="table"><p class="empty">No staff worked here in this month.</p></div>
+<% } else { %>
+<div class="table">
+    <table class="month">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <% for (const label of Object.values(marks)) { %><th class="sum"><%= label %></th><% } %>
+                <% for (const day of days) { %><th><%= day %></th><% } %>
+            </tr>
+        </thead>
+        <tbody>
+            <% for (const person of people) { %>
+            <tr>
+                <td><%= person.name %></td>
+                <% for (const total of person.totals) { %><td class="sum"><%= total %></td><% } %>
+                <% for (const day of days) { const status = person.days[day]; %>
+                <td><% if (status) { %><span class="day <%= status %>" title="<%= marks[status] %>" aria-label="<%= marks[status] %>"><%= marks[status][0] %></span><% } %></td>
+                <% } %>
+            </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+<p class="legend">
+    <% for (const [key, label] of Object.entries(marks)) { %><span><span class="day <%= key %>" aria-hidden="true"><%= label[0] %></span><%= label %></span><% } %>
+</p>
+<% } %>
+<%- include("partials/bottom") %>

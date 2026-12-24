@@ -1,0 +1,44 @@
+<%- include("partials/top") %>
+<%- include("partials/attendance-tabs") %>
+<h2>Add a staff member</h2>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<form class="panel" method="post" action="/admin/attendance/staff">
+    <label>Full name <input name="name" value="<%= values.name || "" %>" required maxlength="100"></label>
+    <label>Phone <input name="phone" type="tel" value="<%= values.phone || "" %>" required maxlength="20"></label>
+    <label>Work
+        <select name="job">
+            <% for (const job of jobs) { %><option<% if (values.job === job) { %> selected<% } %>><%= job %></option><% } %>
+        </select>
+    </label>
+    <label>Joining date <input name="joined_on" type="date" value="<%= values.joined_on || today %>" max="<%= today %>" required></label>
+    <button type="submit">Add staff</button>
+</form>
+
+<h2>All staff</h2>
+<div class="table">
+    <% if (!staff.length) { %>
+    <p class="empty">No staff yet. Add the first one above.</p>
+    <% } else { %>
+    <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Work</th><th>Joined</th><th>Status</th><th><span class="hidden">Action</span></th></tr></thead>
+        <tbody>
+            <% for (const person of staff) { %>
+            <tr>
+                <td><%= person.name %></td>
+                <td><%= person.phone %></td>
+                <td><%= person.job %></td>
+                <td><%= person.joined %></td>
+                <td><%= person.left_date ? `Left on ${person.left_date}` : "Working" %></td>
+                <td>
+                    <form method="post" action="/admin/attendance/staff/<%= person.id %>/<%= person.left_date ? "back" : "left" %>"
+                        data-confirm="<%= person.left_date ? `${person.name} has joined again?` : `Mark ${person.name} as left? Today counts as the last day. Old records are kept.` %>">
+                        <button type="submit" class="plain"><%= person.left_date ? "Joined again" : "Mark as left" %></button>
+                    </form>
+                </td>
+            </tr>
+            <% } %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+<%- include("partials/bottom") %>

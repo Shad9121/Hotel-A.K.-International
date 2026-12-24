@@ -1,0 +1,48 @@
+<%- include("partials/top") %>
+<%- include("partials/attendance-tabs") %>
+<% const shown = date.split("-").reverse().join("-"); %>
+<form class="bar" method="get" action="/admin/attendance" data-auto-submit>
+    <label>Date <input type="date" name="date" value="<%= date %>" max="<%= today %>" required></label>
+    <noscript><button type="submit">Show</button></noscript>
+</form>
+
+<div data-live="attendance">
+    <% if (!people.length) { %>
+    <div class="table"><p class="empty">No staff worked here on <%= shown %>. <a href="/admin/attendance/staff">Add staff</a> or choose another date.</p></div>
+    <% } else { %>
+    <% const open = people.filter((person) => !person.status).length; %>
+    <div class="bar">
+        <p class="totals" role="status">
+            <% for (const [key, label] of Object.entries(marks)) { %><span><b><%= people.filter((person) => person.status === key).length %></b><%= label %></span><% } %>
+            <span><b><%= open %></b>Not marked</span>
+        </p>
+        <form method="post" action="/admin/attendance/rest" data-inline>
+            <input type="hidden" name="date" value="<%= date %>">
+            <button type="submit" data-key="rest"<% if (!open) { %> disabled<% } %>>Mark the rest present</button>
+        </form>
+    </div>
+    <div class="table day-table">
+        <table>
+            <thead><tr><th>Name</th><th>Work</th><th>Attendance on <%= shown %></th></tr></thead>
+            <tbody>
+                <% for (const person of people) { %>
+                <tr>
+                    <td><%= person.name %></td>
+                    <td><%= person.job %></td>
+                    <td>
+                        <form class="mark" method="post" action="/admin/attendance/mark" data-inline aria-label="Attendance of <%= person.name %>">
+                            <input type="hidden" name="date" value="<%= date %>">
+                            <input type="hidden" name="staff_id" value="<%= person.id %>">
+                            <% for (const [key, label] of Object.entries(marks)) { %>
+                            <button type="submit" class="<%= key %>" name="status" value="<%= person.status === key ? "" : key %>" aria-pressed="<%= person.status === key %>" data-key="<%= person.id %>-<%= key %>"><%= label %></button>
+                            <% } %>
+                        </form>
+                    </td>
+                </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <% } %>
+</div>
+<%- include("partials/bottom") %>

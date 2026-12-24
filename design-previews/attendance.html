@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff attendance – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.proto { color:var(--muted); margin-bottom:12px; }
+.subnav { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
+.subnav button[aria-pressed="false"] { background:#fff; color:var(--ink); border-color:var(--line); }
+.bar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:14px; margin:18px 0 12px; }
+.bar label { display:grid; gap:4px; font-weight:500; }
+.totals { display:flex; flex-wrap:wrap; gap:6px 22px; margin-bottom:12px; }
+.totals b { font-size:1.35rem; margin-right:4px; font-variant-numeric:tabular-nums; }
+.mark { display:inline-flex; border:1px solid var(--line); }
+.mark button { background:#fff; color:var(--ink); border:0; border-right:1px solid var(--line); padding:8px 14px; min-width:82px; }
+.mark button:last-child { border-right:0; }
+.mark button[aria-pressed="true"] { color:#fff; font-weight:700; }
+.P { --c:#2f6b3c; } .H { --c:#86663a; } .L { --c:#3f5871; } .A { --c:#a32a1f; }
+.mark button[aria-pressed="true"], .day { background:var(--c); }
+.day { display:inline-block; width:24px; line-height:24px; text-align:center; color:#fff; font-weight:700; font-size:.85rem; }
+.month th, .month td { padding:6px 3px; text-align:center; }
+.month th:first-child, .month td:first-child { position:sticky; left:0; background:#fff; text-align:left; padding-left:14px; }
+.month .sum { padding-inline:10px; font-variant-numeric:tabular-nums; font-weight:700; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:12px; }
+.legend .day { margin-right:6px; }
+@media (max-width:720px) {
+  .day-table thead { display:none; }
+  .day-table table, .day-table tbody { display:block; width:100%; }
+  .day-table tr { display:grid; grid-template-columns:1fr auto; border-bottom:1px solid var(--line); }
+  .day-table td { border:0; }
+  .day-table td:last-child { grid-column:1 / -1; padding-top:0; }
+  .mark { display:grid; grid-template-columns:repeat(4, 1fr); }
+  .mark button { min-width:0; padding:11px 2px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#">Dashboard</a><a href="#">Bookings</a><a href="#">Rooms</a><a href="#">Gallery</a>
+    <a href="#" aria-current="page">Attendance</a>
+  </nav>
+  <main>
+    <p class="proto">Prototype only, with sample staff. Nothing is saved.</p>
+    <h1>Staff attendance</h1>
+    <div class="subnav">
+      <button type="button" data-tab="day" aria-pressed="true">Mark attendance</button>
+      <button type="button" data-tab="month" aria-pressed="false">Monthly report</button>
+      <button type="button" data-tab="staff" aria-pressed="false">Staff</button>
+    </div>
+
+    <section data-panel="day">
+      <div class="bar">
+        <label>Date <input type="date" id="date"></label>
+        <button type="button" id="all">Mark the rest present</button>
+      </div>
+      <div class="totals" id="totals" role="status"></div>
+      <div class="table day-table"><table>
+        <thead><tr><th>Name</th><th>Work</th><th>Attendance</th></tr></thead><tbody id="rows"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="month" hidden>
+      <div class="bar">
+        <label>Month <input type="month" id="month"></label>
+        <button type="button">Download Excel</button>
+      </div>
+      <div class="table"><table class="month" id="report"></table></div>
+      <div class="legend"><span><span class="day P">P</span>Present</span><span><span class="day H">H</span>Half day</span><span><span class="day L">L</span>Leave</span><span><span class="day A">A</span>Absent</span></div>
+    </section>
+
+    <section data-panel="staff" hidden>
+      <h2>Add a staff member</h2>
+      <form class="panel" id="add">
+        <label>Full name <input id="name" required maxlength="100"></label>
+        <label>Phone <input id="phone" type="tel" required maxlength="20"></label>
+        <label>Work <select id="work"><option>Reception</option><option>Housekeeping</option><option>Kitchen</option><option>Restaurant</option><option>Security</option><option>Maintenance</option><option>Manager</option><option>Other</option></select></label>
+        <label>Joining date <input id="joined" type="date" required></label>
+        <button type="submit">Add staff</button>
+      </form>
+      <h2>All staff</h2>
+      <div class="table"><table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Work</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="people"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const names = { P:"Present", H:"Half day", L:"Leave", A:"Absent" };
+const local = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = local(new Date());
+const staff = [
+  { name:"Sample Staff One", phone:"90000 00001", work:"Reception", joined:"2026-03-01", active:true },
+  { name:"Sample Staff Two", phone:"90000 00002", work:"Housekeeping", joined:"2026-06-15", active:true },
+  { name:"Sample Staff Three", phone:"90000 00003", work:"Kitchen", joined:"2026-08-10", active:true },
+  { name:"Sample Staff Four", phone:"90000 00004", work:"Security", joined:"2026-11-01", active:true },
+];
+const marks = {};
+// Made-up past days, so the monthly report has something to show
+for (let day = 1; day < Number(today.slice(8)); day++) {
+  const date = today.slice(0, 8) + String(day).padStart(2, "0");
+  marks[date] = staff.map((_, i) => ["P","P","P","P","P","H","P","L","P","A"][(day * 3 + i * 7) % 10]);
+}
+const cell = text => { const td = document.createElement("td"); td.textContent = text; return td; };
+
+function drawDay() {
+  const date = $("date").value, list = marks[date] || (marks[date] = []);
+  const count = { P:0, H:0, L:0, A:0 };
+  let open = 0;
+  $("rows").replaceChildren(...staff.map((person, i) => {
+    if (!person.active || person.joined > date) return "";
+    list[i] ? count[list[i]]++ : open++;
+    const tr = document.createElement("tr"), td = document.createElement("td"), group = document.createElement("div");
+    group.className = "mark"; group.setAttribute("role", "group"); group.setAttribute("aria-label", `Attendance of ${person.name}`);
+    Object.entries(names).forEach(([key, label]) => {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = key; button.textContent = label;
+      button.setAttribute("aria-pressed", list[i] === key);
+      button.addEventListener("click", () => { list[i] = list[i] === key ? undefined : key; drawDay(); });
+      group.append(button);
+    });
+    td.append(group);
+    tr.append(cell(person.name), cell(person.work), td);
+    return tr;
+  }));
+  $("totals").innerHTML = Object.entries(names).map(([key, label]) => `<span><b>${count[key]}</b>${label}</span>`).join("") + `<span><b>${open}</b>Not marked</span>`;
+  $("all").disabled = !open;
+}
+
+function drawMonth() {
+  const month = $("month").value;
+  const days = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate();
+  const numbers = Array.from({ length: days }, (_, i) => i + 1);
+  $("report").innerHTML = `<thead><tr><th>Name</th>${Object.values(names).map(n => `<th class="sum">${n}</th>`).join("")}${numbers.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  staff.forEach((person, i) => {
+    const got = numbers.map(d => marks[`${month}-${String(d).padStart(2, "0")}`]?.[i]);
+    const tr = document.createElement("tr");
+    tr.append(cell(person.name));
+    Object.keys(names).forEach(key => { const td = cell(got.filter(x => x === key).length); td.className = "sum"; tr.append(td); });
+    got.forEach(key => { const td = cell(""); if (key) td.innerHTML = `<span class="day ${key}" title="${names[key]}">${key}</span>`; tr.append(td); });
+    $("report").tBodies[0].append(tr);
+  });
+}
+
+function drawStaff() {
+  $("people").replaceChildren(...staff.map(person => {
+    const tr = document.createElement("tr"), td = document.createElement("td"), button = document.createElement("button");
+    button.type = "button"; button.className = "plain"; button.textContent = person.active ? "Mark as left" : "Joined again";
+    button.addEventListener("click", () => { if (confirm(`${button.textContent}: ${person.name}?`)) { person.active = !person.active; drawStaff(); } });
+    td.append(button);
+    tr.append(cell(person.name), cell(person.phone), cell(person.work), cell(person.joined.split("-").reverse().join("-")), cell(person.active ? "Working" : "Left"), td);
+    return tr;
+  }));
+}
+
+function show(tab) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== tab);
+  ({ day: drawDay, month: drawMonth, staff: drawStaff })[tab]();
+}
+$("date").value = $("date").max = $("joined").value = today;
+$("month").value = $("month").max = today.slice(0, 7);
+$("date").addEventListener("change", drawDay);
+$("month").addEventListener("change", drawMonth);
+$("all").addEventListener("click", () => {
+  const list = marks[$("date").value];
+  staff.forEach((p, i) => { if (p.active && !list[i]) list[i] = "P"; });
+  drawDay();
+});
+$("add").addEventListener("submit", e => {
+  e.preventDefault();
+  staff.push({ name:$("name").value.trim(), phone:$("phone").value.trim(), work:$("work").value, joined:$("joined").value, active:true });
+  e.target.reset(); $("joined").value = today; drawStaff();
+});
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+show(location.hash.slice(1) || "day");
+</script>
+</body>
+</html>

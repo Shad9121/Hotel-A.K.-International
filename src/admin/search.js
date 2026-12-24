@@ -59,4 +59,4 @@ function toCsv(bookings, { roomTypes, statuses, idTypes }) {
     return `\uFEFF${[head.map((name) => cell(name)), ...rows].map((row) => row.join(",")).join("\r\n")}`;
 }
 
-module.exports = { showOptions, readFilters, bookingWhere, toCsv };
+module.exports = { showOptions, readFilters, bookingWhere, toCsv, isDate, cell };

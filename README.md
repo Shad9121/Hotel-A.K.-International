@@ -11,6 +11,10 @@ Needs PostgreSQL on your computer.
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
 
+## Staff attendance
+
+Under **Attendance** in the admin panel: add staff, mark each day as Present, Half day, Leave or Absent, and see a monthly report that downloads for Excel. A person who leaves is marked as left, not deleted, so old records stay.
+
 ## Online booking
 
 Guests book at `/book` (the home page booking bar leads there). A booking is confirmed at once and appears in the admin panel.

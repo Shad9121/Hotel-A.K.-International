@@ -1,0 +1,6 @@
+<h1>Staff attendance</h1>
+<nav class="subnav" aria-label="Attendance pages">
+    <% for (const [id, href, label] of [["day", "/admin/attendance", "Mark attendance"], ["report", "/admin/attendance/report", "Monthly report"], ["staff", "/admin/attendance/staff", "Staff"]]) { %>
+    <a class="button<%= tab === id ? "" : " plain" %>" href="<%= href %>"<% if (tab === id) { %> aria-current="page"<% } %>><%= label %></a>
+    <% } %>
+</nav>

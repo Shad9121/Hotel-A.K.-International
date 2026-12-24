@@ -5,6 +5,7 @@ const { pool, transaction, logError } = require("../../db/pool");
 const auth = require("./auth");
 const search = require("./search");
 const galleryAdmin = require("./gallery");
+const attendanceAdmin = require("./attendance");
 const { idTypes } = require("../booking/service");
 
 const router = express.Router();
@@ -34,6 +35,11 @@ const messages = {
     changed: "This booking was already changed. Check the list again.",
     photoAdded: "Photo added to the gallery.",
     photoRemoved: "Photo removed from the gallery.",
+    attendanceInvalid: "That attendance could not be saved. Please check the date and try again.",
+    staffAdded: "Staff member added.",
+    staffLeft: "Marked as left. Their old attendance is kept.",
+    staffBack: "Marked as working again.",
+    staffExists: "This person is already on the staff list.",
 };
 
 router.use((req, res, next) => {
@@ -110,6 +116,7 @@ router.post("/logout", async (req, res) => {
 });
 
 router.use(galleryAdmin);
+router.use(attendanceAdmin);
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
