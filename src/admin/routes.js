@@ -4,6 +4,7 @@ const hotel = require("../../data/hotel");
 const { pool, transaction, logError } = require("../../db/pool");
 const auth = require("./auth");
 const search = require("./search");
+const galleryAdmin = require("./gallery");
 const { idTypes } = require("../booking/service");
 
 const router = express.Router();
@@ -31,6 +32,8 @@ const messages = {
     notReady: "This room is not Ready. Change it on the Rooms page first.",
     occupied: "Another guest is still checked in to this room.",
     changed: "This booking was already changed. Check the list again.",
+    photoAdded: "Photo added to the gallery.",
+    photoRemoved: "Photo removed from the gallery.",
 };
 
 router.use((req, res, next) => {
@@ -105,6 +108,8 @@ router.post("/logout", async (req, res) => {
     await auth.endSession(pool, req, res);
     res.redirect(303, "/admin/login");
 });
+
+router.use(galleryAdmin);
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
@@ -292,6 +297,7 @@ router.use((req, res) => res.status(404).render("admin/message", { heading: "Pag
 router.use((err, req, res, next) => {
     logError("Admin page error:", err);
     if (res.headersSent) return next(err);
+    if (err.type === "entity.too.large") return res.status(413).json({ error: "This photo is too large." });
     res.status(500).render("admin/message", { heading: "Something went wrong", text: "Nothing was changed. Please try again." });
 });
 

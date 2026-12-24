@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "start": "node index.js",
+    "dev": "node --watch index.js",
     "setup": "node scripts/setup.js",
     "migrate": "node db/migrate.js",
     "admin-password": "node scripts/owner.js"

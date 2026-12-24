@@ -123,3 +123,62 @@ if (filters) {
         apply();
     });
 }
+
+// Gallery: make the chosen photo smaller in the browser, then send it
+const photoForm = document.querySelector("#photo-form");
+
+// Redrawing also removes hidden details such as where the photo was taken
+async function shrink(file) {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    const drawing = canvas.getContext("2d");
+    drawing.fillStyle = "#fff";
+    drawing.fillRect(0, 0, canvas.width, canvas.height);
+    drawing.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+}
+
+if (photoForm) {
+    const { file, caption, category, newCategory } = photoForm.elements;
+    const button = photoForm.querySelector("button");
+    category.addEventListener("change", () => {
+        document.querySelector("#new-category").hidden = category.value !== "";
+    });
+    file.addEventListener("change", () => {
+        const box = document.querySelector("#preview");
+        box.textContent = "";
+        if (file.files[0]) {
+            const picture = new Image();
+            picture.src = URL.createObjectURL(file.files[0]);
+            picture.alt = "Chosen photo";
+            box.append(picture);
+        }
+    });
+    photoForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        button.textContent = "Adding…";
+        try {
+            const query = new URLSearchParams({ caption: caption.value, category: category.value || newCategory.value });
+            const reply = await fetch(`/admin/gallery?${query}`, {
+                method: "POST", redirect: "manual", headers: { "Content-Type": "image/jpeg" }, body: await shrink(file.files[0]),
+            });
+            if (reply.ok) {
+                location.href = "/admin/gallery?msg=photoAdded";
+                return;
+            }
+            if (reply.type === "opaqueredirect") {
+                location.reload();
+                return;
+            }
+            announce((await reply.json()).error);
+        } catch {
+            announce("The photo could not be added. Use a JPEG, PNG or WebP file.");
+        }
+        button.disabled = false;
+        button.textContent = "Add photo";
+    });
+}

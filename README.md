@@ -7,7 +7,7 @@ Needs PostgreSQL on your computer.
 
 1. `npm install`
 2. `npm run setup` (asks for the PostgreSQL password, then for your new admin login)
-3. `npm start` and open http://localhost:1000/admin
+3. `npm run dev` (restarts by itself when the code changes) and open http://localhost:1000/admin
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
 

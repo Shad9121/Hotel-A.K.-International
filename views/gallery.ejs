@@ -4,15 +4,19 @@
     <p>Choose what you would like to see.</p>
 </header>
 <div class="wrap tabs" role="group" aria-label="Photo categories">
-    <% ["All", ...new Set(hotel.gallery.map((item) => item.category))].forEach((category) => { %>
+    <% ["All", ...new Set(photos.map((item) => item.category))].forEach((category) => { %>
     <button type="button" data-filter="<%= category %>" aria-pressed="<%= category === "All" %>"><%= category %></button>
     <% }) %>
 </div>
 <div class="wrap gallery">
-    <% hotel.gallery.forEach((item) => { %>
+    <% photos.forEach((item) => { %>
     <figure data-category="<%= item.category %>">
-        <a href="<%= findPhoto(item.photo) %>" aria-label="Enlarge: <%= item.caption %>">
-            <%- include("partials/photo", { name: item.photo, alt: item.caption }) %>
+        <a href="<%= item.url %>" aria-label="Enlarge: <%= item.caption %>">
+            <% if (item.url) { %>
+            <img class="photo" src="<%= item.url %>" alt="<%= item.caption %>" loading="lazy">
+            <% } else { %>
+            <%- include("partials/photo", { name: item.name, alt: item.caption }) %>
+            <% } %>
         </a>
         <figcaption aria-hidden="true"><%= item.caption %></figcaption>
     </figure>

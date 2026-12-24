@@ -190,6 +190,7 @@ module.exports = {
     ],
     // "caption" says what the photo shows. It is also read aloud to blind visitors.
     // "category" makes the filter buttons on the Gallery page: a new name here adds a new button
+    // With a database, the Gallery page is managed in the admin panel and this list is only the fallback
     gallery: [
         { photo: "gallery-hotel", caption: "The hotel", category: "Hotel" },
         { photo: "reception", caption: "Reception", category: "Hotel" },

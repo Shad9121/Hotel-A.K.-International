@@ -1,0 +1,37 @@
+<%- include("partials/top") %>
+<h1>Gallery</h1>
+<h2>Add a photo</h2>
+<form class="panel" id="photo-form">
+    <label>Photo <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+    <label>What the photo shows <input name="caption" required maxlength="80" placeholder="For example: Reception"></label>
+    <label>Category
+        <select name="category">
+            <% for (const category of categories) { %><option><%= category %></option><% } %>
+            <option value="">New category…</option>
+        </select>
+    </label>
+    <label id="new-category" hidden>New category name <input name="newCategory" maxlength="30"></label>
+    <div id="preview"></div>
+    <button type="submit">Add photo</button>
+</form>
+<noscript><p class="notice">Adding photos needs JavaScript to be switched on.</p></noscript>
+<h2>Photos on the website (<%= photos.length %>)</h2>
+<% if (!photos.length) { %>
+<p>No photos. The Gallery page is empty.</p>
+<% } %>
+<div class="photos">
+<% for (const photo of photos) { %>
+    <figure>
+        <% if (photo.url) { %>
+        <img src="<%= photo.url %>" alt="<%= photo.caption %>" loading="lazy">
+        <% } else { %>
+        <p class="empty">Photo file missing: <%= photo.name %></p>
+        <% } %>
+        <figcaption>
+            <span><%= photo.caption %><small><%= photo.category %></small></span>
+            <form method="post" action="/admin/gallery/<%= photo.id %>/delete" data-confirm="Remove this photo from the gallery?"><button type="submit" class="plain">Remove</button></form>
+        </figcaption>
+    </figure>
+<% } %>
+</div>
+<%- include("partials/bottom") %>

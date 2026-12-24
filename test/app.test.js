@@ -16,6 +16,10 @@ describe("without a database", () => {
         }
     });
 
+    test("the gallery shows its built-in photos", async () => {
+        assert.match(await (await fetch(`${server.base}/gallery`)).text(), /alt="Reception"/);
+    });
+
     test("/health says the database is unavailable", async () => {
         assert.strictEqual((await fetch(`${server.base}/health`)).status, 503);
     });

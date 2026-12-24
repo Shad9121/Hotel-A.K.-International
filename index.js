@@ -7,6 +7,7 @@ const { fill, findPhoto, usesSamplePhotos } = require("./data/viewHelpers");
 const { pool, logError } = require("./db/pool");
 const adminPanel = require("./src/admin/routes");
 const bookingPages = require("./src/booking/routes");
+const galleryPages = require("./src/gallery/routes");
 
 const app = express();
 const port = process.env.PORT || 1000;
@@ -24,7 +25,6 @@ Object.assign(app.locals, { hotel, fill, findPhoto, usesSamplePhotos });
 
 app.get("/", (req, res) => res.render("home", { title: "", page: "home" }));
 app.get("/facilities", (req, res) => res.render("facilities", { title: "Facilities", page: "facilities" }));
-app.get("/gallery", (req, res) => res.render("gallery", { title: "Gallery", page: "gallery" }));
 app.get("/contact", (req, res) => {
     // Dates and guests chosen in the booking bar. Anything that is not in the expected form is ignored
     const pick = (value, pattern) => (typeof value === "string" && pattern.test(value) ? value : "");
@@ -77,6 +77,7 @@ app.post("/contact", express.urlencoded({ extended: false }), (req, res) => {
 
 app.use("/admin", adminPanel);
 app.use("/book", bookingPages);
+app.use("/gallery", galleryPages);
 
 app.get("/health", async (req, res) => {
     if (!pool) {
