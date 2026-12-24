@@ -1,0 +1,32 @@
+<%- include("partials/top") %>
+<h1>Activity</h1>
+<p class="note">A permanent diary of who did what. Entries can never be changed or deleted.</p>
+
+<form class="filters" method="get" action="/admin/activity">
+    <div class="field">
+        <label for="action">Show</label>
+        <select id="action" name="action">
+            <option value="">Everything</option>
+            <% Object.entries(actionLabels).forEach(([value, label]) => { %>
+            <option value="<%= value %>" <% if (filters.action === value) { %>selected<% } %>><%= label %></option>
+            <% }) %>
+        </select>
+    </div>
+    <% if (filters.staffId) { %><input type="hidden" name="staffId" value="<%= filters.staffId %>"><% } %>
+    <div class="filters__actions">
+        <button class="button" type="submit">Show</button>
+        <a href="/admin/activity">Clear</a>
+    </div>
+</form>
+
+<%- include("partials/activity-table", { rows: result.rows }) %>
+<%
+const link = (number) => "/admin/activity?" + new URLSearchParams(
+    Object.entries({ ...filters, page: number }).filter(([, value]) => value !== undefined)).toString();
+%>
+<nav class="pager" aria-label="Pages">
+    <span>Page <%= result.page %> of <%= result.pages %></span>
+    <% if (result.page > 1) { %><a href="<%= link(result.page - 1) %>">Newer</a><% } %>
+    <% if (result.page < result.pages) { %><a href="<%= link(result.page + 1) %>">Older</a><% } %>
+</nav>
+<%- include("partials/bottom") %>

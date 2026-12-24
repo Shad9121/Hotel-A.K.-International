@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Staff login</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../public/css/style.css">
+<style>
+    [hidden] { display: none !important; }
+
+    /* Prototype controls, not part of the real page */
+    .proto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: #3b2f1c; color: var(--white); font: 600 0.875rem/1.4 "Nunito Sans", sans-serif; }
+    .proto button { padding: 0.3rem 0.75rem; border: 1px solid #b59a6c; background: none; color: var(--white); font: inherit; cursor: pointer; }
+    .proto button[aria-pressed="true"] { background: var(--bronze); border-color: var(--bronze); }
+    .proto span { margin-left: auto; }
+
+    /* Readable face for staff screens, headings keep the hotel's serif */
+    body.ui-sans { font: 400 1rem/1.6 "Nunito Sans", sans-serif; font-size-adjust: none; }
+    body.ui-sans .button { font: 700 1rem/1.3 "Nunito Sans", sans-serif; font-size-adjust: none; }
+
+    .auth { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 3rem); }
+    .auth__side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; padding: 2rem; background: var(--ink); }
+    .auth__logo { width: 14rem; height: auto; filter: invert(1) brightness(2); }
+    .auth__photo { width: min(28rem, 100%); padding: 0.75rem; border: 1px solid var(--bronze); }
+    .auth__photo img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+    .auth__main { display: grid; place-items: center; padding: 2.5rem 1.25rem; }
+    .auth__form { display: grid; gap: 1.25rem; width: min(23rem, 100%); }
+    .auth__form h1 { font-size: 2.6rem; }
+    .auth__form p { color: var(--muted); }
+    .auth__form .button { width: 100%; }
+    .auth__form .button:disabled { background: var(--stone); color: var(--muted); cursor: not-allowed; }
+    .auth__form .message { padding: 0.75rem 1rem; border: 1px solid #a3402f; background: #fbeeec; color: #7a2b1f; }
+
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+    .bar img { display: block; width: 9rem; height: auto; }
+    .bar__user { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+    .bar button { padding: 0.45rem 1rem; border: 1px solid var(--ink); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+    .bar button:hover { background: var(--ink); color: var(--white); }
+    .bar a { font-weight: 600; }
+    .home { max-width: 44rem; padding-block: 3rem; }
+    .home h1 { font-size: 2.6rem; }
+    .home__note { padding: 1rem 1.25rem; background: var(--stone); }
+    .done { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px solid #3c7a4a; background: #eef7f0; color: #24532f; }
+
+    @media (max-width: 47rem) {
+        .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+        .auth__side { padding: 1.25rem; }
+        .auth__logo { width: 10rem; }
+        .auth__photo { display: none; }
+        .auth__main { align-items: start; }
+    }
+</style>
+</head>
+<body class="ui-sans">
+
+<div class="proto" role="group" aria-label="Prototype controls">
+    PROTOTYPE:
+    <button type="button" data-screen="login">Login</button>
+    <button type="button" data-screen="wrong">Galat password</button>
+    <button type="button" data-screen="locked">Account locked</button>
+    <button type="button" data-screen="password">Password badlein</button>
+    <button type="button" data-screen="home">Admin home</button>
+    <span>Font:</span>
+    <button type="button" data-font="sans">Padhne mein aasaan</button>
+    <button type="button" data-font="site">Website jaisa</button>
+</div>
+
+<!-- Login, with its error states -->
+<main class="auth" id="login-view">
+    <div class="auth__side">
+        <img class="auth__logo" src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International">
+        <div class="auth__photo"><img src="../public/images/reception.jpeg" alt="Hotel reception desk"></div>
+    </div>
+    <div class="auth__main">
+        <form class="auth__form" id="login-form">
+            <h1>Staff login</h1>
+            <p class="message" id="login-message" role="alert" hidden></p>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+            <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+            <button class="button" type="submit" id="login-button">Log in</button>
+            <p>Forgot your password? Ask the Super Admin.</p>
+        </form>
+    </div>
+</main>
+
+<!-- Change password -->
+<main class="auth" id="password-view" hidden>
+    <div class="auth__side">
+        <img class="auth__logo" src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International">
+        <div class="auth__photo"><img src="../public/images/reception.jpeg" alt="Hotel reception desk"></div>
+    </div>
+    <div class="auth__main">
+        <form class="auth__form" id="password-form" novalidate>
+            <h1>Set a new password</h1>
+            <p>This is your first login. Choose your own password before you continue.</p>
+            <p class="message" id="password-message" role="alert" hidden></p>
+            <div class="field"><label for="current">Current password</label><input id="current" type="password" autocomplete="current-password"></div>
+            <div class="field"><label for="new">New password</label><input id="new" type="password" autocomplete="new-password"><small>At least 10 characters</small></div>
+            <div class="field"><label for="repeat">Repeat new password</label><input id="repeat" type="password" autocomplete="new-password"></div>
+            <button class="button" type="submit">Save password</button>
+        </form>
+    </div>
+</main>
+
+<!-- Admin home: only things that really work in this step -->
+<div id="home-view" hidden>
+    <header class="wrap bar">
+        <img src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International">
+        <div class="bar__user">
+            <span>Example Staff, Super Admin</span>
+            <a href="#password">Change password</a>
+            <button type="button" id="logout">Log out</button>
+        </div>
+    </header>
+    <main class="wrap home">
+        <h1>Welcome, Example Staff</h1>
+        <p class="done" id="saved" role="status" hidden>Your new password is saved.</p>
+        <dl class="facts">
+            <div><dt>Email</dt><dd>staff@example.com</dd></div>
+            <div><dt>Role</dt><dd>Super Admin</dd></div>
+            <div><dt>Last login</dt><dd>Today, 10:15 AM</dd></div>
+        </dl>
+        <p class="home__note">Rooms, bookings, enquiries and other sections will appear here as each one is built.</p>
+    </main>
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const messages = {
+        wrong: "Email or password is not correct.",
+        locked: "Too many wrong attempts. Please try again after 15 minutes.",
+    };
+
+    function show(screen) {
+        const view = screen === "password" || screen === "home" ? screen : "login";
+        ["login", "password", "home"].forEach((name) => { $(`${name}-view`).hidden = name !== view; });
+        $("login-message").hidden = !messages[screen];
+        $("login-message").textContent = messages[screen] || "";
+        $("login-button").disabled = screen === "locked";
+        $("password-message").hidden = true;
+        document.querySelectorAll("[data-screen]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.screen === screen)));
+    }
+
+    function setFont(font) {
+        document.body.classList.toggle("ui-sans", font !== "site");
+        document.querySelectorAll("[data-font]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.font === font)));
+    }
+
+    const current = () => location.hash.slice(1) || "login";
+    const go = (screen) => { if (current() === screen) show(screen); else location.hash = screen; };
+    window.addEventListener("hashchange", () => show(current()));
+    document.querySelectorAll("[data-screen]").forEach((b) => b.addEventListener("click", () => { $("saved").hidden = true; go(b.dataset.screen); }));
+    document.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => setFont(b.dataset.font)));
+    $("login-form").addEventListener("submit", (event) => { event.preventDefault(); go("password"); });
+    $("logout").addEventListener("click", () => { $("login-form").reset(); go("login"); });
+    $("password-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const problem = $("new").value.length < 10 ? "The new password needs at least 10 characters."
+            : $("new").value !== $("repeat").value ? "The two new passwords do not match." : "";
+        $("password-message").textContent = problem;
+        $("password-message").hidden = !problem;
+        if (!problem) { event.target.reset(); $("saved").hidden = false; go("home"); }
+    });
+
+    setFont(new URLSearchParams(location.search).get("font") === "site" ? "site" : "sans");
+    show(current());
+</script>
+</body>
+</html>

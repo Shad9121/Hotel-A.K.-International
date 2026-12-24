@@ -1,0 +1,81 @@
+<%- include("partials/top") %>
+<div class="section-head">
+    <h1>Staff</h1>
+    <% if (staff.permissions.has("staff.manage")) { %>
+    <a class="button" href="/admin/staff/new">Add staff member</a>
+    <% } %>
+</div>
+
+<form class="filters" method="get" action="/admin/staff">
+    <div class="field">
+        <label for="q">Search</label>
+        <input id="q" name="q" type="search" value="<%= filters.q || "" %>" placeholder="Name, email, phone or code" maxlength="100">
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All</option>
+            <% [["active", "Active"], ["inactive", "Turned off"], ["locked", "Locked"]].forEach(([value, label]) => { %>
+            <option value="<%= value %>" <% if (filters.status === value) { %>selected<% } %>><%= label %></option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="field">
+        <label for="roleId">Role</label>
+        <select id="roleId" name="roleId">
+            <option value="">All</option>
+            <% roles.forEach((role) => { %>
+            <option value="<%= role.id %>" <% if (filters.roleId === role.id) { %>selected<% } %>><%= role.name %></option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="field">
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+            <option value="">All</option>
+            <% departments.forEach((department) => { %>
+            <option value="<%= department.id %>" <% if (filters.departmentId === department.id) { %>selected<% } %>><%= department.name %></option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="filters__actions">
+        <button class="button" type="submit">Search</button>
+        <a href="/admin/staff">Clear</a>
+    </div>
+</form>
+
+<% if (!result.rows.length) { %>
+<p class="empty">No staff member matches this search.</p>
+<% } else { %>
+<div class="table-wrap">
+    <table class="cards">
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last login</th></tr>
+        </thead>
+        <tbody>
+            <% result.rows.forEach((person) => { const status = format.accountStatus(person); %>
+            <tr>
+                <td>
+                    <a class="strong" href="/admin/staff/<%= person.id %>"><%= person.fullName %></a>
+                    <small><%= person.email %></small>
+                </td>
+                <td data-label="Department"><%= person.departmentName || "Not set" %><% if (person.jobTitle) { %><small><%= person.jobTitle %></small><% } %></td>
+                <td data-label="Role"><%= person.roleNames.join(", ") %></td>
+                <td data-label="Status"><span class="badge badge--<%= status.tone %>"><%= status.label %></span></td>
+                <td class="nowrap" data-label="Last login"><%= format.formatDateTime(person.lastLoginAt) %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%
+const link = (number) => "/admin/staff?" + new URLSearchParams(
+    Object.entries({ ...filters, page: number }).filter(([, value]) => value !== undefined && value !== "")).toString();
+%>
+<nav class="pager" aria-label="Pages">
+    <span><%= result.total %> <%= result.total === 1 ? "person" : "people" %>, page <%= result.page %> of <%= result.pages %></span>
+    <% if (result.page > 1) { %><a href="<%= link(result.page - 1) %>">Previous</a><% } %>
+    <% if (result.page < result.pages) { %><a href="<%= link(result.page + 1) %>">Next</a><% } %>
+</nav>
+<% } %>
+<%- include("partials/bottom") %>
