@@ -62,3 +62,9 @@ td button { padding:4px 12px; }
 }
 .notice--new { display:flex; justify-content:space-between; align-items:center; gap:14px; border-color:var(--bronze); font-weight:700; }
 .notice--new button { padding:4px 12px; font-weight:400; }
+a.button { display:inline-block; border:1px solid var(--bronze); background:var(--bronze); color:#fff; padding:8px 16px; text-align:center; text-decoration:none; }
+a.button.plain { background:transparent; color:var(--ink); border-color:var(--line); }
+.filters { grid-template-columns:2fr 1fr 1fr 1fr auto; }
+.found { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:16px 0 12px; }
+@media (max-width:960px) { .filters { grid-template-columns:1fr 1fr; } }
+@media (max-width:720px) { .filters { grid-template-columns:1fr; } }

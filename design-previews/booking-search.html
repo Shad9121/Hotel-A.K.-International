@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking search – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.filters { grid-template-columns:2fr 1fr 1fr 1fr auto; }
+.found { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:16px 0 12px; }
+.proto { color:var(--muted); margin-bottom:12px; }
+@media (max-width:960px) { .filters { grid-template-columns:1fr 1fr; } }
+@media (max-width:720px) { .filters { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#">Dashboard</a>
+    <a href="#" aria-current="page">Bookings</a>
+    <a href="#">Rooms</a>
+  </nav>
+  <main>
+    <p class="proto">Prototype only, with sample data. The "New booking" form stays above this, as it is now.</p>
+    <h1>Bookings</h1>
+    <h2>Find a booking</h2>
+    <form class="panel filters" id="filters">
+      <label>Name, phone, booking no. or room <input id="q" type="search" placeholder="Type to search"></label>
+      <label>Show <select id="show">
+        <option value="current">Current bookings</option><option value="all">All bookings</option>
+        <option>Checked out</option><option>Cancelled</option></select></label>
+      <label>Stay from <input id="from" type="date"></label>
+      <label>Stay to <input id="to" type="date"></label>
+      <button type="reset" class="plain">Clear</button>
+    </form>
+    <div class="found">
+      <strong id="count" role="status"></strong>
+      <button type="button" id="download">Download Excel</button>
+    </div>
+    <div class="table"><table>
+      <thead><tr><th>Guest</th><th>Phone</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><p class="empty" id="none" hidden>No booking matches. Check the spelling or clear the filters.</p></div>
+  </main>
+</div>
+<script>
+const bookings = [
+  ["AKI-SAMPLE01","Sample Guest One","90000 00001","106","2026-12-26","2026-12-29","Booked"],
+  ["","Sample Guest Two","90000 00002","101","2026-12-25","2026-12-27","Checked in"],
+  ["AKI-SAMPLE02","Sample Guest Three","90000 00003","201","2027-01-05","2027-01-07","Booked"],
+  ["","Sample Guest Four","90000 00004","102","2026-12-10","2026-12-12","Checked out"],
+  ["AKI-SAMPLE03","Sample Guest Five","90000 00005","106","2026-12-20","2026-12-21","Cancelled"],
+];
+const $ = id => document.getElementById(id);
+const nice = d => d.split("-").reverse().join("-");
+let shown = [];
+function draw() {
+  const q = $("q").value.trim().toLowerCase(), show = $("show").value, from = $("from").value, to = $("to").value;
+  shown = bookings.filter(([ref, name, phone, room, start, end, status]) =>
+    (!q || [ref, name, room].some(v => v.toLowerCase().includes(q)) || (/\d{3}/.test(q) && phone.replace(/\D/g, "").includes(q.replace(/\D/g, "")))) &&
+    (show === "all" || (show === "current" ? ["Booked", "Checked in"].includes(status) : status === show)) &&
+    (!from || end > from) && (!to || start <= to));
+  $("rows").innerHTML = shown.map(([ref, name, phone, room, start, end, status]) =>
+    `<tr><td>${name}${ref ? `<small>${ref}</small>` : ""}</td><td>${phone}</td><td>${room}</td><td>${nice(start)}</td><td>${nice(end)}</td><td><span class="tag">${status}</span></td></tr>`).join("");
+  $("count").textContent = `${shown.length} ${shown.length === 1 ? "booking" : "bookings"} found`;
+  $("none").hidden = shown.length > 0;
+  $("download").disabled = !shown.length;
+}
+$("filters").addEventListener("input", draw);
+$("filters").addEventListener("reset", () => setTimeout(draw));
+$("filters").addEventListener("submit", e => e.preventDefault());
+$("download").addEventListener("click", () => {
+  const head = ["Booking no", "Guest", "Phone", "Room", "Check-in", "Check-out", "Status"];
+  const rows = shown.map(([a, b, c, d, e, f, g]) => [a, b, c, d, nice(e), nice(f), g]);
+  const csv = "﻿" + [head, ...rows].map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  link.download = "sample-bookings.csv";
+  link.click();
+});
+draw();
+</script>
+</body>
+</html>

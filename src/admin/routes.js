@@ -3,6 +3,7 @@ const express = require("express");
 const hotel = require("../../data/hotel");
 const { pool, transaction, logError } = require("../../db/pool");
 const auth = require("./auth");
+const search = require("./search");
 const { idTypes } = require("../booking/service");
 
 const router = express.Router();
@@ -105,14 +106,15 @@ router.post("/logout", async (req, res) => {
     res.redirect(303, "/admin/login");
 });
 
-const bookingList = async (where, order = "b.check_in, b.id") => (await pool.query(
-    `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room,
+const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
+    `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
+            b.check_out - b.check_in AS nights,
             to_char(b.check_in, 'DD-MM-YYYY') AS check_in, to_char(b.check_out, 'DD-MM-YYYY') AS check_out,
             b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in,
             o.reference, o.email, o.city, o.address, o.arrival_time, o.id_type
      FROM bookings b JOIN rooms r ON r.id = b.room_id
      LEFT JOIN online_bookings o ON o.id = b.online_booking_id
-     WHERE ${where} ORDER BY ${order} LIMIT 200`)).rows;
+     WHERE ${where} ORDER BY ${order} LIMIT ${limit}`, params)).rows;
 
 const roomList = async () => (await pool.query(
     `SELECT r.id, r.number, r.type, r.condition,
@@ -175,22 +177,35 @@ router.post("/rooms/:id/delete", async (req, res) => {
     res.redirect(303, "/admin/rooms?msg=roomDeleted");
 });
 
+const newestFirst = (show) => (show === "current" ? "b.check_in, b.id" : "b.check_in DESC, b.id DESC");
+
 async function bookingsPage(req, res, { values = {}, error = "", status = 200 } = {}) {
-    const past = req.query.show === "past";
+    const filters = search.readFilters(req.query);
+    const { where, params } = search.bookingWhere(filters);
     res.status(status).render("admin/bookings", {
         page: "bookings",
-        past,
+        filters,
+        showOptions: search.showOptions,
+        query: new URLSearchParams(filters).toString(),
         values,
         error,
         today: (await pool.query(`SELECT to_char(${TODAY}, 'YYYY-MM-DD') AS today`)).rows[0].today,
         rooms: (await roomList()).filter((room) => room.condition !== "closed"),
-        bookings: past
-            ? await bookingList("b.status IN ('checked_out', 'cancelled')", "b.check_in DESC, b.id DESC")
-            : await bookingList("b.status IN ('booked', 'checked_in')"),
+        bookings: await bookingList(where, newestFirst(filters.show), params),
     });
 }
 
 router.get("/bookings", (req, res) => bookingsPage(req, res));
+
+// The same search as on screen, as a file
+router.get("/bookings.csv", async (req, res) => {
+    const filters = search.readFilters(req.query);
+    const { where, params } = search.bookingWhere(filters);
+    const bookings = await bookingList(where, newestFirst(filters.show), params, 10000);
+    const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    res.attachment(`bookings-${day}.csv`).type("text/csv; charset=utf-8")
+        .send(search.toCsv(bookings, { roomTypes, statuses, idTypes }));
+});
 
 router.post("/bookings", async (req, res) => {
     const values = {

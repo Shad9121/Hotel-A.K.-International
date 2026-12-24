@@ -1,6 +1,5 @@
 <%- include("partials/top") %>
 <h1>Bookings</h1>
-<% if (!past) { %>
 <h2>New booking</h2>
 <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
 <% if (!rooms.length) { %>
@@ -25,10 +24,24 @@
     <button type="submit">Save booking</button>
 </form>
 <% } %>
-<% } %>
-<h2><%= past ? "Past and cancelled bookings" : "Current bookings" %></h2>
-<p class="switch"><a href="<%= past ? "/admin/bookings" : "/admin/bookings?show=past" %>"><%= past ? "Show current bookings" : "Show past and cancelled" %></a></p>
+<h2>Find a booking</h2>
+<form method="get" action="/admin/bookings" class="panel filters" id="filters">
+    <label>Name, phone, booking no. or room <input name="q" type="search" maxlength="60" placeholder="Type to search" value="<%= filters.q %>"></label>
+    <label>Show
+        <select name="show">
+            <% for (const [id, option] of Object.entries(showOptions)) { %><option value="<%= id %>"<% if (id === filters.show) { %> selected<% } %>><%= option.label %></option><% } %>
+        </select>
+    </label>
+    <label>Stay from <input name="from" type="date" value="<%= filters.from %>"></label>
+    <label>Stay to <input name="to" type="date" value="<%= filters.to %>"></label>
+    <a class="button plain" href="/admin/bookings" id="clear">Clear</a>
+    <noscript><button type="submit">Search</button></noscript>
+</form>
 <div data-live="bookings">
-<%- include("partials/bookings-table", { list: bookings, empty: past ? "Nothing here yet." : "No bookings yet." }) %>
+    <div class="found">
+        <strong><%= bookings.length === 200 ? "200 or more" : bookings.length %> <%= bookings.length === 1 ? "booking" : "bookings" %> found</strong>
+        <% if (bookings.length) { %><a class="button" href="/admin/bookings.csv?<%= query %>" download>Download Excel</a><% } %>
+    </div>
+<%- include("partials/bookings-table", { list: bookings, empty: "No booking matches. Check the spelling or clear the filters." }) %>
 </div>
 <%- include("partials/bottom") %>

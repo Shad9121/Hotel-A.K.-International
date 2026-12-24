@@ -51,8 +51,14 @@ function announce(text) {
 }
 
 // Replaces only the lists, so anything half typed in a form stays
+let refreshes = 0;
 async function refreshLists() {
+    const mine = ++refreshes;
     const page = new DOMParser().parseFromString(await (await fetch(location.pathname + location.search)).text(), "text/html");
+    // A newer search has started since: its answer is the one to show
+    if (mine !== refreshes) {
+        return;
+    }
     document.querySelectorAll("[data-live]").forEach((part) => {
         const fresh = page.querySelector(`[data-live="${part.dataset.live}"]`);
         if (fresh) {
@@ -87,4 +93,33 @@ async function check() {
 
 if (document.body.dataset.latest !== undefined) {
     setTimeout(check, 10000);
+}
+
+// Search the bookings while typing
+const filters = document.querySelector("#filters");
+
+if (filters) {
+    let waiting;
+    const apply = () => {
+        clearTimeout(waiting);
+        waiting = setTimeout(async () => {
+            history.replaceState(null, "", `${location.pathname}?${new URLSearchParams(new FormData(filters))}`);
+            try {
+                await refreshLists();
+            } catch {
+                announce("Could not search. Check the connection and try again.");
+            }
+        }, 250);
+    };
+    filters.addEventListener("input", apply);
+    filters.addEventListener("submit", (event) => {
+        event.preventDefault();
+        apply();
+    });
+    document.querySelector("#clear").addEventListener("click", (event) => {
+        event.preventDefault();
+        ["q", "from", "to"].forEach((name) => (filters.elements[name].value = ""));
+        filters.elements.show.value = "current";
+        apply();
+    });
 }

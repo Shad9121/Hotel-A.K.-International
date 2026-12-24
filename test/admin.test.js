@@ -102,9 +102,32 @@ describe("admin panel", { skip: !testDatabaseUrl() && "set TEST_DATABASE_URL to 
     });
 
     test("every page renders", async () => {
-        for (const url of ["/admin", "/admin/rooms", "/admin/bookings", "/admin/bookings?show=past"]) {
+        for (const url of ["/admin", "/admin/rooms", "/admin/bookings", "/admin/bookings?show=checked_out"]) {
             assert.strictEqual((await get(url)).status, 200, url);
         }
+    });
+
+    test("bookings can be searched and filtered", async () => {
+        const found = async (query) => Number((await (await get(`/admin/bookings?${query}`)).text()).match(/<strong>(\d+) bookings? found/)[1]);
+        assert.strictEqual(await found("q=next+gu"), 1);
+        assert.strictEqual(await found("q=9000000000&show=all"), 4);
+        assert.strictEqual(await found("q=%25"), 0);
+        assert.strictEqual(await found("q=%27+OR+1%3D1+--"), 0);
+        assert.strictEqual(await found("show=checked_out"), 1);
+        assert.strictEqual(await found("show=cancelled"), 0);
+        assert.strictEqual(await found(`show=all&from=${day(15)}&to=${day(25)}`), 1);
+    });
+
+    test("the Excel file holds what the search shows, safely", async () => {
+        await post("/admin/bookings", booking({ guest_name: "=1+1", check_in: day(30), check_out: day(31) }));
+        const res = await get("/admin/bookings.csv?q=%3D1");
+        assert.match(res.headers.get("content-type"), /text\/csv/);
+        assert.match(res.headers.get("content-disposition"), /attachment; filename="?bookings-/);
+        const lines = (await res.text()).split("\r\n");
+        assert.strictEqual(lines.length, 2);
+        assert.match(lines[0], /"Booking no","Guest","Phone"/);
+        assert.ok(lines[1].includes('"\t=1+1","\t90000 00000"'), lines[1]);
+        assert.strictEqual((await get("/admin/bookings.csv", { cookie: "" })).status, 303);
     });
 
     test("logout ends the session", async () => {
