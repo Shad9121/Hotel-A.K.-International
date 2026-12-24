@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room prices – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.views { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+.views button[aria-pressed="false"] { background:#fff; color:var(--ink); border-color:var(--line); }
+.views span { margin-left:auto; color:var(--muted); }
+.app { min-height:calc(100vh - 68px); }
+iframe { display:block; width:100%; height:calc(100vh - 68px); border:0; background:#fff; }
+.money { display:flex; align-items:center; gap:6px; }
+.money input { width:130px; }
+.save { display:flex; align-items:center; gap:14px; margin-top:12px; }
+.hint { color:var(--muted); margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="views">
+  <button type="button" data-view="admin" aria-pressed="true">1. Admin: Rooms page</button>
+  <button type="button" data-view="home" aria-pressed="false">2. Home page</button>
+  <button type="button" data-view="booking" aria-pressed="false">3. Booking page</button>
+  <span>Prototype only. Rates are samples, nothing is saved.</span>
+</div>
+
+<div class="app" data-panel="admin">
+  <nav aria-label="Admin menu">
+    <strong>A.K. International</strong>
+    <a href="#">Dashboard</a><a href="#">Bookings</a><a href="#" aria-current="page">Rooms</a><a href="#">Gallery</a><a href="#">Attendance</a>
+  </nav>
+  <main>
+    <h1>Rooms</h1>
+    <h2>Room prices</h2>
+    <p class="hint">Price for one room for one night, without tax. Leave it empty to show "To be confirmed".</p>
+    <form id="prices">
+      <div class="table"><table>
+        <thead><tr><th>Room type</th><th>Price per night</th><th>Website shows</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="save"><button type="submit">Save prices</button><span role="status" id="saved"></span></p>
+    </form>
+    <h2>On the Bookings page, each booking will show its amount</h2>
+    <div class="table"><table>
+      <thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Nights</th><th>Amount</th></tr></thead>
+      <tbody><tr><td>Sample Guest</td><td>106, Deluxe Room</td><td>26-12-2026</td><td>2</td><td>₹3,600 + taxes</td></tr></tbody>
+    </table></div>
+    <p class="hint">The amount is fixed when the booking is made. Changing a price later does not change it.</p>
+  </main>
+</div>
+
+<iframe data-panel="home" title="Home page preview" hidden></iframe>
+<iframe data-panel="booking" title="Booking page preview" hidden></iframe>
+
+<script>
+const rooms = [
+  { id:"suite", name:"Suite Room", photo:"room-suite.webp", price:3500, text:"Our suite category. Ask us about its layout and whether it suits your stay." },
+  { id:"family", name:"Super Deluxe Family Room", photo:"samples/room-family.jpg", price:3000, text:"Travelling together? Tell us how many adults and children are coming." },
+  { id:"super-deluxe", name:"Super Deluxe Room", photo:"samples/room-super-deluxe.jpg", price:2500, text:"Ask us how it differs from the Deluxe Room before you choose." },
+  { id:"deluxe", name:"Deluxe Room", photo:"2-bed.jpeg", price:1800, text:"Send us your dates and we will confirm what this room includes." },
+  { id:"standard", name:"Standard Room", photo:"room-standard", price:null, text:"For a straightforward stay. Ask us about availability on your dates." },
+];
+rooms[4].photo = "samples/room-standard.jpg";
+const stay = { nights:2, rooms:2 };
+const money = n => "₹" + n.toLocaleString("en-IN");
+const gap = '<span class="gap">To be confirmed</span>';
+const nightly = room => room.price ? `${money(room.price)} + taxes` : gap;
+const total = room => room.price ? `${money(room.price * stay.nights * stay.rooms)} + taxes` : gap;
+const site = body => `<!DOCTYPE html><html class="js" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap"><link rel="stylesheet" href="../public/css/style.css"></head><body>${body}</body></html>`;
+let chosen = "deluxe";
+
+function home() {
+  const tabs = rooms.map(r => `<button type="button" role="tab" data-room="${r.id}" aria-selected="${r.id === chosen}">${r.name}</button>`).join("");
+  const room = rooms.find(r => r.id === chosen);
+  return site(`<section class="wrap rooms" style="min-height:100vh">
+    <div class="rooms__head"><h2>Rooms and accommodation</h2><p>Five room categories, from Standard to Suite.</p></div>
+    <div class="room-tabs" role="tablist">${tabs}</div>
+    <article class="room"><div class="room__media"><figure class="room__shot"><img class="photo" src="../public/images/${room.photo}" alt=""></figure></div>
+      <div class="room__text"><h3>${room.name}</h3><p>${room.text}</p>
+        <dl class="facts"><div><dt>Guests</dt><dd>${gap}</dd></div><div><dt>Room size</dt><dd>${gap}</dd></div><div><dt>Room facilities</dt><dd>${gap}</dd></div>
+          <div><dt>Price per night</dt><dd>${nightly(room)}</dd></div></dl>
+        <a class="button" href="#">Enquire now</a></div></article></section>`);
+}
+
+function booking() {
+  const picked = rooms.find(r => r.id === "deluxe");
+  const choices = rooms.map(r => `<article class="choice"><div class="room__media"><figure class="room__shot"><img class="photo" src="../public/images/${r.photo}" alt=""></figure></div>
+    <div><h3>${r.name}</h3><p>${r.text}</p>
+      <dl class="facts"><div><dt>Price per night</dt><dd>${nightly(r)}</dd></div>
+        <div><dt>Total for ${stay.nights} nights, ${stay.rooms} rooms</dt><dd>${total(r)}</dd></div></dl>
+      <div class="choice__pick"><strong>2 rooms left</strong><a class="button" href="#">Select</a></div></div></article>`).join("");
+  return site(`<div class="wrap">
+    <ol class="book-steps"><li>1. Dates</li><li aria-current="step">2. Room</li><li>3. Your details</li><li>4. Review</li><li>5. Confirmed</li></ol>
+    <div class="book"><div><h2>Choose a room</h2>${choices}</div>
+      <aside class="summary"><h2>Your booking</h2><dl class="facts">
+        <div><dt>Arrive</dt><dd>26-12-2026</dd></div><div><dt>Leave</dt><dd>28-12-2026</dd></div><div><dt>Nights</dt><dd>${stay.nights}</dd></div><div><dt>Rooms</dt><dd>${stay.rooms}</dd></div>
+        <div><dt>Room</dt><dd>${picked.name}</dd></div><div><dt>Price per night</dt><dd>${nightly(picked)}</dd></div><div><dt>Total</dt><dd>${total(picked)}</dd></div>
+      </dl><p>Taxes are extra and are added at the hotel.</p></aside></div></div>`);
+}
+
+function show(view) {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== view);
+  if (view === "home") {
+    const frame = document.querySelector('[data-panel="home"]');
+    frame.onload = () => frame.contentDocument.querySelectorAll("[data-room]").forEach(b => b.addEventListener("click", () => { chosen = b.dataset.room; show("home"); }));
+    frame.srcdoc = home();
+  }
+  if (view === "booking") document.querySelector('[data-panel="booking"]').srcdoc = booking();
+}
+
+rooms.forEach(room => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${room.name}</td><td><span class="money">₹ <input type="number" min="1" max="100000" step="1" inputmode="numeric" aria-label="Price per night for ${room.name}" name="${room.id}" value="${room.price || ""}"></span></td><td></td>`;
+  const input = tr.querySelector("input");
+  const preview = () => { room.price = Math.floor(Number(input.value)) || null; tr.cells[2].innerHTML = nightly(room); };
+  input.addEventListener("input", preview);
+  preview();
+  document.getElementById("rows").append(tr);
+});
+document.getElementById("prices").addEventListener("submit", e => { e.preventDefault(); document.getElementById("saved").textContent = "Prices saved. Open Home page and Booking page to see them."; });
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+show(location.hash.slice(1) || "admin");
+</script>
+</body>
+</html>

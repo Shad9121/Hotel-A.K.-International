@@ -10,9 +10,11 @@
                 <div><dt>Rooms</dt><dd><%= stay.rooms %></dd></div>
                 <% if (room) { %>
                 <div><dt>Room</dt><dd><%= room.name %></dd></div>
-                <div><dt>Price</dt><dd><%- fill(room.price, "To be confirmed") %></dd></div>
+                <div><dt>Price per night</dt><dd><%- fill(priceText(prices[room.id]), "To be confirmed") %></dd></div>
+                <div><dt>Total</dt><dd><%- fill(priceText(prices[room.id] * stay.nights * stay.rooms), "To be confirmed") %></dd></div>
                 <% } %>
             </dl>
+            <% if (room && prices[room.id]) { %><p class="book-note">Taxes are extra and are added at the hotel.</p><% } %>
             <a class="text-link" href="/book?adults=<%= stay.adults %>">Start again</a>
         </aside>
         <% } %>

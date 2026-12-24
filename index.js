@@ -5,6 +5,7 @@ const path = require("path");
 const hotel = require("./data/hotel");
 const { fill, findPhoto, usesSamplePhotos } = require("./data/viewHelpers");
 const { pool, logError } = require("./db/pool");
+const { publicPrices, priceText } = require("./src/prices");
 const adminPanel = require("./src/admin/routes");
 const bookingPages = require("./src/booking/routes");
 const galleryPages = require("./src/gallery/routes");
@@ -21,9 +22,9 @@ app.set("view engine", "ejs");
 app.use(express.static(path.join(__dirname, "public")));
 
 // Available in every page template
-Object.assign(app.locals, { hotel, fill, findPhoto, usesSamplePhotos });
+Object.assign(app.locals, { hotel, fill, findPhoto, usesSamplePhotos, priceText });
 
-app.get("/", (req, res) => res.render("home", { title: "", page: "home" }));
+app.get("/", async (req, res) => res.render("home", { title: "", page: "home", prices: await publicPrices() }));
 app.get("/facilities", (req, res) => res.render("facilities", { title: "Facilities", page: "facilities" }));
 app.get("/contact", (req, res) => {
     // Dates and guests chosen in the booking bar. Anything that is not in the expected form is ignored

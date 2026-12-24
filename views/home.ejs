@@ -62,7 +62,7 @@
                 <div><dt>Guests</dt><dd><%- fill(room.guests, "To be confirmed") %></dd></div>
                 <div><dt>Room size</dt><dd><%- fill(room.size, "To be confirmed") %></dd></div>
                 <div><dt>Room facilities</dt><dd><%- fill(room.amenities, "To be confirmed") %></dd></div>
-                <div><dt>Price</dt><dd><%- fill(room.price, "To be confirmed") %></dd></div>
+                <div><dt>Price per night</dt><dd><%- fill(priceText(prices[room.id]), "To be confirmed") %></dd></div>
             </dl>
             <a class="button" href="/contact">Enquire now</a>
         </div>

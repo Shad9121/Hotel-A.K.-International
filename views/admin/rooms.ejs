@@ -1,5 +1,24 @@
 <%- include("partials/top") %>
 <h1>Rooms</h1>
+<h2>Room prices</h2>
+<p class="hint">Price for one room for one night, without tax. Leave it empty to show "To be confirmed".</p>
+<form method="post" action="/admin/rooms/prices" class="prices">
+    <div class="table">
+        <table>
+            <thead><tr><th>Room type</th><th>Price per night</th><th>Website shows</th></tr></thead>
+            <tbody>
+            <% for (const [id, name] of Object.entries(roomTypes)) { %>
+                <tr>
+                    <td><%= name %></td>
+                    <td><span class="money">₹ <input type="number" name="price_<%= id %>" value="<%= prices[id] || "" %>" min="1" max="100000" step="1" inputmode="numeric" aria-label="Price per night for <%= name %>" data-price></span></td>
+                    <td><output><%= priceText(prices[id]) || "To be confirmed" %></output></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    </div>
+    <p class="save"><button type="submit">Save prices</button></p>
+</form>
 <h2>Add a room</h2>
 <form method="post" action="/admin/rooms" class="panel">
     <label>Room number <input name="number" required maxlength="10" pattern="[A-Za-z0-9\-]+"></label>

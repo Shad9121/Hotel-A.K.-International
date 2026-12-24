@@ -5,6 +5,7 @@ const hotel = require("../../data/hotel");
 const { pool, logError } = require("../../db/pool");
 const { sameOrigin } = require("../admin/auth");
 const booking = require("./service");
+const { publicPrices, priceText } = require("../prices");
 
 const router = express.Router();
 const findRoom = (id) => hotel.rooms.options.find((room) => room.id === id);
@@ -30,6 +31,10 @@ router.use((req, res, next) => {
 });
 router.use(express.urlencoded({ extended: false, limit: "10kb" }));
 router.use(sameOrigin);
+router.use(async (req, res, next) => {
+    res.locals.prices = await publicPrices();
+    next();
+});
 
 const datesPage = (res, stay, error, status) => show(res, "dates", { step: 1, values: stay, error, limits: booking.LIMITS }, status);
 
@@ -68,6 +73,16 @@ router.post("/details", (req, res) => {
     detailsPage(res, stay, room, booking.readGuest(req.body).guest);
 });
 
+// The price goes along with the form, so a guest never confirms a price they did not see
+function reviewPage(res, stay, room, guest, error = "", status = 200) {
+    res.set("Cache-Control", "no-store");
+    const hidden = { ...stayFields(stay), type: room.id, price: String(res.locals.prices[room.id] || ""), ...guest };
+    show(res, "review", {
+        step: 4, stay, room, guest, idTypes: booking.idTypes, error,
+        hidden, requestKey: crypto.randomBytes(16).toString("hex"),
+    }, status);
+}
+
 router.post("/review", async (req, res) => {
     const { stay, error } = booking.readStay(req.body);
     const room = findRoom(req.body?.type);
@@ -77,12 +92,7 @@ router.post("/review", async (req, res) => {
     if (((await booking.freeRooms(stay))[room.id] || 0) < stay.rooms) {
         return roomsPage(res, stay, `The ${room.name} is no longer free for these dates. Please choose again.`, 409);
     }
-    res.set("Cache-Control", "no-store");
-    const hidden = { ...stayFields(stay), type: room.id, ...checked.guest };
-    show(res, "review", {
-        step: 4, stay, room, guest: checked.guest, idTypes: booking.idTypes,
-        hidden, requestKey: crypto.randomBytes(16).toString("hex"),
-    });
+    reviewPage(res, stay, room, checked.guest);
 });
 
 router.post("/confirm", async (req, res) => {
@@ -98,7 +108,12 @@ router.post("/confirm", async (req, res) => {
     if (bookedRecently(req.ip).length >= 5) {
         return roomsPage(res, stay, `Too many bookings from here in the last hour. Please call the hotel on ${hotel.phone}.`, 429);
     }
-    const made = await booking.createBooking(stay, room.id, checked.guest, requestKey);
+    const seenPrice = typeof req.body.price === "string" ? req.body.price : "";
+    const made = await booking.createBooking(stay, room.id, checked.guest, requestKey, seenPrice);
+    if (made?.priceChanged) {
+        res.locals.prices = await publicPrices();
+        return reviewPage(res, stay, room, checked.guest, "The price of this room has just changed. Please check it and confirm again.", 409);
+    }
     if (!made) return roomsPage(res, stay, `The ${room.name} is no longer free for these dates. Please choose again.`, 409);
     if (made.isNew) recent.set(req.ip, [...bookedRecently(req.ip), Date.now()]);
     res.redirect(303, `/book/confirmed/${made.reference}`);
@@ -111,7 +126,7 @@ router.get("/confirmed/:reference", async (req, res, next) => {
     const room = findRoom(found.type);
     const roomName = room ? room.name : found.type;
     const message = [`*Booking ${found.reference} – ${hotel.name}*`, `Name: ${found.name}`, `Room: ${roomName} x ${found.rooms}`,
-        `Arrive: ${found.arrive}`, `Leave: ${found.leave}`].join("\n");
+        `Arrive: ${found.arrive}`, `Leave: ${found.leave}`, ...(found.amount ? [`Amount: ${priceText(found.amount)}`] : [])].join("\n");
     show(res, "confirmed", {
         step: 5, found, roomName,
         whatsapp: `https://wa.me/${hotel.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`,

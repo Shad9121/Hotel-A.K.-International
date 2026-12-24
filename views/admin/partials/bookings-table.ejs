@@ -3,7 +3,7 @@
     <p class="empty"><%= empty %></p>
 <% } else { %>
     <table>
-        <thead><tr><th>Guest</th><th>Phone</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>People</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
+        <thead><tr><th>Guest</th><th>Phone</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>People</th><th>Amount</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
         <tbody>
         <% for (const b of list) { %>
             <tr>
@@ -21,6 +21,7 @@
                 <td><%= b.check_in %></td>
                 <td><%= b.check_out %></td>
                 <td><%= b.adults %><% if (b.children) { %> + <%= b.children %> child<% } %></td>
+                <td><%= priceText(b.amount) || "Not set" %></td>
                 <td><span class="tag"><%= statuses[b.status] %></span></td>
                 <td class="actions">
                 <% if (b.status === "booked") { %>

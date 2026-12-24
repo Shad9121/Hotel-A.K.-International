@@ -107,6 +107,12 @@ document.addEventListener("submit", (event) => {
     saving = saving.then(() => save(address, body, key));
 });
 
+// Shows how a price will read on the website while it is typed
+document.querySelectorAll("input[data-price]").forEach((input) => input.addEventListener("input", () => {
+    const amount = Math.floor(Number(input.value));
+    input.closest("tr").querySelector("output").textContent = amount > 0 ? `₹${amount.toLocaleString("en-IN")} + taxes` : "To be confirmed";
+}));
+
 // Choosing a date or month shows it at once
 document.querySelectorAll("[data-auto-submit] input").forEach((input) => input.addEventListener("change", () => {
     // While a year is still being typed it reads as 0002, 0020, ...

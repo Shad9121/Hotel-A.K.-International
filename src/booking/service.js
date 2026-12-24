@@ -78,8 +78,8 @@ const share = (total, parts, index) => Math.floor(total / parts) + (index < tota
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newReference = () => `AKI-${Array.from({ length: 8 }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join("")}`;
 
-// Returns { reference, isNew }, or null when there are no longer enough rooms
-async function createBooking(stay, type, guest, requestKey) {
+// Returns { reference, isNew }, { priceChanged } or null when there are no longer enough rooms
+async function createBooking(stay, type, guest, requestKey, seenPrice) {
     try {
         return await transaction(async (db) => {
             // One website booking at a time, so two guests cannot both get the last room
@@ -92,6 +92,9 @@ async function createBooking(stay, type, guest, requestKey) {
                 [stay.arrive, stay.leave, today(), type, stay.rooms])).rows;
             if (rooms.length < stay.rooms) return null;
 
+            const price = (await db.query("SELECT price FROM room_prices WHERE type = $1", [type])).rows[0]?.price ?? null;
+            if (String(price ?? "") !== seenPrice) return { priceChanged: true };
+
             const reference = newReference();
             const online = (await db.query(
                 `INSERT INTO online_bookings (reference, request_key, email, city, address, arrival_time, id_type)
@@ -99,10 +102,10 @@ async function createBooking(stay, type, guest, requestKey) {
                 [reference, requestKey, guest.email, guest.city, guest.address, guest.arrivalTime, guest.idType])).rows[0];
             for (const [index, room] of rooms.entries()) {
                 await db.query(
-                    `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note, online_booking_id)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+                    `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note, online_booking_id, price_per_night)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
                     [room.id, guest.name, guest.phone, stay.arrive, stay.leave,
-                        share(stay.adults, stay.rooms, index), share(stay.children, stay.rooms, index), guest.note, online.id]);
+                        share(stay.adults, stay.rooms, index), share(stay.children, stay.rooms, index), guest.note, online.id, price]);
             }
             return { reference, isNew: true };
         });
@@ -118,7 +121,8 @@ async function findBooking(reference) {
         `SELECT o.reference, min(b.guest_name) AS name, min(r.type) AS type, count(*)::int AS rooms,
                 sum(b.adults)::int AS adults, sum(b.children)::int AS children,
                 to_char(min(b.check_in), 'DD-MM-YYYY') AS arrive, to_char(max(b.check_out), 'DD-MM-YYYY') AS leave,
-                bool_and(b.status = 'cancelled') AS cancelled
+                bool_and(b.status = 'cancelled') AS cancelled,
+                CASE WHEN count(b.price_per_night) = count(*) THEN sum(b.price_per_night * (b.check_out - b.check_in))::int END AS amount
          FROM online_bookings o JOIN bookings b ON b.online_booking_id = o.id JOIN rooms r ON r.id = b.room_id
          WHERE o.reference = $1 GROUP BY o.reference`, [reference])).rows[0];
 }

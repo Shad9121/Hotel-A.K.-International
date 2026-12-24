@@ -11,6 +11,10 @@ Needs PostgreSQL on your computer.
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
 
+## Room prices
+
+Set one price per night for each room type at the top of the admin **Rooms** page. The home page and booking pages show it as "+ taxes"; an empty price shows "To be confirmed". Each booking keeps the price it was made with.
+
 ## Staff attendance
 
 Under **Attendance** in the admin panel: add staff, mark each day as Present, Half day, Leave or Absent, and see a monthly report that downloads for Excel. A person who leaves is marked as left, not deleted, so old records stay.

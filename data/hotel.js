@@ -65,13 +65,14 @@ module.exports = {
     rooms: {
         intro: "Five room categories, from Standard to Suite. Choose the one that suits your stay, and we will confirm its details when you enquire.",
         // One entry per room category. "photo" is the filename (without .jpg) in public/images.
-        // Fill in guests, size, amenities and price once confirmed; until then they show "To be confirmed"
+        // Fill in guests, size and amenities once confirmed; until then they show "To be confirmed".
+        // Prices are not here: they are set on the Rooms page of the admin panel
         options: [
-            { id: "suite", name: "Suite Room", photo: "room-suite", guests: "", size: "", amenities: "", price: "", text: "Our suite category. Ask us about its layout and whether it suits your stay." },
-            { id: "family", name: "Super Deluxe Family Room", photo: "room-family", guests: "", size: "", amenities: "", price: "", text: "Travelling together? Tell us how many adults and children are coming." },
-            { id: "super-deluxe", name: "Super Deluxe Room", photo: "room-super-deluxe", more: ["room-super-deluxe-2", "room-super-deluxe-3"], guests: "", size: "", amenities: "", price: "", text: "Ask us how it differs from the Deluxe Room before you choose." },
-            { id: "deluxe", name: "Deluxe Room", photo: "2-bed", caption: "One of our rooms", guests: "", size: "", amenities: "", price: "", text: "Send us your dates and we will confirm what this room includes." },
-            { id: "standard", name: "Standard Room", photo: "room-standard", guests: "", size: "", amenities: "", price: "", text: "For a straightforward stay. Ask us about availability on your dates." },
+            { id: "suite", name: "Suite Room", photo: "room-suite", guests: "", size: "", amenities: "", text: "Our suite category. Ask us about its layout and whether it suits your stay." },
+            { id: "family", name: "Super Deluxe Family Room", photo: "room-family", guests: "", size: "", amenities: "", text: "Travelling together? Tell us how many adults and children are coming." },
+            { id: "super-deluxe", name: "Super Deluxe Room", photo: "room-super-deluxe", more: ["room-super-deluxe-2", "room-super-deluxe-3"], guests: "", size: "", amenities: "", text: "Ask us how it differs from the Deluxe Room before you choose." },
+            { id: "deluxe", name: "Deluxe Room", photo: "2-bed", caption: "One of our rooms", guests: "", size: "", amenities: "", text: "Send us your dates and we will confirm what this room includes." },
+            { id: "standard", name: "Standard Room", photo: "room-standard", guests: "", size: "", amenities: "", text: "For a straightforward stay. Ask us about availability on your dates." },
         ],
         // Shown below the chooser. These are for the hotel as a whole, not promised for every room
         common: ["Air conditioning", "Wi-Fi", "Television", "Telephone", "Tea and coffee (in some rooms)", "Reception service", "Wake-up call", "Restaurant", "Car parking", "Electricity backup"],

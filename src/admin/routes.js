@@ -7,6 +7,7 @@ const search = require("./search");
 const galleryAdmin = require("./gallery");
 const attendanceAdmin = require("./attendance");
 const { idTypes } = require("../booking/service");
+const { MAX_PRICE, readPrices } = require("../prices");
 
 const router = express.Router();
 const roomTypes = Object.fromEntries(hotel.rooms.options.map((room) => [room.id, room.name]));
@@ -33,6 +34,8 @@ const messages = {
     notReady: "This room is not Ready. Change it on the Rooms page first.",
     occupied: "Another guest is still checked in to this room.",
     changed: "This booking was already changed. Check the list again.",
+    pricesSaved: "Room prices saved. The website shows them now.",
+    priceInvalid: `Nothing was saved. A price must be a whole number from 1 to ${MAX_PRICE}, or empty.`,
     photoAdded: "Photo added to the gallery.",
     photoRemoved: "Photo removed from the gallery.",
     attendanceInvalid: "That attendance could not be saved. Please check the date and try again.",
@@ -120,6 +123,7 @@ router.use(attendanceAdmin);
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
+            b.price_per_night, b.price_per_night * (b.check_out - b.check_in) AS amount,
             b.check_out - b.check_in AS nights,
             to_char(b.check_in, 'DD-MM-YYYY') AS check_in, to_char(b.check_out, 'DD-MM-YYYY') AS check_out,
             b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in,
@@ -151,7 +155,28 @@ router.get("/", async (req, res) => {
     });
 });
 
-router.get("/rooms", async (req, res) => res.render("admin/rooms", { page: "rooms", rooms: await roomList() }));
+router.get("/rooms", async (req, res) => res.render("admin/rooms", { page: "rooms", rooms: await roomList(), prices: await readPrices() }));
+
+// Before "/rooms/:id", which would otherwise take "prices" for a room
+router.post("/rooms/prices", async (req, res) => {
+    const entered = Object.keys(roomTypes)
+        .filter((type) => Object.hasOwn(req.body || {}, `price_${type}`))
+        .map((type) => [type, field(req, `price_${type}`, 8)]);
+    const wrong = ([, price]) => price && !(/^\d{1,6}$/.test(price) && Number(price) >= 1 && Number(price) <= MAX_PRICE);
+    if (entered.some(wrong)) return res.redirect(303, "/admin/rooms?msg=priceInvalid");
+    await transaction(async (db) => {
+        for (const [type, price] of entered) {
+            if (price) {
+                await db.query(
+                    `INSERT INTO room_prices (type, price) VALUES ($1, $2)
+                     ON CONFLICT (type) DO UPDATE SET price = EXCLUDED.price, updated_at = now()`, [type, price]);
+            } else {
+                await db.query("DELETE FROM room_prices WHERE type = $1", [type]);
+            }
+        }
+    });
+    res.redirect(303, "/admin/rooms?msg=pricesSaved");
+});
 
 router.post("/rooms", async (req, res) => {
     const number = field(req, "number", 11);
@@ -247,8 +272,9 @@ router.post("/bookings", async (req, res) => {
 
     try {
         await pool.query(
-            `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+            `INSERT INTO bookings (room_id, guest_name, phone, check_in, check_out, adults, children, note, price_per_night)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+                     (SELECT p.price FROM rooms r JOIN room_prices p ON p.type = r.type WHERE r.id = $1))`,
             [values.room_id, values.guest_name, values.phone, values.check_in, values.check_out, values.adults, values.children, values.note]);
     } catch (err) {
         // 23P01: the database found another booking on one of these nights
