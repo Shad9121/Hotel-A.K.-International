@@ -1,0 +1,45 @@
+<%- include("partials/top") %>
+<h1>Rooms</h1>
+<h2>Add a room</h2>
+<form method="post" action="/admin/rooms" class="panel">
+    <label>Room number <input name="number" required maxlength="10" pattern="[A-Za-z0-9\-]+"></label>
+    <label>Type
+        <select name="type" required>
+            <% for (const [id, name] of Object.entries(roomTypes)) { %><option value="<%= id %>"><%= name %></option><% } %>
+        </select>
+    </label>
+    <button type="submit">Add room</button>
+</form>
+<h2>All rooms</h2>
+<div class="table">
+<% if (!rooms.length) { %>
+    <p class="empty">No rooms added yet.</p>
+<% } else { %>
+    <table>
+        <thead><tr><th>Room</th><th>Now</th><th>Type and condition</th><th><span class="hidden">Delete</span></th></tr></thead>
+        <tbody>
+        <% for (const r of rooms) { %>
+            <tr>
+                <td><%= r.number %></td>
+                <td><span class="tag"><%= r.occupied ? "Occupied" : r.condition === "ready" ? "Free" : conditions[r.condition] %></span></td>
+                <td>
+                    <form method="post" action="/admin/rooms/<%= r.id %>" class="inline">
+                        <select name="type" aria-label="Type of room <%= r.number %>">
+                            <% for (const [id, name] of Object.entries(roomTypes)) { %><option value="<%= id %>"<% if (id === r.type) { %> selected<% } %>><%= name %></option><% } %>
+                        </select>
+                        <select name="condition" aria-label="Condition of room <%= r.number %>">
+                            <% for (const [id, name] of Object.entries(conditions)) { %><option value="<%= id %>"<% if (id === r.condition) { %> selected<% } %>><%= name %></option><% } %>
+                        </select>
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" action="/admin/rooms/<%= r.id %>/delete" data-confirm="Delete room <%= r.number %>?"><button type="submit" class="plain">Delete</button></form>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+<% } %>
+</div>
+<%- include("partials/bottom") %>

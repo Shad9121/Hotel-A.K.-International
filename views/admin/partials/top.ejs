@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | <%= hotel.name %></title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="/js/admin.js" defer></script>
+</head>
+<body>
+<% if (admin) { %>
+<div class="app">
+    <nav aria-label="Admin menu">
+        <strong>A.K. International</strong>
+        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"]]) { %>
+        <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %></a>
+        <% } %>
+        <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>
+    </nav>
+    <main>
+        <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>
+<% } else { %>
+<main class="box">
+<% } %>

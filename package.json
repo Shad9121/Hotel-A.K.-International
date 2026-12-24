@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "start": "node index.js"
+    "start": "node index.js",
+    "setup": "node scripts/setup.js",
+    "migrate": "node db/migrate.js",
+    "admin-password": "node scripts/owner.js"
   },
   "author": "shad ahmad",
   "license": "ISC",

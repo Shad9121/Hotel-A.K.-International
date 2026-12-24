@@ -1,0 +1,32 @@
+<div class="table">
+<% if (!list.length) { %>
+    <p class="empty"><%= empty %></p>
+<% } else { %>
+    <table>
+        <thead><tr><th>Guest</th><th>Phone</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>People</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
+        <tbody>
+        <% for (const b of list) { %>
+            <tr>
+                <td><%= b.guest_name %><% if (b.note) { %><small><%= b.note %></small><% } %></td>
+                <td><a href="tel:<%= b.phone.replace(/[^\d+]/g, "") %>"><%= b.phone %></a></td>
+                <td><%= b.room %></td>
+                <td><%= b.check_in %></td>
+                <td><%= b.check_out %></td>
+                <td><%= b.adults %><% if (b.children) { %> + <%= b.children %> child<% } %></td>
+                <td><span class="tag"><%= statuses[b.status] %></span></td>
+                <td class="actions">
+                <% if (b.status === "booked") { %>
+                    <% if (b.can_check_in) { %>
+                    <form method="post" action="/admin/bookings/<%= b.id %>/check-in"><button type="submit">Check in</button></form>
+                    <% } %>
+                    <form method="post" action="/admin/bookings/<%= b.id %>/cancel" data-confirm="Cancel this booking?"><button type="submit" class="plain">Cancel</button></form>
+                <% } else if (b.status === "checked_in") { %>
+                    <form method="post" action="/admin/bookings/<%= b.id %>/check-out" data-confirm="Check out this guest?"><button type="submit">Check out</button></form>
+                <% } %>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+<% } %>
+</div>

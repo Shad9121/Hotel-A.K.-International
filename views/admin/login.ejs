@@ -1,0 +1,10 @@
+<%- include("partials/top") %>
+<img src="/images/logo-ink.png" alt="<%= hotel.name %>">
+<h1>Admin login</h1>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<form method="post" action="/admin/login">
+    <label>Username <input name="username" autocomplete="username" required maxlength="50" autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button type="submit">Log in</button>
+</form>
+<%- include("partials/bottom") %>

@@ -20,6 +20,10 @@ describe("without a database", () => {
         assert.strictEqual((await fetch(`${server.base}/health`)).status, 503);
     });
 
+    test("the admin panel says it is unavailable", async () => {
+        assert.strictEqual((await fetch(`${server.base}/admin`)).status, 503);
+    });
+
     test("the contact form sends the guest to WhatsApp with their details", async () => {
         const res = await fetch(`${server.base}/contact`, {
             method: "POST",

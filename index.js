@@ -1,10 +1,19 @@
+require("dotenv").config({ quiet: true });
+
 const express = require("express");
 const path = require("path");
 const hotel = require("./data/hotel");
 const { fill, findPhoto, usesSamplePhotos } = require("./data/viewHelpers");
+const { pool, logError } = require("./db/pool");
+const adminPanel = require("./src/admin/routes");
 
 const app = express();
 const port = process.env.PORT || 1000;
+
+// Behind the hosting company's proxy, this lets the login limit see each visitor's own address
+if (process.env.TRUST_PROXY) {
+    app.set("trust proxy", Number(process.env.TRUST_PROXY));
+}
 
 app.set("view engine", "ejs");
 app.use(express.static(path.join(__dirname, "public")));
@@ -65,6 +74,34 @@ app.post("/contact", express.urlencoded({ extended: false }), (req, res) => {
     res.redirect(303, `https://wa.me/${hotel.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`);
 });
 
+app.use("/admin", adminPanel);
+
+app.get("/health", async (req, res) => {
+    if (!pool) {
+        return res.status(503).json({ status: "unavailable" });
+    }
+    try {
+        await pool.query("SELECT 1");
+        res.json({ status: "ok" });
+    } catch (err) {
+        logError("Health check failed:", err);
+        res.status(503).json({ status: "unavailable" });
+    }
+});
+
+async function checkDatabase() {
+    if (!pool) {
+        console.warn("DATABASE_URL is missing: running without a database.");
+        return;
+    }
+    try {
+        await pool.query("SELECT 1");
+        console.log("database connected");
+    } catch (err) {
+        logError("Could not connect to the database:", err);
+    }
+}
+
 // Must stay after every other route
 app.use((req, res) => res.status(404).render("not-found", { title: "Page not found", page: "" }));
 
@@ -74,4 +111,5 @@ app.listen(port, (err) => {
         process.exit(1);
     }
     console.log(`server has started on ${port}`);
+    checkDatabase();
 });

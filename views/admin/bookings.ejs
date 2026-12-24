@@ -1,0 +1,32 @@
+<%- include("partials/top") %>
+<h1>Bookings</h1>
+<% if (!past) { %>
+<h2>New booking</h2>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<% if (!rooms.length) { %>
+<p>Add a room on the <a href="/admin/rooms">Rooms page</a> first.</p>
+<% } else { %>
+<form method="post" action="/admin/bookings" class="panel">
+    <label>Guest name <input name="guest_name" required maxlength="100" value="<%= values.guest_name || "" %>"></label>
+    <label>Phone <input name="phone" type="tel" required maxlength="20" value="<%= values.phone || "" %>"></label>
+    <label>Room
+        <select name="room_id" required>
+            <option value="">Choose</option>
+            <% for (const r of rooms) { %>
+            <option value="<%= r.id %>"<% if (String(r.id) === values.room_id) { %> selected<% } %>><%= r.number %> · <%= roomTypes[r.type] || r.type %></option>
+            <% } %>
+        </select>
+    </label>
+    <label>Check-in <input name="check_in" type="date" required min="<%= today %>" value="<%= values.check_in || today %>"></label>
+    <label>Check-out <input name="check_out" type="date" required min="<%= today %>" value="<%= values.check_out || "" %>"></label>
+    <label>Adults <input name="adults" type="number" required min="1" max="20" value="<%= values.adults || 1 %>"></label>
+    <label>Children <input name="children" type="number" min="0" max="20" value="<%= values.children || 0 %>"></label>
+    <label class="wide">Note <input name="note" maxlength="500" value="<%= values.note || "" %>"></label>
+    <button type="submit">Save booking</button>
+</form>
+<% } %>
+<% } %>
+<h2><%= past ? "Past and cancelled bookings" : "Current bookings" %></h2>
+<p class="switch"><a href="<%= past ? "/admin/bookings" : "/admin/bookings?show=past" %>"><%= past ? "Show current bookings" : "Show past and cancelled" %></a></p>
+<%- include("partials/bookings-table", { list: bookings, empty: past ? "Nothing here yet." : "No bookings yet." }) %>
+<%- include("partials/bottom") %>

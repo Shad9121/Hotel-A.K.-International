@@ -4,6 +4,18 @@ const net = require("node:net");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
+require("dotenv").config({ path: path.join(root, ".env"), quiet: true });
+
+// Tests empty the tables, so they only ever run on a local database whose name ends in _test
+function testDatabaseUrl() {
+    const value = process.env.TEST_DATABASE_URL;
+    if (!value) return "";
+    const url = new URL(value);
+    if (!["localhost", "127.0.0.1"].includes(url.hostname) || !url.pathname.endsWith("_test")) {
+        throw new Error("TEST_DATABASE_URL must be a local database whose name ends in _test");
+    }
+    return value;
+}
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const freePort = () => new Promise((resolve) => {
@@ -13,11 +25,12 @@ const freePort = () => new Promise((resolve) => {
     });
 });
 
-async function startServer() {
+// An empty DATABASE_URL stops .env from supplying one behind the test's back
+async function startServer(env = {}) {
     const port = await freePort();
     const child = spawn(process.execPath, ["index.js"], {
         cwd: root,
-        env: { ...process.env, PORT: String(port) },
+        env: { ...process.env, DATABASE_URL: "", ...env, PORT: String(port) },
     });
     let output = "";
     child.stdout.on("data", (chunk) => (output += chunk));
