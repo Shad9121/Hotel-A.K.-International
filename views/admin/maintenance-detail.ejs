@@ -1,0 +1,75 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<h2 class="m-title"><%= record.title %></h2>
+<div class="m-head">
+    <strong><%= code(record.id) %></strong>
+    <span class="tag s-<%= record.status %>"><%= STATUSES[record.status] %></span>
+    <span class="tag p-<%= record.priority %>"><%= PRIORITIES[record.priority] %></span>
+</div>
+
+<div class="split">
+    <div>
+        <div class="panel2">
+            <% const done = record.status === "completed"; %>
+            <% const assigned = [record.assignee, record.tech_phone, record.tech_company, record.tech_info].filter(Boolean).join(" · "); %>
+            <% const facts = [
+                ["Description", record.description],
+                ["Category", record.category],
+                ["Location", [record.room && `Room ${record.room}`, record.location].filter(Boolean).join(", ")],
+                ["Reported on", record.issued],
+                ["Assigned to", assigned || "Not assigned"],
+                ["Estimated cost", rupees(record.estimated_cost)],
+                ...(done ? [["Actual cost", rupees(record.actual_cost)], ["Completed", `${record.completed_on} at ${record.completed_time}`], ["Remarks", record.remarks || "None"]] : []),
+                ...(record.close_room ? [["Room", done ? "Released when the work was completed" : "Closed until the work is done"]] : []),
+                ...record.custom,
+                ["Notes", record.notes || "None"],
+            ]; %>
+            <dl class="facts">
+                <% for (const [name, value] of facts) { %><div><dt><%= name %></dt><dd><%= value %></dd></div><% } %>
+            </dl>
+            <div class="m-actions"><a class="button plain" href="/admin/maintenance/<%= record.id %>/edit">Edit or reassign</a></div>
+        </div>
+
+        <h2>Files</h2>
+        <ul class="panel2 files">
+            <% if (!files.length) { %><li class="muted">No files.</li><% } %>
+            <% for (const f of files) { %>
+            <li>
+                <a href="/admin/maintenance/files/<%= f.id %>"<% if (f.mime !== "application/pdf") { %> target="_blank" rel="noopener"<% } %>>
+                    <% if (f.mime !== "application/pdf") { %><img src="/admin/maintenance/files/<%= f.id %>" alt="" loading="lazy"><% } %>
+                    <%= f.name %>
+                </a>
+                <span class="muted"><%= Math.max(1, Math.round(f.size / 1024)) %> KB</span>
+                <form method="post" action="/admin/maintenance/<%= record.id %>/files/<%= f.id %>/remove" data-confirm="Remove this file? It cannot be brought back.">
+                    <button type="submit" class="plain">Remove</button>
+                </form>
+            </li>
+            <% } %>
+        </ul>
+
+        <h2>History</h2>
+        <ul class="panel2 log">
+            <% for (const h of history) { %><li><strong><%= h.at %></strong> &nbsp;<%= h.note %></li><% } %>
+        </ul>
+    </div>
+
+    <aside class="side">
+        <h2>Status</h2>
+        <form method="post" action="/admin/maintenance/<%= record.id %>/status" enctype="multipart/form-data" id="m-status">
+            <fieldset class="choice">
+                <% for (const [id, label] of Object.entries(STATUSES)) { %>
+                <label><input type="radio" name="status" value="<%= id %>"<% if (record.status === id) { %> checked<% } %>><span><%= label %></span></label>
+                <% } %>
+            </fieldset>
+            <div id="m-finish">
+                <label class="field">Work completion remarks <textarea name="remarks" rows="3" maxlength="1000"><%= record.remarks %></textarea></label>
+                <label class="field">Actual cost (₹, if any) <input name="actual_cost" type="number" min="0" max="10000000" step="1" value="<%= record.actual_cost ?? "" %>"></label>
+                <p>Date and time are recorded by themselves.</p>
+            </div>
+            <button type="submit">Update status</button>
+        </form>
+    </aside>
+</div>
+</div>
+<%- include("partials/bottom") %>

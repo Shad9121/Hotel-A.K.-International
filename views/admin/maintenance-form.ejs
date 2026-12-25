@@ -1,0 +1,106 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<h2><%= record ? `Edit ${code(record.id)}` : "New maintenance query" %></h2>
+<% if (error) { %><p class="error" role="alert"><%= error %> If you chose files, choose them again.</p><% } %>
+
+<form method="post" action="/admin/maintenance<%= record ? `/${record.id}/edit` : "" %>" enctype="multipart/form-data" class="sheet" id="m-form">
+    <section>
+        <h2>Problem</h2>
+        <div class="fields">
+            <label class="field wide">Issue title <input name="title" required maxlength="120" value="<%= values.title %>"></label>
+            <label class="field wide">Description <textarea name="description" rows="3" required maxlength="2000"><%= values.description %></textarea></label>
+            <label class="field">Category
+                <select name="category_id" required>
+                    <option value="">Choose</option>
+                    <% for (const c of categories) { %><option value="<%= c.id %>"<% if (String(c.id) === values.category_id) { %> selected<% } %>><%= c.name %></option><% } %>
+                    <option value="new"<% if (values.category_id === "new") { %> selected<% } %>>+ Add a new category</option>
+                </select>
+            </label>
+            <label class="field" id="m-new-category">New category name <input name="new_category" maxlength="40" value="<%= values.new_category || "" %>"></label>
+            <label class="field">Date of issue <input name="issued_on" type="date" required max="<%= today %>" value="<%= values.issued_on %>"></label>
+            <fieldset class="choice wide">
+                <legend>Priority</legend>
+                <% for (const [id, label] of Object.entries(PRIORITIES)) { %>
+                <label><input type="radio" name="priority" value="<%= id %>"<% if (values.priority === id) { %> checked<% } %>><span><%= label %></span></label>
+                <% } %>
+            </fieldset>
+        </div>
+    </section>
+
+    <section>
+        <h2>Where</h2>
+        <div class="fields">
+            <label class="field">Location <input name="location" required maxlength="80" placeholder="Lobby, kitchen, first floor…" value="<%= values.location %>"></label>
+            <label class="field">Room number
+                <select name="room_id">
+                    <option value="">Not a room</option>
+                    <% for (const r of rooms) { %><option value="<%= r.id %>" data-number="<%= r.number %>" data-bookings="<%= r.bookings %>"<% if (String(r.id) === values.room_id) { %> selected<% } %>><%= r.number %></option><% } %>
+                </select>
+            </label>
+            <div class="wide" id="m-close">
+                <label class="tick"><input type="checkbox" name="close_room"<% if (values.close_room) { %> checked<% } %>> Close this room until the work is done</label>
+                <p class="warn" id="m-room-warning" hidden></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Assign to</h2>
+        <fieldset class="choice">
+            <% for (const [id, label] of [["none", "Not yet"], ["staff", "Hotel staff"], ["external", "Outside technician"]]) { %>
+            <label><input type="radio" name="assign" value="<%= id %>"<% if (values.assign === id) { %> checked<% } %>><span><%= label %></span></label>
+            <% } %>
+        </fieldset>
+        <div class="fields m-after">
+            <label class="field" data-kind="staff">Staff member
+                <select name="staff_id">
+                    <option value="">Choose</option>
+                    <% for (const s of staff) { %><option value="<%= s.id %>"<% if (String(s.id) === values.staff_id) { %> selected<% } %>><%= s.name %> (<%= s.job %>)</option><% } %>
+                </select>
+                <% if (!staff.length) { %><small>Add staff on the <a href="/admin/attendance/staff">Staff page</a> first.</small><% } %>
+            </label>
+            <label class="field" data-kind="external">Technician name <input name="tech_name" maxlength="100" value="<%= values.tech_name || "" %>"></label>
+            <label class="field" data-kind="external">Contact number <input name="tech_phone" type="tel" maxlength="20" value="<%= values.tech_phone || "" %>"></label>
+            <label class="field" data-kind="external">Company or service (optional) <input name="tech_company" maxlength="100" value="<%= values.tech_company || "" %>"></label>
+            <label class="field" data-kind="external">Other information (optional) <input name="tech_info" maxlength="300" value="<%= values.tech_info || "" %>"></label>
+        </div>
+    </section>
+
+    <section>
+        <h2>Files and cost</h2>
+        <div class="fields">
+            <% if (files < maxFiles) { %>
+            <label class="field wide">Photos and PDF files
+                <input type="file" name="files" multiple data-room="<%= maxFiles - files %>" accept="image/jpeg,image/png,image/webp,application/pdf">
+                <small>You can add <%= maxFiles - files %> more. Photos are made smaller by themselves; a PDF can be up to 3 MB.</small>
+                <small class="m-file-error" role="alert"></small>
+            </label>
+            <% } else { %>
+            <p class="wide muted">This record already has <%= maxFiles %> files. Remove one on its page to add another.</p>
+            <% } %>
+            <label class="field">Estimated cost (₹, optional) <input name="estimated_cost" type="number" min="0" max="10000000" step="1" value="<%= values.estimated_cost %>"></label>
+            <label class="field wide">Additional notes <textarea name="notes" rows="2" maxlength="1000"><%= values.notes %></textarea></label>
+        </div>
+    </section>
+
+    <section>
+        <h2>Your own fields</h2>
+        <div id="m-custom">
+            <% for (const [name, value] of [...values.custom, ...(values.custom.length < 10 ? [["", ""]] : [])]) { %>
+            <div class="custom">
+                <input name="custom_name" aria-label="Field name" placeholder="Name, e.g. AC brand" maxlength="40" value="<%= name %>">
+                <input name="custom_value" aria-label="Field value" placeholder="Value" maxlength="200" value="<%= value %>">
+                <button type="button" class="plain" data-remove>Remove</button>
+            </div>
+            <% } %>
+        </div>
+        <button type="button" class="plain" data-add-field>+ Add a field</button>
+    </section>
+</form>
+<div class="m-actions">
+    <button type="submit" form="m-form"><%= record ? "Save changes" : "Create query" %></button>
+    <a class="button plain" href="/admin/maintenance<%= record ? `/${record.id}` : "" %>">Cancel</a>
+</div>
+</div>
+<%- include("partials/bottom") %>

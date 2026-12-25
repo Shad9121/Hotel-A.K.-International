@@ -1,0 +1,37 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<div data-live="maintenance">
+    <div class="cards">
+        <a class="card" href="/admin/maintenance/records"><b data-total><%= counts.total %></b><span>Total queries</span></a>
+        <a class="card" href="/admin/maintenance/records?status=pending"><b data-pending><%= counts.pending %></b><span>Pending</span></a>
+        <a class="card" href="/admin/maintenance/records?status=in_progress"><b data-progress><%= counts.in_progress %></b><span>In Progress</span></a>
+        <a class="card" href="/admin/maintenance/records?status=completed"><b data-completed><%= counts.completed %></b><span>Completed</span></a>
+        <a class="card" href="/admin/maintenance/reports"><b data-cost><%= rupees(counts.cost) %></b><span>Cost this month</span></a>
+    </div>
+
+    <h2>Open work, most urgent first</h2>
+    <%- include("partials/maintenance-table", { list: open, empty: "Nothing is waiting." }) %>
+
+    <div class="two">
+        <section class="panel2">
+            <h2>Queries by category</h2>
+            <% if (!byCategory.length) { %><p class="muted">No queries yet.</p><% } %>
+            <% for (const c of byCategory) { %>
+            <div class="hbar"><span><%= c.name %></span><span><i style="width:<%= Math.round(c.total / byCategory[0].total * 100) %>%"></i></span><b><%= c.total %></b></div>
+            <% } %>
+        </section>
+        <section class="panel2">
+            <h2>Cost by month</h2>
+            <% const most = Math.max(1, ...byMonth.map((m) => m.cost)); %>
+            <div class="cols">
+                <% for (const m of byMonth) { %>
+                <div><span><%= rupees(m.cost) %></span><i style="height:<%= Math.round(m.cost / most * 78) %>%"></i></div>
+                <% } %>
+            </div>
+            <div class="months"><% for (const m of byMonth) { %><span><%= m.month %></span><% } %></div>
+        </section>
+    </div>
+</div>
+</div>
+<%- include("partials/bottom") %>

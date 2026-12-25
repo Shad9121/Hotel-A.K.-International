@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.sample { padding:8px 16px; background:#fff; border-bottom:1px solid var(--line); color:var(--muted); }
+.app { min-height:calc(100vh - 42px); }
+textarea, select, input, button { font:inherit; }
+textarea { width:100%; border:1px solid var(--line); background:#fff; color:inherit; padding:8px 10px; resize:vertical; }
+input, select, button { min-height:40px; }
+.top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.app nav.subnav button { background:#fff; color:var(--ink); border:1px solid var(--line); min-height:40px; padding:8px 16px; }
+.app nav.subnav button[aria-current="page"] { background:var(--bronze); border-color:var(--bronze); color:#fff; }
+.cards button.card { text-align:left; color:var(--ink); border-color:var(--line); border-top-color:var(--bronze); }
+.cards button.card:hover { border-color:var(--bronze); }
+.two { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:14px; margin-top:14px; }
+.box2 { background:#fff; border:1px solid var(--line); padding:16px 18px 18px; min-width:0; }
+.box2 h2 { margin:0 0 12px; }
+
+/* One colour, every bar labelled with its number */
+.hbar { display:grid; grid-template-columns:150px minmax(0, 1fr) 28px; gap:10px; align-items:center; padding:3px 0; font-variant-numeric:tabular-nums; }
+.hbar i { display:block; height:12px; background:var(--bronze); border-radius:0 4px 4px 0; }
+.hbar b { text-align:right; }
+.cols { display:flex; align-items:flex-end; gap:10px; height:190px; border-bottom:1px solid var(--line); }
+.cols div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:4px; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.cols i { display:block; width:min(100%, 38px); background:var(--bronze); border-radius:4px 4px 0 0; }
+.months { display:flex; gap:10px; color:var(--muted); font-size:.9rem; margin-top:4px; }
+.months span { flex:1; text-align:center; }
+
+.tag { white-space:nowrap; font-weight:700; }
+.s-pending { color:#8a5a00; border-color:currentColor; }
+.s-progress { color:#2b5378; border-color:currentColor; }
+.s-done { color:#2f6b3c; border-color:currentColor; }
+.p-Urgent { background:#a32a1f; border-color:#a32a1f; color:#fff; }
+.p-High { color:#a32a1f; border-color:currentColor; }
+.p-Medium, .p-Low { color:var(--muted); }
+td.text { white-space:normal; min-width:170px; overflow-wrap:anywhere; }
+td.place { white-space:normal; min-width:110px; }
+.stack th, .stack td { padding-inline:10px; }
+td button, td .tag { min-height:0; }
+.filters2 { grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr auto; }
+.head2 { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:6px 0 18px; }
+
+.split { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:20px; align-items:start; }
+.sheet { background:#fff; border:1px solid var(--line); }
+.sheet section { padding:18px 22px 22px; }
+.sheet section + section { border-top:1px solid var(--line); }
+.sheet h2 { margin:0 0 12px; }
+.fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+.field { display:grid; gap:4px; align-content:start; font-weight:500; }
+.field input, .field select { width:100%; }
+.field small { max-width:none; font-weight:400; }
+.wide { grid-column:1 / -1; }
+.choice { display:flex; flex-wrap:wrap; border:0; }
+.choice legend { font-weight:500; margin-bottom:4px; }
+.choice label { position:relative; }
+.choice input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; }
+.choice span { display:block; padding:9px 16px; border:1px solid var(--line); margin-right:-1px; cursor:pointer; }
+.choice input:checked + span { position:relative; background:var(--bronze); border-color:var(--bronze); color:#fff; }
+.choice input:focus-visible + span { outline:2px solid var(--ink); outline-offset:2px; }
+.tick { display:flex; gap:8px; align-items:center; font-weight:500; }
+.tick input { min-height:0; width:18px; height:18px; accent-color:var(--bronze); }
+.warn { margin-top:8px; padding:8px 12px; border:1px solid #8a5a00; color:#6e4700; }
+.custom { display:grid; grid-template-columns:1fr 2fr auto; gap:8px; margin-bottom:8px; }
+.files li { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); list-style:none; overflow-wrap:anywhere; }
+.actions2 { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.facts div { display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; padding:7px 0; border-bottom:1px solid var(--line); }
+.facts dt { color:var(--muted); }
+.facts dd { overflow-wrap:anywhere; white-space:pre-line; }
+.log li { list-style:none; padding:8px 0; border-bottom:1px solid var(--line); }
+.side { position:sticky; top:20px; background:var(--ink); color:#fff; padding:20px 22px 22px; }
+.side h2 { margin:0 0 10px; font-size:1.05rem; color:#c9cbcc; }
+.side .field { margin-top:12px; }
+.side input, .side textarea { color:var(--ink); }
+.side button { width:100%; margin-top:14px; }
+.side .choice { flex-direction:column; }
+.side .choice span { border-color:#55595a; margin:0 0 -1px; }
+.side .choice input:checked + span { background:var(--bronze); border-color:var(--bronze); }
+.side .choice input:focus-visible + span { outline-color:#fff; }
+.side hr { border:0; border-top:1px solid #3d3f40; margin:18px 0; }
+.side p { color:#c9cbcc; }
+.side p b { color:#fff; }
+
+@media (max-width:1100px) { .split { grid-template-columns:1fr; } .side { position:static; } .filters2 { grid-template-columns:1fr 1fr; } }
+@media (max-width:720px) {
+    .two { grid-template-columns:1fr; }
+    .fields, .filters2, .custom { grid-template-columns:1fr; }
+    .hbar { grid-template-columns:110px minmax(0, 1fr) 28px; }
+    .facts div { grid-template-columns:1fr; gap:0; }
+    .stack thead { display:none; }
+    .stack, .stack tbody, .stack tr, .stack td { display:block; width:100%; }
+    .stack tr { padding:10px 0; border-bottom:1px solid var(--line); }
+    .stack td { border:0; padding:3px 14px; white-space:normal; }
+    .stack td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); }
+}
+@media print { .app > nav, .sample, .subnav, .top button, .actions2, .notice { display:none !important; } .app main { padding:0; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<p class="sample">Prototype: namoona data. Yahan kuch save nahi hota; page refresh karne par sab pehle jaisa ho jayega.</p>
+<div class="app">
+    <nav aria-label="Admin menu">
+        <strong>A.K. International</strong>
+        <a href="#">Dashboard</a><a href="#">Bookings</a><a href="#">Rooms</a><a href="#">Offers</a><a href="#">Enquiries</a><a href="#">Gallery</a><a href="#">Attendance</a>
+        <a href="#" aria-current="page">Maintenance</a>
+    </nav>
+    <main>
+        <p class="notice" role="status" id="notice" hidden></p>
+        <div class="top">
+            <h1>Maintenance</h1>
+            <button type="button" data-go="new">+ New query</button>
+        </div>
+        <nav class="subnav" aria-label="Maintenance pages">
+            <button type="button" data-go="overview">Overview</button>
+            <button type="button" data-go="records">All records</button>
+            <button type="button" data-go="reports">Reports</button>
+            <button type="button" data-go="categories">Categories</button>
+        </nav>
+        <div id="view"></div>
+    </main>
+</div>
+<script>
+const TODAY = "2026-12-25";
+const STATUS = { pending: "Pending", progress: "In Progress", done: "Completed" };
+const PRIORITY = ["Low", "Medium", "High", "Urgent"];
+let categories = ["Electrical", "Plumbing", "AC and Cooling", "Furniture", "Housekeeping", "Painting", "Civil Work", "Internet and Networking", "Kitchen Equipment", "Bathroom Maintenance", "General Maintenance", "Other"].map((name) => ({ name, on: true }));
+const rooms = ["101", "102", "201", "202", "301", "401"];
+const staff = ["Sample Staff 1 (Maintenance)", "Sample Staff 2 (Housekeeping)"];
+const booked = { "201": 2 };
+
+const q = (id, title, category, location, room, priority, date, status, assignee, extra = {}) =>
+    ({ id, title, category, location, room, priority, date, status, assignee, description: "", notes: "", estimate: null, cost: null, doneOn: "", doneAt: "", remarks: "", closeRoom: false, files: [], custom: [], log: [[date, "Query created"]], ...extra });
+const done = (on, at, cost, remarks) => ({ doneOn: on, doneAt: at, cost, remarks, log: [[on, `Completed. ${remarks}`]] });
+const tech = { type: "external", name: "Sample Technician", phone: "90000 00009", company: "Sample Cooling Services", info: "" };
+const own = (i) => ({ type: "staff", name: staff[i] });
+let list = [
+    q(9, "AC not cooling", "AC and Cooling", "First floor", "201", "Urgent", "2026-12-24", "progress", tech, { estimate: 2500, closeRoom: true, description: "AC runs but the room stays warm.", files: ["ac-unit.jpg", "quotation.pdf"], custom: [["AC brand", "Sample brand"]] }),
+    q(8, "Geyser not heating", "Bathroom Maintenance", "Ground floor", "101", "High", "2026-12-23", "pending", null, { estimate: 800 }),
+    q(7, "Lobby light flickering", "Electrical", "Reception lobby", "", "Medium", "2026-12-20", "pending", own(0)),
+    q(6, "Kitchen exhaust fan noisy", "Kitchen Equipment", "Kitchen", "", "Medium", "2026-12-15", "done", own(0), done("2026-12-18", "16:40", 650, "Motor bearing replaced.")),
+    q(5, "Tap leaking", "Plumbing", "Second floor", "301", "Low", "2026-12-08", "done", own(0), done("2026-12-09", "11:15", 180, "Washer changed.")),
+    q(4, "Wi-Fi weak on second floor", "Internet and Networking", "Second floor", "", "High", "2026-11-19", "done", tech, done("2026-11-22", "13:05", 3200, "One access point added.")),
+    q(3, "Wall paint peeling", "Painting", "Celebration hall", "", "Low", "2026-10-02", "done", tech, done("2026-10-11", "17:30", 5400, "Hall wall repainted.")),
+    q(2, "Chair leg broken", "Furniture", "Restaurant", "", "Low", "2026-09-14", "done", own(0), done("2026-09-15", "10:00", 250, "Leg fixed.")),
+    q(1, "Fan not working", "Electrical", "First floor", "202", "Medium", "2026-08-28", "done", own(0), done("2026-08-28", "18:20", 400, "Capacitor replaced.")),
+];
+let view = "overview", current = null, filters = {}, month = TODAY.slice(0, 7);
+
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const code = (id) => `MNT-${String(id).padStart(4, "0")}`;
+const dmy = (d) => (d ? d.split("-").reverse().join("-") : "");
+const rupees = (n) => (n === null ? "Not entered" : `₹${n.toLocaleString("en-IN")}`);
+const sum = (rows) => rows.reduce((t, r) => t + (r.cost || 0), 0);
+const where = (r) => (r.room ? `Room ${r.room}` : "") + (r.room && r.location ? ", " : "") + r.location;
+const who = (r) => (r.assignee ? r.assignee.name : "Not assigned");
+const statusTag = (r) => `<span class="tag s-${r.status}">${STATUS[r.status]}</span>`;
+const priorityTag = (r) => `<span class="tag p-${r.priority}">${r.priority}</span>`;
+const monthName = (m, short) => new Date(m + "-01").toLocaleDateString("en-GB", { month: short ? "short" : "long", year: "numeric", timeZone: "UTC" });
+const say = (text) => { $("#notice").textContent = text; $("#notice").hidden = !text; };
+const options = (values, chosen) => values.map((v) => `<option${v === chosen ? " selected" : ""}>${esc(v)}</option>`).join("");
+
+function table(rows, empty) {
+    if (!rows.length) return `<div class="table"><p class="empty">${empty}</p></div>`;
+    return `<div class="table"><table class="stack"><thead><tr><th>Issue</th><th>Location</th><th>Priority</th><th>Reported</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((r) => `
+        <tr><td class="text"><strong>${esc(r.title)}</strong><small>${code(r.id)} · ${esc(r.category)}</small></td><td class="place" data-label="Location">${esc(where(r))}</td>
+        <td>${priorityTag(r)}</td><td data-label="Reported">${dmy(r.date)}</td><td class="place" data-label="Assigned">${esc(who(r))}</td>
+        <td class="place">${statusTag(r)}${r.doneOn ? `<small>${dmy(r.doneOn)}. ${esc(r.remarks)}</small>` : ""}</td>
+        <td><button type="button" class="plain" data-open="${r.id}">View</button></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function categoryBars(rows) {
+    const counts = categories.map((c) => [c.name, rows.filter((r) => r.category === c.name).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+    const most = Math.max(1, ...counts.map(([, n]) => n));
+    return counts.map(([name, n]) => `<div class="hbar"><span>${esc(name)}</span><span><i style="width:${n / most * 100}%"></i></span><b>${n}</b></div>`).join("") || "<p>No queries yet.</p>";
+}
+
+function costColumns() {
+    const months = [5, 4, 3, 2, 1, 0].map((back) => new Date(Date.UTC(2026, 11 - back, 1)).toISOString().slice(0, 7));
+    const totals = months.map((m) => sum(list.filter((r) => r.doneOn.startsWith(m))));
+    const most = Math.max(1, ...totals);
+    return `<div class="cols">${totals.map((t) => `<div><span>${t ? rupees(t) : "0"}</span><i style="height:${t / most * 78}%"></i></div>`).join("")}</div>
+        <div class="months">${months.map((m) => `<span>${monthName(m, true).split(" ")[0]}</span>`).join("")}</div>`;
+}
+
+function overview() {
+    const count = (s) => list.filter((r) => r.status === s).length;
+    const open = list.filter((r) => r.status !== "done").sort((a, b) => PRIORITY.indexOf(b.priority) - PRIORITY.indexOf(a.priority) || a.date.localeCompare(b.date));
+    return `<div class="cards">
+        <button type="button" class="card" data-status=""><b>${list.length}</b><span>Total queries</span></button>
+        ${Object.entries(STATUS).map(([key, label]) => `<button type="button" class="card" data-status="${key}"><b>${count(key)}</b><span>${label}</span></button>`).join("")}
+        <button type="button" class="card" data-go="reports"><b>${rupees(sum(list.filter((r) => r.doneOn.startsWith(TODAY.slice(0, 7)))))}</b><span>Cost this month</span></button>
+    </div>
+    <h2>Open work, most urgent first</h2>${table(open, "Nothing is waiting.")}
+    <div class="two">
+        <section class="box2"><h2>Queries by category</h2>${categoryBars(list)}</section>
+        <section class="box2"><h2>Cost by month</h2>${costColumns()}</section>
+    </div>`;
+}
+
+function matches(r) {
+    const f = filters;
+    const text = (f.text || "").toLowerCase();
+    return (!text || [code(r.id), r.title, r.room].some((v) => v.toLowerCase().includes(text)))
+        && (!f.category || r.category === f.category) && (!f.priority || r.priority === f.priority) && (!f.status || STATUS[r.status] === f.status)
+        && (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to);
+}
+const found = () => { const rows = list.filter(matches); return `<div class="found"><strong>${rows.length} ${rows.length === 1 ? "record" : "records"} found</strong><button type="button" data-excel>Download Excel</button></div>${table(rows, "Nothing matches. Clear the filters.")}`; };
+
+function records() {
+    const select = (name, label, values) => `<label>${label}<select name="${name}"><option value="">All</option>${options(values, filters[name])}</select></label>`;
+    return `<form class="panel filters filters2" id="filters">
+        <label>ID, title or room no. <input name="text" type="search" value="${esc(filters.text)}"></label>
+        ${select("category", "Category", categories.map((c) => c.name))}${select("priority", "Priority", PRIORITY)}${select("status", "Status", Object.values(STATUS))}
+        <label>Reported from <input name="from" type="date" value="${filters.from || ""}"></label><label>Reported to <input name="to" type="date" value="${filters.to || ""}"></label>
+        <button type="button" class="plain" data-clear>Clear</button></form><div id="results">${found()}</div>`;
+}
+
+function form() {
+    const r = current || { title: "", description: "", category: "", location: "", room: "", priority: "Medium", date: TODAY, estimate: null, notes: "", custom: [], files: [], closeRoom: false, assignee: null };
+    const a = r.assignee || {};
+    const radio = (group, value, label, on) => `<label><input type="radio" name="${group}" value="${value}"${on ? " checked" : ""}><span>${label}</span></label>`;
+    return `<h2>${current ? `Edit ${code(current.id)}` : "New maintenance query"}</h2>
+    <form class="sheet" id="query" style="max-width:860px">
+        <section><h2>Problem</h2><div class="fields">
+            <label class="field wide">Issue title<input name="title" required maxlength="120" value="${esc(r.title)}"></label>
+            <label class="field wide">Description<textarea name="description" rows="3" required maxlength="2000">${esc(r.description)}</textarea></label>
+            <label class="field">Category<select name="category" required><option value="">Choose</option>${options(categories.filter((c) => c.on || c.name === r.category).map((c) => c.name), r.category)}<option value="+">+ Add a new category</option></select></label>
+            <label class="field" id="new-category" hidden>New category name<input name="newCategory" maxlength="40"></label>
+            <label class="field">Date of issue<input name="date" type="date" required max="${TODAY}" value="${r.date}"></label>
+            <fieldset class="choice wide"><legend>Priority</legend>${PRIORITY.map((p) => radio("priority", p, p, p === r.priority)).join("")}</fieldset>
+        </div></section>
+        <section><h2>Where</h2><div class="fields">
+            <label class="field">Location<input name="location" required maxlength="80" placeholder="Lobby, kitchen, first floor…" value="${esc(r.location)}"></label>
+            <label class="field">Room number<select name="room"><option value="">Not a room</option>${options(rooms, r.room)}</select></label>
+            <div class="wide" id="close-room"><label class="tick"><input type="checkbox" name="closeRoom"${r.closeRoom ? " checked" : ""}> Close this room until the work is done</label><p class="warn" id="room-warning" hidden></p></div>
+        </div></section>
+        <section><h2>Assign to</h2>
+            <fieldset class="choice">${radio("kind", "none", "Not yet", !r.assignee)}${radio("kind", "staff", "Hotel staff", a.type === "staff")}${radio("kind", "external", "Outside technician", a.type === "external")}</fieldset>
+            <div class="fields" style="margin-top:12px">
+                <label class="field" data-kind="staff">Staff member<select name="staff">${options(staff, a.name)}</select></label>
+                <label class="field" data-kind="external">Technician name<input name="techName" maxlength="100" value="${esc(a.type === "external" ? a.name : "")}"></label>
+                <label class="field" data-kind="external">Contact number<input name="techPhone" type="tel" maxlength="20" value="${esc(a.phone)}"></label>
+                <label class="field" data-kind="external">Company or service (optional)<input name="techCompany" maxlength="100" value="${esc(a.company)}"></label>
+                <label class="field" data-kind="external">Other information (optional)<input name="techInfo" maxlength="300" value="${esc(a.info)}"></label>
+            </div>
+        </section>
+        <section><h2>Files and cost</h2><div class="fields">
+            <label class="field wide">Photos and PDF files<input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf"><small>Up to 5 files. Photos are made smaller by themselves; a PDF can be up to 3 MB.</small></label>
+            <ul class="files wide" id="file-list">${r.files.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+            <label class="field">Estimated cost (₹, optional)<input name="estimate" type="number" min="0" max="10000000" step="1" value="${r.estimate ?? ""}"></label>
+            <label class="field wide">Additional notes<textarea name="notes" rows="2" maxlength="1000">${esc(r.notes)}</textarea></label>
+        </div></section>
+        <section><h2>Your own fields</h2><div id="custom">${r.custom.map(([k, v]) => customRow(k, v)).join("")}</div><button type="button" class="plain" data-add-field>+ Add a field</button></section>
+    </form>
+    <div class="actions2"><button type="submit" form="query">${current ? "Save changes" : "Create query"}</button><button type="button" class="plain" data-go="${current ? "detail" : "overview"}">Cancel</button></div>`;
+}
+const customRow = (k = "", v = "") => `<div class="custom"><input aria-label="Field name" placeholder="Name, e.g. AC brand" maxlength="40" value="${esc(k)}"><input aria-label="Field value" placeholder="Value" maxlength="200" value="${esc(v)}"><button type="button" class="plain" data-remove>Remove</button></div>`;
+
+function detail() {
+    const r = current, a = r.assignee;
+    const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    return `<h2>${esc(r.title)}</h2><div class="head2"><strong>${code(r.id)}</strong>${statusTag(r)}${priorityTag(r)}</div>
+    <div class="split"><div>
+        <div class="box2"><dl class="facts">
+            ${fact("Description", esc(r.description) || "None")}${fact("Category", esc(r.category))}${fact("Location", esc(where(r)))}${fact("Reported on", dmy(r.date))}
+            ${fact("Assigned to", a ? esc([a.name, a.phone, a.company, a.info].filter(Boolean).join(" · ")) : "Not assigned")}
+            ${fact("Estimated cost", rupees(r.estimate))}${r.status === "done" ? fact("Actual cost", rupees(r.cost)) + fact("Completed", `${dmy(r.doneOn)} at ${r.doneAt}`) + fact("Remarks", esc(r.remarks) || "None") : ""}
+            ${r.closeRoom ? fact("Room", r.status === "done" ? "Opened again, marked Cleaning" : "Closed until the work is done") : ""}
+            ${r.custom.map(([k, v]) => fact(esc(k), esc(v))).join("")}${fact("Notes", esc(r.notes) || "None")}
+            ${fact("Files", r.files.map(esc).join("\n") || "None")}
+        </dl><div class="actions2"><button type="button" class="plain" data-go="edit">Edit or reassign</button></div></div>
+        <h2>History</h2><ul class="box2 log">${[...r.log].reverse().map(([d, t]) => `<li><strong>${dmy(d)}</strong> &nbsp;${esc(t)}</li>`).join("")}</ul>
+    </div>
+    <aside class="side"><h2>Status</h2>
+        <form id="status">
+            <fieldset class="choice">${Object.entries(STATUS).map(([k, v]) => `<label><input type="radio" name="status" value="${k}"${r.status === k ? " checked" : ""}><span>${v}</span></label>`).join("")}</fieldset>
+            <div id="finish" hidden>
+                <label class="field">Work completion remarks<textarea name="remarks" rows="3" maxlength="1000">${esc(r.remarks)}</textarea></label>
+                <label class="field">Actual cost (₹, if any)<input name="cost" type="number" min="0" max="10000000" value="${r.cost ?? ""}"></label>
+                <p style="margin-top:8px">Date and time are recorded by themselves.</p>
+            </div>
+            <button type="submit">Update status</button>
+        </form>
+    </aside></div>`;
+}
+
+function reports() {
+    const inMonth = list.filter((r) => r.date.startsWith(month));
+    const finished = list.filter((r) => r.doneOn.startsWith(month));
+    const events = list.flatMap((r) => r.log.filter(([d]) => d.startsWith(month)).map(([d, t]) => [d, r, t])).sort((a, b) => b[0].localeCompare(a[0]));
+    return `<div class="bar"><label>Month<input type="month" id="month" value="${month}" max="${TODAY.slice(0, 7)}"></label>
+        <div class="actions2"><button type="button" data-excel>Download Excel</button><button type="button" class="plain" data-print>Print</button></div></div>
+    <div class="cards">
+        <div class="card"><b>${inMonth.length}</b><span>Reported in ${monthName(month)}</span></div><div class="card"><b>${finished.length}</b><span>Completed</span></div>
+        <div class="card"><b>${list.filter((r) => r.status === "pending").length}</b><span>Pending now</span></div><div class="card"><b>${list.filter((r) => r.status === "progress").length}</b><span>In Progress now</span></div>
+        <div class="card"><b>${rupees(sum(finished))}</b><span>Cost of completed work</span></div>
+    </div>
+    <h2>By category</h2><div class="table"><table><thead><tr><th>Category</th><th>Reported</th><th>Completed</th><th>Cost</th></tr></thead><tbody>${categories.map((c) => {
+        const a = inMonth.filter((r) => r.category === c.name).length, b = finished.filter((r) => r.category === c.name);
+        return a || b.length ? `<tr><td>${esc(c.name)}</td><td>${a}</td><td>${b.length}</td><td>${rupees(sum(b))}</td></tr>` : "";
+    }).join("") || `<tr><td colspan="4">No work in this month.</td></tr>`}</tbody></table></div>
+    <h2>Day by day</h2><ul class="box2 log">${events.map(([d, r, t]) => `<li><strong>${dmy(d)}</strong> &nbsp;${code(r.id)} ${esc(r.title)}: ${esc(t)}</li>`).join("") || "<li>Nothing recorded.</li>"}</ul>`;
+}
+
+function categoryPage() {
+    return `<form class="panel" id="add-category" style="max-width:640px"><label>New category <input name="name" required maxlength="40"></label><button type="submit">Add category</button></form>
+    <h2>Categories</h2><div class="table" style="max-width:640px"><table><thead><tr><th>Name</th><th>Queries</th><th></th></tr></thead><tbody>${categories.map((c, i) =>
+        `<tr><td>${esc(c.name)}${c.on ? "" : " <small>Turned off</small>"}</td><td>${list.filter((r) => r.category === c.name).length}</td><td><button type="button" class="plain" data-toggle="${i}">${c.on ? "Turn off" : "Turn on"}</button></td></tr>`).join("")}</tbody></table></div>
+    <p class="hint" style="margin-top:10px">A category is turned off, not deleted, so old records keep their name.</p>`;
+}
+
+function show(name, keep) {
+    if (name === "new") { current = null; name = "edit"; }
+    view = name;
+    if (!keep) say("");
+    $("#view").innerHTML = { overview, records, edit: form, detail, reports, categories: categoryPage }[view]();
+    document.querySelectorAll(".subnav [data-go]").forEach((b) => b.toggleAttribute("aria-current", false));
+    $(`.subnav [data-go="${view}"]`)?.setAttribute("aria-current", "page");
+    if (view === "edit") syncForm();
+    if (view === "detail") $("#finish").hidden = current.status !== "done";
+}
+
+function syncForm() {
+    const f = $("#query").elements;
+    $("#new-category").hidden = f.category.value !== "+";
+    f.newCategory.required = f.category.value === "+";
+    $("#close-room").hidden = !f.room.value;
+    const bookings = booked[f.room.value];
+    $("#room-warning").hidden = !(f.closeRoom.checked && bookings);
+    $("#room-warning").textContent = bookings ? `Room ${f.room.value} has ${bookings} upcoming bookings. Closing it does not cancel them; move them with Edit on the Bookings page.` : "";
+    document.querySelectorAll("[data-kind]").forEach((part) => (part.hidden = part.dataset.kind !== f.kind.value));
+    f.techName.required = f.techPhone.required = f.kind.value === "external";
+}
+
+document.addEventListener("click", (event) => {
+    const b = event.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.go) show(d.go);
+    else if (d.open) { current = list.find((r) => r.id === Number(d.open)); show("detail"); scrollTo(0, 0); }
+    else if (d.status !== undefined) { filters = { status: STATUS[d.status] || "" }; show("records"); }
+    else if ("clear" in d) { filters = {}; show("records"); }
+    else if ("excel" in d) { say("Prototype: in the real panel this downloads an Excel file."); scrollTo(0, 0); }
+    else if ("print" in d) print();
+    else if ("addField" in d) $("#custom").insertAdjacentHTML("beforeend", customRow());
+    else if ("remove" in d) b.parentElement.remove();
+    else if (d.toggle) { categories[d.toggle].on = !categories[d.toggle].on; show("categories"); }
+});
+
+document.addEventListener("input", (event) => {
+    const form = event.target.form;
+    if (form?.id === "filters") { filters = Object.fromEntries(new FormData(form)); $("#results").innerHTML = found(); }
+    if (form?.id === "query") syncForm();
+    if (form?.id === "status") $("#finish").hidden = form.elements.status.value !== "done";
+    if (event.target.id === "month" && event.target.value) { month = event.target.value; show("reports"); }
+    if (event.target.name === "files") {
+        const chosen = [...event.target.files];
+        const wrong = chosen.length > 5 || chosen.some((f) => f.type === "application/pdf" && f.size > 3 * 1024 * 1024);
+        if (wrong) event.target.value = "";
+        $("#file-list").innerHTML = wrong ? '<li role="alert">Choose up to 5 files, with each PDF up to 3 MB.</li>' : chosen.map((f) => `<li>${esc(f.name)}</li>`).join("");
+    }
+});
+
+document.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const f = event.target.elements;
+    if (event.target.id === "add-category") {
+        const name = f.name.value.trim();
+        if (categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) return say("This category already exists.");
+        categories.push({ name, on: true });
+        show("categories");
+        say("Category added.");
+    } else if (event.target.id === "status") {
+        const status = f.status.value;
+        if (status === current.status && status !== "done") return say("The status is already " + STATUS[status] + ".");
+        current.status = status;
+        const finished = status === "done";
+        Object.assign(current, finished
+            ? { doneOn: TODAY, doneAt: new Date().toTimeString().slice(0, 5), remarks: f.remarks.value.trim(), cost: f.cost.value === "" ? null : Number(f.cost.value) }
+            : { doneOn: "", doneAt: "", remarks: "", cost: null });
+        current.log.push([TODAY, finished ? `Completed. ${current.remarks}` : `Status changed to ${STATUS[status]}`]);
+        show("detail");
+        say("Status updated.");
+    } else if (event.target.id === "query") {
+        let category = f.category.value;
+        if (category === "+") {
+            category = f.newCategory.value.trim();
+            if (!categories.some((c) => c.name.toLowerCase() === category.toLowerCase())) categories.push({ name: category, on: true });
+        }
+        const kind = f.kind.value;
+        const assignee = kind === "staff" ? { type: "staff", name: f.staff.value }
+            : kind === "external" ? { type: "external", name: f.techName.value.trim(), phone: f.techPhone.value.trim(), company: f.techCompany.value.trim(), info: f.techInfo.value.trim() } : null;
+        const data = {
+            title: f.title.value.trim(), description: f.description.value.trim(), category, date: f.date.value, priority: f.priority.value,
+            location: f.location.value.trim(), room: f.room.value, closeRoom: Boolean(f.room.value) && f.closeRoom.checked, assignee,
+            estimate: f.estimate.value === "" ? null : Number(f.estimate.value), notes: f.notes.value.trim(),
+            files: [...document.querySelectorAll("#file-list li")].map((li) => li.textContent),
+            custom: [...document.querySelectorAll(".custom")].map((row) => [...row.querySelectorAll("input")].map((i) => i.value.trim())).filter(([k, v]) => k && v),
+        };
+        const adding = !current;
+        if (adding) {
+            current = q(Math.max(...list.map((r) => r.id)) + 1, "", "", "", "", "", data.date, "pending", null);
+            list.unshift(current);
+        } else {
+            if ((current.assignee?.name || "") !== (assignee?.name || "")) current.log.push([TODAY, `Assigned to ${assignee ? assignee.name : "nobody"}`]);
+            current.log.push([TODAY, "Details edited"]);
+        }
+        Object.assign(current, data);
+        show("detail");
+        say(adding ? `${code(current.id)} created.` : "Changes saved.");
+        scrollTo(0, 0);
+    }
+});
+
+// ?view=new, ?view=records, ?view=reports, ?open=9 open a screen straight away
+const asked = new URLSearchParams(location.search);
+current = list.find((r) => r.id === Number(asked.get("open"))) || null;
+show(current ? "detail" : asked.get("view") || "overview");
+</script>
+</body>
+</html>

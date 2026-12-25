@@ -1,0 +1,29 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<form method="post" action="/admin/maintenance/categories" class="panel m-narrow">
+    <label>New category <input name="name" required maxlength="40"></label>
+    <button type="submit">Add category</button>
+</form>
+<h2>Categories</h2>
+<div class="table m-narrow">
+    <table>
+        <thead><tr><th>Name</th><th>Queries</th><th><span class="hidden">Actions</span></th></tr></thead>
+        <tbody>
+        <% for (const c of categories) { %>
+            <tr>
+                <td><%= c.name %><% if (!c.active) { %> <small>Turned off</small><% } %></td>
+                <td><%= c.records %></td>
+                <td>
+                    <form method="post" action="/admin/maintenance/categories/<%= c.id %>/toggle">
+                        <button type="submit" class="plain"><%= c.active ? "Turn off" : "Turn on" %></button>
+                    </form>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+</div>
+<p class="hint m-hint">A category is turned off, not deleted, so old records keep their name.</p>
+</div>
+<%- include("partials/bottom") %>

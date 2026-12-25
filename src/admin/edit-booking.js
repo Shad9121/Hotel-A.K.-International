@@ -5,6 +5,7 @@ const { pool, transaction } = require("../../db/pool");
 const { readPrices } = require("../prices");
 const { TODAY } = require("../offers");
 const { isDate } = require("./search");
+const { afterGuestLeaves } = require("./maintenance-data");
 
 const router = express.Router();
 const roomIds = hotel.rooms.options.map((room) => room.id);
@@ -108,8 +109,8 @@ router.post("/bookings/:id/edit", async (req, res) => {
                     price, sameType ? now.offer_name : null]);
 
             const moved = staying && room.id !== now.room_id;
-            if (moved) await db.query("UPDATE rooms SET condition = 'cleaning' WHERE id = $1", [now.room_id]);
-            return { message: moved ? "moved" : "edited" };
+            const left = moved ? await afterGuestLeaves(db, now.room_id) : "";
+            return { message: moved && left !== "closed" ? "moved" : "edited" };
         });
     } catch (err) {
         // 23P01: another booking holds one of these nights. 23505: another guest is still checked in to the room

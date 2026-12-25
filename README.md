@@ -15,6 +15,10 @@ Other commands: `npm run admin-password` (new password), `npm run migrate` (appl
 
 **Edit** next to a booking changes its dates, room and guest details, for bookings that are booked or checked in. The same room type keeps the agreed rate; another type takes that room's usual price, for all nights of the stay. A checked-in guest's arrival day is fixed, and a room they leave is marked Cleaning.
 
+## Maintenance
+
+Under **Maintenance** in the admin panel: record what is broken, assign it to a staff member or an outside technician, move it through Pending, In Progress and Completed, and see monthly reports and cost. A room can be closed until its work is done. Setup, database tables and going live are explained in [docs/maintenance.md](docs/maintenance.md).
+
 ## Dashboard graphs
 
 The admin Dashboard shows rooms booked, booking amount and staff present for 7 days, 30 days or 12 months.

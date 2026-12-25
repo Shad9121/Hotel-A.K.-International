@@ -9,6 +9,8 @@ const attendanceAdmin = require("./attendance");
 const offersAdmin = require("./offers");
 const enquiriesAdmin = require("./enquiries");
 const editBooking = require("./edit-booking");
+const maintenanceAdmin = require("./maintenance");
+const { afterGuestLeaves } = require("./maintenance-data");
 const { idTypes } = require("../booking/service");
 const { MAX_PRICE, readPrices } = require("../prices");
 
@@ -27,10 +29,19 @@ const messages = {
     roomDeleted: "Room deleted.",
     roomExists: "A room with this number already exists.",
     roomInvalid: "Enter a room number (letters, digits or -, up to 10) and choose a type.",
-    roomUsed: "This room has bookings, so it cannot be deleted. Set it to Closed instead.",
+    roomUsed: "This room has bookings or maintenance records, so it cannot be deleted. Set it to Closed instead.",
     booked: "Booking saved.",
     checkedIn: "Guest checked in.",
     checkedOut: "Guest checked out. The room is now marked Cleaning.",
+    checkedOutClosed: "Guest checked out. The room stays Closed for maintenance.",
+    mCreated: "Maintenance query created.",
+    mSaved: "Changes saved.",
+    mStatus: "Status updated.",
+    mSame: "That is already the status.",
+    mFileRemoved: "File removed.",
+    mCatAdded: "Category added.",
+    mCatExists: "This category already exists.",
+    mCatInvalid: "Enter a category name of up to 40 letters.",
     cancelled: "Booking cancelled.",
     edited: "Booking updated.",
     moved: "Booking updated. The old room is now marked Cleaning.",
@@ -137,6 +148,7 @@ router.use(galleryAdmin);
 router.use(attendanceAdmin);
 router.use(offersAdmin);
 router.use(editBooking);
+router.use(maintenanceAdmin);
 router.use(require("./charts"));
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
@@ -334,8 +346,8 @@ router.post("/bookings/:id/check-out", async (req, res) => {
             "UPDATE bookings SET status = 'checked_out', checked_out_at = now() WHERE id = $1 AND status = 'checked_in' RETURNING room_id",
             [req.params.id]);
         if (!left.rowCount) return "changed";
-        await db.query("UPDATE rooms SET condition = 'cleaning' WHERE id = $1", [left.rows[0].room_id]);
-        return "checkedOut";
+        const now = await afterGuestLeaves(db, left.rows[0].room_id);
+        return now === "closed" ? "checkedOutClosed" : "checkedOut";
     });
     res.redirect(303, `/admin/bookings?msg=${message}`);
 });

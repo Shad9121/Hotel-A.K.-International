@@ -1,0 +1,26 @@
+<%# list: the records to show, empty: what to say when there are none %>
+<div class="table">
+<% if (!list.length) { %>
+    <p class="empty"><%= empty %></p>
+<% } else { %>
+    <table class="stack">
+        <thead><tr><th>Issue</th><th>Location</th><th>Priority</th><th>Reported</th><th>Assigned to</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
+        <tbody>
+        <% for (const r of list) { %>
+            <tr>
+                <td class="text"><strong><%= r.title %></strong><small><%= code(r.id) %> · <%= r.category %></small></td>
+                <td class="place" data-label="Location"><%= [r.room && `Room ${r.room}`, r.location].filter(Boolean).join(", ") %></td>
+                <td><span class="tag p-<%= r.priority %>"><%= PRIORITIES[r.priority] %></span></td>
+                <td data-label="Reported"><%= r.issued %></td>
+                <td class="place" data-label="Assigned"><%= r.assignee || "Not assigned" %></td>
+                <td class="place">
+                    <span class="tag s-<%= r.status %>"><%= STATUSES[r.status] %></span>
+                    <% if (r.status === "completed") { %><small><%= r.completed_on %><% if (r.remarks) { %>. <%= r.remarks %><% } %></small><% } %>
+                </td>
+                <td><a class="button plain" href="/admin/maintenance/<%= r.id %>" aria-label="View <%= code(r.id) %>">View</a></td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+<% } %>
+</div>

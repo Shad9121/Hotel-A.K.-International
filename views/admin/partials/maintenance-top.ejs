@@ -1,0 +1,11 @@
+<link rel="stylesheet" href="/css/maintenance.css">
+<script src="/js/maintenance.js" defer></script>
+<div class="m-top">
+    <h1>Maintenance</h1>
+    <a class="button" href="/admin/maintenance/new">+ New query</a>
+</div>
+<nav class="subnav" aria-label="Maintenance pages">
+    <% for (const [id, href, label] of [["overview", "/admin/maintenance", "Overview"], ["records", "/admin/maintenance/records", "All records"], ["reports", "/admin/maintenance/reports", "Reports"], ["categories", "/admin/maintenance/categories", "Categories"]]) { %>
+    <a class="button<%= tab === id ? "" : " plain" %>" href="<%= href %>"<% if (tab === id) { %> aria-current="page"<% } %>><%= label %></a>
+    <% } %>
+</nav>

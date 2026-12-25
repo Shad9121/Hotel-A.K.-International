@@ -1,0 +1,39 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<div class="bar">
+    <form method="get" action="/admin/maintenance/reports" data-auto-submit>
+        <label>Month <input type="month" name="month" value="<%= month %>" max="<%= thisMonth %>"></label>
+        <noscript><button type="submit">Show</button></noscript>
+    </form>
+    <div class="m-actions">
+        <a class="button" href="/admin/maintenance/reports.csv?month=<%= month %>" download>Download Excel</a>
+        <button type="button" class="plain" data-print>Print</button>
+    </div>
+</div>
+<div class="cards">
+    <div class="card"><b data-reported><%= summary.reported %></b><span>Reported in <%= monthLabel %></span></div>
+    <div class="card"><b data-completed><%= summary.completed %></b><span>Completed</span></div>
+    <div class="card"><b><%= summary.pending %></b><span>Pending now</span></div>
+    <div class="card"><b><%= summary.in_progress %></b><span>In Progress now</span></div>
+    <div class="card"><b data-cost><%= rupees(summary.cost) %></b><span>Cost of completed work</span></div>
+</div>
+
+<h2>By category</h2>
+<div class="table">
+    <table>
+        <thead><tr><th>Category</th><th>Reported</th><th>Completed</th><th>Cost</th></tr></thead>
+        <tbody>
+        <% if (!categories.length) { %><tr><td colspan="4">No work in this month.</td></tr><% } %>
+        <% for (const c of categories) { %><tr><td><%= c.name %></td><td><%= c.reported %></td><td><%= c.completed %></td><td><%= rupees(c.cost) %></td></tr><% } %>
+        </tbody>
+    </table>
+</div>
+
+<h2>Day by day</h2>
+<ul class="panel2 log">
+    <% if (!events.length) { %><li>Nothing recorded.</li><% } %>
+    <% for (const e of events) { %><li><strong><%= e.day %></strong> &nbsp;<a href="/admin/maintenance/<%= e.id %>"><%= code(e.id) %></a> <%= e.title %>: <%= e.note %></li><% } %>
+</ul>
+</div>
+<%- include("partials/bottom") %>

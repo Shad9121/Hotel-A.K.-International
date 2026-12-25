@@ -1,0 +1,25 @@
+<%- include("partials/top") %>
+<div class="mnt">
+<%- include("partials/maintenance-top") %>
+<form method="get" action="/admin/maintenance/records" class="panel m-filters">
+    <label>ID, title or room no. <input name="q" type="search" maxlength="60" value="<%= filters.q %>"></label>
+    <label>Category
+        <select name="category"><option value="">All</option><% for (const c of categories) { %><option value="<%= c.id %>"<% if (String(c.id) === filters.category) { %> selected<% } %>><%= c.name %></option><% } %></select>
+    </label>
+    <label>Priority
+        <select name="priority"><option value="">All</option><% for (const [id, label] of Object.entries(PRIORITIES)) { %><option value="<%= id %>"<% if (id === filters.priority) { %> selected<% } %>><%= label %></option><% } %></select>
+    </label>
+    <label>Status
+        <select name="status"><option value="">All</option><% for (const [id, label] of Object.entries(STATUSES)) { %><option value="<%= id %>"<% if (id === filters.status) { %> selected<% } %>><%= label %></option><% } %></select>
+    </label>
+    <label>Reported from <input name="from" type="date" value="<%= filters.from %>"></label>
+    <label>Reported to <input name="to" type="date" value="<%= filters.to %>"></label>
+    <span class="m-buttons"><button type="submit">Search</button> <a class="button plain" href="/admin/maintenance/records">Clear</a></span>
+</form>
+<div class="found">
+    <strong><%= records.length === 500 ? "500 or more" : records.length %> <%= records.length === 1 ? "record" : "records" %> found</strong>
+    <% if (records.length) { %><a class="button" href="/admin/maintenance/records.csv?<%= query %>" download>Download Excel</a><% } %>
+</div>
+<%- include("partials/maintenance-table", { list: records, empty: "Nothing matches. Clear the filters." }) %>
+</div>
+<%- include("partials/bottom") %>
