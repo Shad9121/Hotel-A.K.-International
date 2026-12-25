@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant admin – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.demo { padding:6px 16px; background:#fff; border-bottom:1px solid var(--line); color:var(--muted); }
+nav a { cursor:pointer; }
+button, input, select { min-height:40px; }
+input[type="checkbox"], input[type="radio"] { min-height:0; accent-color:var(--bronze); }
+.fm { font-variant-numeric:tabular-nums; }
+.vm { display:inline-grid; place-items:center; width:15px; height:15px; border:2px solid; margin-right:7px; vertical-align:-2px; }
+.vm::after { content:""; }
+.vm-veg { color:#1f7a37; } .vm-veg::after { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.vm-non { color:#8c2d1c; } .vm-non::after { border-inline:4px solid transparent; border-bottom:6px solid currentColor; }
+
+/* New orders: dark tickets that cannot be missed */
+.tickets { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+.ticket { background:#fff; border:1px solid var(--line); display:flex; flex-direction:column; padding:16px 18px; }
+.ticket.new { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:inset 0 0 0 4px var(--ink), inset 0 0 0 5px var(--bronze); padding:20px 22px; }
+.ticket.new .dim, .ticket.new small { color:#c9cbcc; }
+.ticket header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.room { font:400 1.7rem Marcellus, serif; line-height:1.15; }
+.dim { color:var(--muted); }
+.ticket ul { list-style:none; margin:12px 0; border-top:1px solid var(--line); }
+.ticket.new ul { border-color:#3d3f40; }
+.ticket li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line); }
+.ticket.new li { border-color:#3d3f40; }
+.ticket .sum { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700; margin-bottom:12px; }
+.ticket .go { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+.ticket .go button:first-child { flex:1; }
+.ticket.new button.plain { color:#fff; border-color:#55595a; }
+
+.st { display:inline-block; padding:1px 10px; border:1px solid currentColor; font-size:.95rem; font-weight:700; white-space:nowrap; }
+.s0 { background:var(--bronze); border-color:var(--bronze); color:#fff; }
+.s1, .s2 { color:#3f5871; } .s3, .s4 { color:#86663a; } .s5 { color:#2f6b3c; } .s6, .s7 { color:#a32a1f; }
+.orders td { white-space:normal; vertical-align:top; }
+.filters { grid-template-columns:2fr 1fr 1fr 1fr; }
+.thumb { width:52px; height:52px; display:grid; place-items:center; object-fit:cover; background:var(--stone); border:1px solid var(--line); color:var(--muted); font-size:.75rem; }
+.dish-form { margin-top:12px; }
+.photo-pick { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.photo-box { width:150px; height:150px; display:grid; place-items:center; overflow:hidden; padding:8px; text-align:center; background:var(--stone); border:1px dashed var(--bronze); color:var(--muted); }
+.photo-box img { width:100%; height:100%; object-fit:cover; }
+.dtable td { vertical-align:middle; }
+.switch-btn { min-width:104px; }
+.switch-btn[aria-pressed="false"] { background:#fff; color:#a32a1f; border-color:#a32a1f; }
+.switch-btn[aria-pressed="true"] { background:#fff; color:#2f6b3c; border-color:#2f6b3c; }
+.head-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.pinbox { display:inline-block; border:1px dashed var(--bronze); padding:4px 12px; font-size:1.35rem; font-weight:700; letter-spacing:.18em; }
+.checks { display:flex; flex-wrap:wrap; gap:8px 18px; border:0; grid-column:1 / -1; }
+.checks legend { font-weight:500; margin-bottom:6px; }
+.checks label { display:flex; gap:6px; align-items:center; font-weight:400; }
+.checks input { width:auto; }
+@media (max-width:960px) { .filters { grid-template-columns:1fr 1fr; } }
+@media (max-width:720px) {
+    .filters { grid-template-columns:1fr; }
+    .tickets { grid-template-columns:1fr; }
+    .stack thead { display:none; }
+    .stack, .stack tbody, .stack tr, .stack td { display:block; width:100%; }
+    .stack tr { padding:8px 0; border-bottom:1px solid var(--line); }
+    .stack td { border:0; padding:4px 14px; white-space:normal; }
+}
+</style>
+</head>
+<body>
+<p class="demo">Prototype: naam, room aur price sirf example hain. Menu ke links dabakar teeno screen dekhiye.</p>
+<div class="app">
+    <nav aria-label="Admin menu" id="nav"></nav>
+    <main id="main"></main>
+</div>
+<script>
+const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+const names = ["Pending", "Accepted", "Preparing", "Ready", "Out for Delivery", "Delivered", "Rejected", "Cancelled"];
+const nextLabel = { 1: "Start preparing", 2: "Mark ready", 3: "Out for delivery", 4: "Mark delivered" };
+const orders = [
+    { id: 1043, room: "204", guest: "Rahul Sharma", ref: "AKI-7KQ2MB4P", at: "Today 20:14", s: 0, items: [["Paneer Butter Masala", 1, 260], ["Masala Chai", 2, 30]] },
+    { id: 1042, room: "108", guest: "Priya Verma", ref: "Desk booking #31", at: "Today 19:52", s: 2, items: [["Chicken Curry", 2, 320], ["Sweet Lassi", 2, 70]] },
+    { id: 1041, room: "301", guest: "Amit Kumar", ref: "AKI-M3TR8WQD", at: "Today 19:30", s: 3, items: [["Dal Tadka", 1, 180], ["Gulab Jamun", 2, 80]] },
+    { id: 1040, room: "204", guest: "Rahul Sharma", ref: "AKI-7KQ2MB4P", at: "Today 09:05", s: 5, items: [["Aloo Paratha", 2, 120]] },
+    { id: 1039, room: "102", guest: "Neha Singh", ref: "AKI-X9BD4HRS", at: "Yesterday 21:40", s: 6, items: [["Veg Pakora", 1, 140]] },
+];
+const dishes = [
+    ["Aloo Paratha", "Breakfast", 120, true, true, true], ["Paneer Butter Masala", "Lunch, Dinner", 260, true, true, true],
+    ["Chicken Curry", "Lunch, Dinner", 320, false, true, true], ["Veg Pakora", "Snacks", 140, true, false, true],
+    ["Masala Chai", "Breakfast, Beverages", 30, true, true, true], ["Gulab Jamun", "Desserts", 80, true, true, false],
+];
+const categories = [["Breakfast", 2], ["Lunch", 2], ["Dinner", 2], ["Snacks", 1], ["Beverages", 1], ["Desserts", 1], ["Specials", 0]];
+let screen = "orders", tab = "dishes", form = null, photo = "", checkedIn = false;
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const thumb = (src) => src ? `<img class="thumb" src="${src}" alt="">` : '<div class="thumb">No photo</div>';
+
+function dishForm() {
+    const [name, cats, price, veg] = dishes[form] || ["", "", "", true];
+    return `<form class="panel dish-form" id="dish-form">
+        <div class="photo-pick"><div class="photo-box" id="photo-box">${photo ? `<img src="${photo}" alt="Chosen photo">` : "Dish ki photo yahan dikhegi"}</div>
+            <label>Dish photo <input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label></div>
+        <label>Dish name <input name="dish" value="${safe(name)}" required maxlength="60"></label>
+        <label>Price (₹) <input name="price" type="number" min="1" max="100000" value="${price}" required></label>
+        <label>Type <select name="veg"><option value="1">Veg</option><option value="0" ${veg ? "" : "selected"}>Non-veg</option></select></label>
+        <label class="wide">Description <input name="about" maxlength="200"></label>
+        <fieldset class="checks"><legend>Categories</legend>${categories.map(([n]) => `<label><input type="checkbox" name="cat" value="${safe(n)}" ${cats.split(", ").includes(n) ? "checked" : ""}>${safe(n)}</label>`).join("")}</fieldset>
+        <button>${form < 0 ? "Save dish" : "Save changes"}</button></form>`;
+}
+const $ = (s) => document.querySelector(s);
+const total = (o) => o.items.reduce((sum, [, q, p]) => sum + q * p, 0);
+const mark = (veg) => `<i class="vm vm-${veg ? "veg" : "non"}" role="img" aria-label="${veg ? "Veg" : "Non-veg"}"></i>`;
+
+function ticket(o) {
+    return `<article class="ticket fm ${o.s === 0 ? "new" : ""}">
+        <header><div><div class="room">Room ${o.room}</div><div>${o.guest}</div><small>Order #${o.id} · ${o.ref}<br>${o.at}</small></div><span class="st s${o.s}">${o.s === 0 ? "New" : names[o.s]}</span></header>
+        <ul>${o.items.map(([n, q, p]) => `<li><span>${q} × ${n} <small style="display:inline">@ ${rupees(p)}</small></span><span>${rupees(q * p)}</span></li>`).join("")}</ul>
+        <div class="sum"><span>Total</span><span>${rupees(total(o))}</span></div>
+        <div class="go">${o.s === 0 ? `<button data-set="${o.id}:1">Accept order</button><button class="plain" data-set="${o.id}:6">Reject</button>`
+            : `<button data-set="${o.id}:${o.s + 1}">${nextLabel[o.s]}</button><button class="plain" data-set="${o.id}:7">Cancel</button>`}</div>
+    </article>`;
+}
+
+const screens = {
+    orders() {
+        const fresh = orders.filter((o) => o.s === 0), kitchen = orders.filter((o) => o.s > 0 && o.s < 5);
+        const q = ($("#q")?.value || "").toLowerCase(), r = $("#r")?.value || "", s = $("#s")?.value || "";
+        const all = orders.filter((o) => (!q || `${o.id} ${o.guest}`.toLowerCase().includes(q)) && (!r || o.room === r) && (s === "" || o.s === +s));
+        return `<h1>Food Orders</h1>
+        <h2>New orders (${fresh.length})</h2>${fresh.length ? `<div class="tickets">${fresh.map(ticket).join("")}</div>` : '<div class="table"><p class="empty">No new order. This page checks every 10 seconds and beeps.</p></div>'}
+        <h2>In the kitchen (${kitchen.length})</h2>${kitchen.length ? `<div class="tickets">${kitchen.map(ticket).join("")}</div>` : '<div class="table"><p class="empty">Nothing is being prepared.</p></div>'}
+        <h2>All orders</h2>
+        <div class="panel filters"><label>Order ID or guest name <input id="q" value="${q}" placeholder="1042 or Priya"></label><label>Date <input type="date"></label><label>Room <input id="r" value="${r}" placeholder="204"></label>
+        <label>Status <select id="s"><option value="">All</option>${names.map((n, i) => `<option value="${i}" ${s === String(i) ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+        <div class="table" style="margin-top:12px"><table class="orders stack fm"><thead><tr><th>Order</th><th>Guest</th><th>Dishes</th><th>Total</th><th>Status</th></tr></thead><tbody>
+        ${all.map((o) => `<tr><td>#${o.id}<small>${o.at}</small></td><td>Room ${o.room} · ${o.guest}<small>${o.ref}</small></td><td>${o.items.map(([n, qty, p]) => `${qty} × ${n} @ ${rupees(p)}`).join("<br>")}</td><td>${rupees(total(o))}</td><td><span class="st s${o.s}">${names[o.s]}</span></td></tr>`).join("") || '<tr><td colspan="5" class="empty">No order matches.</td></tr>'}
+        </tbody></table></div>`;
+    },
+    restaurant() {
+        const head = `<div class="head-row"><h1>Restaurant</h1><a href="restaurant-menu.html">See the menu page</a></div>
+            <nav class="subnav" aria-label="Restaurant"><a data-tab="dishes" class="${tab === "dishes" ? "" : "plain"}">Dishes</a><a data-tab="categories" class="${tab === "categories" ? "" : "plain"}">Categories</a></nav>`;
+        if (tab === "categories") return `${head}<h2>Add a category</h2><form class="panel"><label>Name <input placeholder="For example: Specials"></label><button type="button">Add category</button></form>
+            <h2>Categories</h2><div class="table"><table><thead><tr><th>Name</th><th>Dishes</th><th></th></tr></thead><tbody>
+            ${categories.map(([n, c]) => `<tr><td><input value="${n}" aria-label="Category name"></td><td>${c}</td><td><button class="plain">Save name</button> <button class="plain" ${c ? "disabled title='Move its dishes first'" : ""}>Delete</button></td></tr>`).join("")}
+            </tbody></table></div><p class="hint" style="margin-top:10px">A category can be deleted only when no dish is in it.</p>`;
+        return `${head}
+        <div class="head-row" style="margin-top:18px"><h2 style="margin:0">Dishes (${dishes.length})</h2><button data-form="${form === null ? -1 : ""}">${form === null ? "Add a dish" : "Close form"}</button></div>
+        ${form === null ? "" : dishForm()}
+        <div class="table" style="margin-top:12px"><table class="dtable stack fm"><thead><tr><th>Photo</th><th>Dish</th><th>Price</th><th>Today</th><th>Website</th><th></th></tr></thead><tbody>
+        ${dishes.map(([n, c, p, veg, avail, on, pic], i) => `<tr><td>${thumb(pic)}</td><td>${mark(veg)}${safe(n)}<small>${safe(c)}</small></td><td>${rupees(p)}</td>
+            <td><button class="switch-btn" data-flip="${i}:4" aria-pressed="${avail}">${avail ? "Available" : "Finished"}</button></td>
+            <td><button class="switch-btn" data-flip="${i}:5" aria-pressed="${on}">${on ? "Shown" : "Hidden"}</button></td>
+            <td><button class="plain" data-form="${i}">Edit</button> <button class="plain" data-del="${i}">Delete</button></td></tr>`).join("")}
+        </tbody></table></div>`;
+    },
+    bookings() {
+        const pin = (p) => `<span class="pinbox">${p}</span>`;
+        return `<h1>Bookings</h1><p class="hint">Only the new PIN and food bill columns are shown here. Everything else stays as it is.</p>
+        ${checkedIn ? '<p class="notice">Guest checked in. Room PIN for food orders: <b>7 3 0 5 1 8</b>. Tell it to the guest or send it on WhatsApp.</p>' : ""}
+        <div class="table"><table class="stack fm"><thead><tr><th>Guest</th><th>Room</th><th>Status</th><th>Food PIN</th><th>Food bill</th><th></th></tr></thead><tbody>
+        <tr><td>Rahul Sharma</td><td>204</td><td><span class="tag">Checked in</span></td><td>${pin("482913")}<small><a href="#">Send on WhatsApp</a></small></td><td>${rupees(560)}<small>Collect at check-out</small></td><td><button>Check out</button></td></tr>
+        <tr><td>Sunita Devi</td><td>105</td><td><span class="tag">${checkedIn ? "Checked in" : "Booked"}</span></td><td>${checkedIn ? `${pin("730518")}<small><a href="#">Send on WhatsApp</a></small>` : '<span class="dim">Made at check-in</span>'}</td><td>${checkedIn ? "₹0" : "—"}</td><td><button data-checkin>${checkedIn ? "Check out" : "Check in"}</button></td></tr>
+        </tbody></table></div>`;
+    },
+};
+
+function draw() {
+    const fresh = orders.filter((o) => o.s === 0).length;
+    $("#nav").innerHTML = `<strong>A.K. International</strong>` + [["", "Dashboard"], ["bookings", "Bookings"], ["", "Rooms"], ["orders", "Food Orders"], ["restaurant", "Restaurant"], ["", "Offers"], ["", "Enquiries"], ["", "Gallery"], ["", "Attendance"]]
+        .map(([id, label]) => `<a data-screen="${id}" ${id === screen ? 'aria-current="page"' : ""}>${label}${id === "orders" && fresh ? ` <span class="badge">${fresh}</span>` : ""}</a>`).join("");
+    const focus = document.activeElement?.id;
+    $("#main").innerHTML = screens[screen]();
+    if (focus) { const el = $("#" + focus); el?.focus(); if (el?.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
+}
+document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, a[data-screen], a[data-tab]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.screen) screen = d.screen;
+    if (d.tab) tab = d.tab;
+    if (d.set) { const [id, s] = d.set.split(":").map(Number); if ((s === 6 || s === 7) && !confirm("Are you sure?")) return; orders.find((o) => o.id === id).s = s; }
+    if (d.flip) { const [i, k] = d.flip.split(":").map(Number); dishes[i][k] = !dishes[i][k]; }
+    if (d.del && confirm("Delete this dish? Old orders keep it.")) dishes.splice(+d.del, 1);
+    if ("form" in d) { form = d.form === "" ? null : +d.form; photo = dishes[form]?.[6] || ""; }
+    if ("checkin" in d) checkedIn = true;
+    draw();
+});
+// The chosen photo is shown at once, without redrawing the half filled form
+document.addEventListener("change", (e) => {
+    if (e.target.id !== "photo" || !e.target.files[0]) return;
+    photo = URL.createObjectURL(e.target.files[0]);
+    $("#photo-box").innerHTML = `<img src="${photo}" alt="Chosen photo">`;
+});
+document.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.target.id !== "dish-form") return;
+    const data = new FormData(e.target);
+    const cats = data.getAll("cat").join(", ");
+    if (!cats) return alert("Kam se kam ek category chuniye.");
+    const old = dishes[form];
+    const dish = [data.get("dish"), cats, +data.get("price"), data.get("veg") === "1", old ? old[4] : true, old ? old[5] : true, photo];
+    if (old) dishes[form] = dish; else dishes.unshift(dish);
+    form = null;
+    draw();
+});
+document.addEventListener("input", (e) => { if (["q", "r", "s"].includes(e.target.id)) draw(); });
+draw();
+</script>
+</body>
+</html>

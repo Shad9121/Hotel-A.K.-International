@@ -1,0 +1,108 @@
+/* Restaurant Menu page. Uses the colours and fonts of style.css */
+.menu-top { min-height: 22rem; }
+.menu-top .page-top__text { padding-block: 8rem 2rem; }
+.menu-top__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.menu-top__row p { max-width: 32rem; }
+.menu-track { min-height: 3rem; padding: 0.6rem 1.2rem; border: 1px solid currentColor; background: none; color: inherit; font: 700 1rem var(--body); font-size-adjust: 0.48; cursor: pointer; }
+.menu-none { padding-block: 4rem var(--space); text-align: center; }
+.menu-none p { margin-top: 0.75rem; color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* Category bar */
+.menu-bar { position: sticky; top: 0; z-index: 4; background: var(--white); border-bottom: 1px solid var(--line); }
+.menu-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.menu-cats { display: flex; gap: 1.9rem; overflow-x: auto; scrollbar-width: none; }
+.menu-cats button { flex: none; padding: 1rem 0.1rem 0.8rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: 700 1.05rem var(--body); font-size-adjust: 0.48; cursor: pointer; }
+.menu-cats button:hover { color: var(--ink); }
+.menu-cats button[aria-pressed="true"] { border-bottom-color: var(--bronze); color: var(--ink); }
+.menu-vegonly { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+.menu-vegonly input { width: 1.15rem; height: 1.15rem; accent-color: #2f6b3c; }
+
+.menu-layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 3rem; align-items: start; padding-block: 2.5rem var(--space); }
+.menu-layout--plain { grid-template-columns: minmax(0, 1fr); }
+.menu-group + .menu-group { margin-top: 3.5rem; }
+.menu-group { scroll-margin-top: 5rem; }
+.menu-group h2 { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 0.5rem; font-size: 2rem; }
+.menu-group h2::after { content: ""; flex: 1; height: 1px; background: var(--bronze); }
+.menu-dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); column-gap: 2.5rem; }
+.dish { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.1rem; align-content: start; padding-block: 1.4rem; border-bottom: 1px solid var(--line); }
+.dish__shot { display: grid; place-items: center; width: 8rem; height: 8rem; padding: 0.3rem; border: 1px solid var(--bronze); color: var(--muted); }
+.dish__shot img, .dish__shot svg { display: block; }
+.dish__shot img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.dish__shot svg { width: 2.6rem; height: 2.6rem; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.dish__shot--off { opacity: 0.55; filter: grayscale(1); }
+.dish h3 { display: flex; align-items: center; gap: 0.55rem; font-size: 1.3rem; overflow-wrap: anywhere; }
+.dish p { margin-top: 0.25rem; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.dish__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.7rem; }
+.dish__price { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dish__off { color: #8d2318; font-weight: 700; }
+.dish__add { min-height: 2.75rem; padding: 0.4rem 1.4rem; border: 1px solid var(--bronze); background: var(--white); color: var(--bronze-dark); font: 700 1rem var(--body); font-size-adjust: 0.48; cursor: pointer; }
+.dish__add:hover { background: var(--bronze); color: var(--white); }
+
+/* The mark used on food in India: green for veg, brown for non-veg */
+.veg-mark { flex: none; display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border: 2px solid; }
+.veg-mark::after { content: ""; }
+.veg-mark--veg { color: #1f7a37; }
+.veg-mark--veg::after { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.veg-mark--non { color: #8c2d1c; }
+.veg-mark--non::after { border-inline: 0.27rem solid transparent; border-bottom: 0.45rem solid currentColor; }
+
+.qty { display: inline-flex; align-items: center; justify-self: start; border: 1px solid var(--bronze); }
+.qty button { width: 2.75rem; height: 2.75rem; border: 0; background: var(--bronze); color: var(--white); font: 700 1.3rem var(--body); cursor: pointer; }
+.qty button:disabled { opacity: 0.45; cursor: default; }
+.qty output { min-width: 2.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* The order slip beside the menu */
+.slip { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow: auto; padding: 0.6rem; background: var(--ink); color: var(--white); font-variant-numeric: tabular-nums; }
+.slip__in { padding: 1.4rem 1.25rem; border: 1px solid var(--bronze); }
+.slip h2 { margin-bottom: 0.35rem; font-size: 1.6rem; }
+.slip h3 { font-size: 1.3rem; }
+.slip :focus-visible { outline-color: #d9b77f; }
+.slip-sub { color: #c9cbcc; }
+.slip-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; padding-block: 0.8rem; border-bottom: 1px solid #3d3f40; overflow-wrap: anywhere; }
+.slip-line > span:nth-child(2) { font-weight: 700; text-align: right; }
+.slip .qty { border-color: #55595a; }
+.slip .qty button { width: 2.4rem; height: 2.4rem; background: #33363a; }
+.slip-remove { justify-self: end; align-self: center; min-height: 2.4rem; border: 0; background: none; color: #c9cbcc; font: 500 0.95rem var(--body); text-decoration: underline; cursor: pointer; }
+.slip-total { display: flex; justify-content: space-between; align-items: baseline; margin-block: 1.1rem; font-size: 1.15rem; }
+.slip-total b { font-size: 2rem; }
+.slip-total small { font-size: 1rem; font-weight: 400; }
+.slip .button { width: 100%; margin-top: 0.75rem; }
+.slip .button:disabled { background: #3d3f40; cursor: default; }
+.slip-link { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.5rem; border: 0; background: none; color: #c9cbcc; font: 500 1rem var(--body); text-decoration: underline; cursor: pointer; }
+.slip-pin { width: 100%; margin-top: 0.9rem; padding: 0.8rem 0; border: 1px solid var(--bronze); border-radius: 0; background: var(--white); color: var(--ink); text-align: center; font: 700 2rem var(--body); letter-spacing: 0.4em; text-indent: 0.4em; }
+.slip-error { margin-top: 0.9rem; padding: 0.6rem 0.8rem; background: var(--white); color: #8d2318; font-weight: 700; }
+.slip-who { margin-block: 0.9rem; padding-block: 0.8rem 0; border-block: 1px solid #3d3f40; }
+.slip-who b { display: block; font-size: 1.5rem; }
+.slip-who .slip-link { width: auto; margin: 0; }
+.slip-order { padding-block: 1rem; border-bottom: 1px solid #3d3f40; }
+.slip-items { margin-top: 0.35rem; line-height: 1.45; overflow-wrap: anywhere; }
+.track { margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.track li { position: relative; display: flex; gap: 0.85rem; padding-bottom: 0.7rem; color: #a9adae; }
+.track li::before { content: ""; flex: none; width: 0.85rem; height: 0.85rem; margin-top: 0.4rem; border: 1px solid currentColor; rotate: 45deg; }
+.track li:not(:last-child)::after { content: ""; position: absolute; left: 0.42rem; top: 1.4rem; bottom: 0.1rem; width: 1px; background: #3d3f40; }
+.track li.done { color: #e4e6e7; }
+.track li.done::before { border-color: var(--bronze); background: var(--bronze); }
+.track li.now { color: var(--white); font-size: 1.2rem; font-weight: 700; }
+.track li.now::before { border-color: #e3c48f; background: #e3c48f; }
+.slip-dock, .slip-shade { display: none; }
+
+@media (max-width: 62rem) {
+    .menu-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .slip { display: none; position: fixed; inset: auto 0 0 0; z-index: 8; max-height: 85vh; }
+    .slip.is-open { display: block; }
+    .slip-shade.is-open { display: block; position: fixed; inset: 0; z-index: 7; background: rgb(10 10 10 / 0.6); }
+    .slip-dock { display: flex; position: fixed; inset: auto 0 0 0; z-index: 6; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 1rem; border-top: 2px solid var(--bronze); background: var(--ink); color: var(--white); }
+    .slip-dock b { display: block; font-size: 1.3rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .slip-dock .button { padding: 0.8rem 1.4rem; }
+    .menu-layout:not(.menu-layout--plain) { padding-bottom: calc(var(--space) + 4rem); }
+}
+@media (max-width: 40rem) {
+    .dish { grid-template-columns: 6rem minmax(0, 1fr); gap: 0.9rem; }
+    .dish__shot { width: 6rem; height: 6rem; }
+    .dish h3 { font-size: 1.15rem; }
+    .menu-vegonly { gap: 0.35rem; }
+    .menu-vegonly__only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* The fade says there are more categories to swipe to */
+    .menu-cats { gap: 1.3rem; padding-right: 2rem; mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
+}

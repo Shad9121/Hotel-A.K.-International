@@ -6,9 +6,10 @@ document.addEventListener("submit", (event) => {
     }
 });
 
-// While the panel is open, look for new website bookings and enquiries every 10 seconds
+// While the panel is open, look for new website bookings, enquiries and food orders every 10 seconds
 let latest = Number(document.body.dataset.latest);
 let latestEnquiry = Number(document.body.dataset.latestEnquiry);
+let latestOrder = Number(document.body.dataset.latestOrder);
 const title = document.title;
 let unseen = 0;
 let sound;
@@ -98,7 +99,8 @@ async function save(address, body, key) {
 }
 
 document.addEventListener("submit", (event) => {
-    if (!event.target.matches("form[data-inline]")) {
+    // Not sent when the person said no to the question
+    if (event.defaultPrevented || !event.target.matches("form[data-inline]")) {
         return;
     }
     event.preventDefault();
@@ -124,17 +126,19 @@ document.querySelectorAll("[data-auto-submit] input").forEach((input) => input.a
 
 async function check() {
     try {
-        const reply = await fetch(`/admin/latest?after=${latest}&enquiry=${latestEnquiry}`, { redirect: "manual" });
+        const reply = await fetch(`/admin/latest?after=${latest}&enquiry=${latestEnquiry}&order=${latestOrder}`, { redirect: "manual" });
         if (reply.type === "opaqueredirect") {
             announce("You have been logged out. Reload the page and log in again.");
             return;
         }
         if (reply.ok) {
             const data = await reply.json();
-            const arrived = data.bookings.length + data.enquiries.length;
+            const arrived = data.bookings.length + data.enquiries.length + data.orders.length;
             if (arrived) {
                 latest = data.latest;
                 latestEnquiry = data.latestEnquiry;
+                latestOrder = data.latestOrder;
+                data.orders.forEach((o) => announce(`New food order: room ${o.room}, ₹${o.total.toLocaleString("en-IN")}`));
                 data.bookings.forEach((b) => announce(`New website booking: ${b.name}, ${b.room}, arriving ${b.arrive}`));
                 data.enquiries.forEach((e) => announce(`New enquiry: ${e.name}, ${e.type}`));
                 unseen += arrived;
@@ -186,9 +190,9 @@ if (filters) {
 const photoForm = document.querySelector("#photo-form");
 
 // Redrawing also removes hidden details such as where the photo was taken
-async function shrink(file) {
+async function shrink(file, longest = 1600) {
     const picture = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+    const scale = Math.min(1, longest / Math.max(picture.width, picture.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(picture.width * scale);
     canvas.height = Math.round(picture.height * scale);
@@ -378,4 +382,59 @@ if (editForm) {
     }
     editForm.addEventListener("input", update);
     update();
+}
+
+// Restaurant: show the chosen dish photo, then save the dish and send its photo after it
+const dishForm = document.querySelector("#dish-form");
+
+if (dishForm) {
+    const { file } = dishForm.elements;
+    const button = dishForm.querySelector("button");
+    const label = button.textContent;
+    file.addEventListener("change", () => {
+        if (file.files[0]) {
+            const picture = new Image();
+            picture.src = URL.createObjectURL(file.files[0]);
+            picture.alt = "Chosen photo";
+            document.querySelector("#photo-box").replaceChildren(picture);
+        }
+    });
+    dishForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        button.textContent = "Saving\u2026";
+        const fail = (message) => {
+            announce(message);
+            button.disabled = false;
+            button.textContent = label;
+        };
+        try {
+            const body = new URLSearchParams(new FormData(dishForm));
+            body.delete("file");
+            // Read the photo before saving, so a file that cannot be used saves nothing
+            const photo = file.files[0] ? await shrink(file.files[0], 900) : null;
+            const reply = await fetch(dishForm.action, { method: "POST", redirect: "manual", headers: { Accept: "application/json" }, body });
+            if (reply.type === "opaqueredirect") {
+                location.reload();
+                return;
+            }
+            const saved = await reply.json().catch(() => ({}));
+            if (!reply.ok) {
+                fail(saved.error || "The dish could not be saved.");
+                return;
+            }
+            // From now on the form changes this dish, so pressing Save again cannot add it twice
+            dishForm.action = `/admin/restaurant/dishes/${saved.id}`;
+            if (photo) {
+                const sent = await fetch(`${dishForm.action}/photo`, { method: "POST", redirect: "manual", headers: { "Content-Type": "image/jpeg" }, body: photo });
+                if (!sent.ok) {
+                    fail("The dish is saved, but its photo could not be added. Press Save again.");
+                    return;
+                }
+            }
+            location.href = "/admin/restaurant?msg=dishSaved";
+        } catch {
+            fail("Not saved. Check the connection, and use a JPEG, PNG or WebP photo.");
+        }
+    });
 }

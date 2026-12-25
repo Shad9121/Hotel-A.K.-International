@@ -3,12 +3,16 @@ const express = require("express");
 const hotel = require("../../data/hotel");
 const { pool, transaction, logError } = require("../../db/pool");
 const auth = require("./auth");
+const { whatsappNumber } = require("./enquiries");
 const search = require("./search");
 const galleryAdmin = require("./gallery");
 const attendanceAdmin = require("./attendance");
 const offersAdmin = require("./offers");
 const enquiriesAdmin = require("./enquiries");
 const editBooking = require("./edit-booking");
+const restaurantAdmin = require("./restaurant");
+const foodAdmin = require("./food-orders");
+const pins = require("../restaurant/pins");
 const maintenanceAdmin = require("./maintenance");
 const { afterGuestLeaves } = require("./maintenance-data");
 const { idTypes } = require("../booking/service");
@@ -32,6 +36,18 @@ const messages = {
     roomUsed: "This room has bookings or maintenance records, so it cannot be deleted. Set it to Closed instead.",
     booked: "Booking saved.",
     checkedIn: "Guest checked in.",
+    pinMade: "Food PIN made.",
+    pinOff: "Food ordering is off on this server, so no PIN could be made.",
+    dishSaved: "Dish saved. The website shows it now.",
+    dishDeleted: "Dish deleted.",
+    dishGone: "This dish was already deleted.",
+    categoryAdded: "Category added.",
+    categorySaved: "Category renamed.",
+    categoryDeleted: "Category deleted.",
+    categoryExists: "A category with this name already exists.",
+    categoryInvalid: "Enter a category name, up to 30 letters.",
+    categoryUsed: "This category has dishes. Move them to another category first.",
+    orderChanged: "This order was already changed. Check it again.",
     checkedOut: "Guest checked out. The room is now marked Cleaning.",
     checkedOutClosed: "Guest checked out. The room stays Closed for maintenance.",
     mCreated: "Maintenance query created.",
@@ -72,7 +88,7 @@ router.use((req, res, next) => {
         "X-Robots-Tag": "noindex, nofollow",
         "Referrer-Policy": "same-origin",
     });
-    Object.assign(res.locals, { roomTypes, conditions, statuses, idTypes, admin: null, page: "", notice: messages[req.query.msg] || "" });
+    Object.assign(res.locals, { roomTypes, conditions, statuses, idTypes, orderingOn: pins.enabled(), admin: null, page: "", notice: messages[req.query.msg] || "" });
     if (!pool) {
         return res.status(503).render("admin/message", { heading: "Admin panel unavailable", text: "The database is not set up on this server." });
     }
@@ -120,6 +136,7 @@ router.use(async (req, res, next) => {
     if (req.method === "GET") {
         res.locals.latest = await latestId();
         res.locals.latestEnquiry = await enquiriesAdmin.latestEnquiryId();
+        res.locals.latestOrder = await foodAdmin.latestOrderId();
     }
     next();
 });
@@ -134,6 +151,7 @@ router.get("/latest", async (req, res) => {
         latest: rows.length ? rows[rows.length - 1].id : after,
         bookings: rows.map(({ name, type, arrive }) => ({ name, room: roomTypes[type] || type, arrive })),
         ...await enquiriesAdmin.enquiriesAfter(isId(String(req.query.enquiry)) ? Number(req.query.enquiry) : res.locals.latestEnquiry),
+        ...await foodAdmin.ordersAfter(isId(String(req.query.order)) ? Number(req.query.order) : res.locals.latestOrder),
     });
 });
 
@@ -144,6 +162,8 @@ router.post("/logout", async (req, res) => {
 
 // Before the other pages: it puts the new enquiry count into their menu
 router.use(enquiriesAdmin.router);
+router.use(foodAdmin.router);
+router.use(restaurantAdmin);
 router.use(galleryAdmin);
 router.use(attendanceAdmin);
 router.use(offersAdmin);
@@ -151,16 +171,28 @@ router.use(editBooking);
 router.use(maintenanceAdmin);
 router.use(require("./charts"));
 
+// The food PIN is readable only here, behind the login, and only while the guest is staying
+function withPin({ pin_sealed: sealed, ...booking }) {
+    const pin = booking.status === "checked_in" ? pins.open(sealed) : "";
+    const message = `Namaste ${booking.guest_name}, your room ${booking.room} food order PIN at ${hotel.name} is ${pin}. Please do not share it.`;
+    return { ...booking, pin, pinWhatsapp: pin && `https://wa.me/${whatsappNumber(booking.phone)}?text=${encodeURIComponent(message)}` };
+}
+
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(
     `SELECT b.id, b.guest_name, b.phone, b.adults, b.children, b.note, b.status, r.number AS room, r.type,
             b.price_per_night, b.price_per_night * (b.check_out - b.check_in) AS amount, b.offer_name,
             b.check_out - b.check_in AS nights,
             to_char(b.check_in, 'DD-MM-YYYY') AS check_in, to_char(b.check_out, 'DD-MM-YYYY') AS check_out,
             b.check_in <= ${TODAY} AND b.check_out > ${TODAY} AS can_check_in,
-            o.reference, o.email, o.city, o.address, o.arrival_time, o.id_type
+            o.reference, o.email, o.city, o.address, o.arrival_time, o.id_type,
+            (SELECT p.pin_sealed FROM guest_pins p WHERE p.booking_id = b.id AND p.revoked_at IS NULL) AS pin_sealed,
+            (SELECT coalesce(sum(f.total), 0)::int FROM food_orders f
+             WHERE f.booking_id = b.id AND f.status NOT IN ('rejected', 'cancelled')) AS food,
+            (SELECT count(*)::int FROM food_orders f
+             WHERE f.booking_id = b.id AND f.status NOT IN ('delivered', 'rejected', 'cancelled')) AS food_open
      FROM bookings b JOIN rooms r ON r.id = b.room_id
      LEFT JOIN online_bookings o ON o.id = b.online_booking_id
-     WHERE ${where} ORDER BY ${order} LIMIT ${limit}`, params)).rows;
+     WHERE ${where} ORDER BY ${order} LIMIT ${limit}`, params)).rows.map(withPin);
 
 const roomList = async () => (await pool.query(
     `SELECT r.id, r.number, r.type, r.condition,
@@ -249,6 +281,13 @@ router.post("/rooms/:id/delete", async (req, res) => {
 
 const newestFirst = (show) => (show === "current" ? "b.check_in, b.id" : "b.check_in DESC, b.id DESC");
 
+// Right after check-in the PIN is shown at the top, ready to be told to the guest
+async function checkedInGuest(id) {
+    if (typeof id !== "string" || !isId(id)) return null;
+    const [found] = await bookingList("b.id = $1 AND b.status = 'checked_in'", "b.id", [id]);
+    return found?.pin ? found : null;
+}
+
 async function bookingsPage(req, res, { values = {}, error = "", status = 200 } = {}) {
     const filters = search.readFilters(req.query);
     const { where, params } = search.bookingWhere(filters);
@@ -259,6 +298,7 @@ async function bookingsPage(req, res, { values = {}, error = "", status = 200 } 
         query: new URLSearchParams(filters).toString(),
         values,
         error,
+        newGuest: await checkedInGuest(req.query.guest),
         today: (await pool.query(`SELECT to_char(${TODAY}, 'YYYY-MM-DD') AS today`)).rows[0].today,
         rooms: (await roomList()).filter((room) => room.condition !== "closed"),
         bookings: await bookingList(where, newestFirst(filters.show), params),
@@ -330,13 +370,26 @@ router.post("/bookings/:id/check-in", async (req, res) => {
             if (!booking.running) return "expired";
             if (booking.condition !== "ready") return "notReady";
             await db.query("UPDATE bookings SET status = 'checked_in', checked_in_at = now() WHERE id = $1", [req.params.id]);
+            if (pins.enabled()) await pins.issuePin(db, req.params.id);
             return "checkedIn";
         });
     } catch (err) {
         if (err.code !== "23505") throw err;
         message = "occupied";
     }
-    res.redirect(303, `/admin/bookings?msg=${message}`);
+    res.redirect(303, `/admin/bookings?msg=${message}${message === "checkedIn" ? `&guest=${req.params.id}` : ""}`);
+});
+
+// For a guest who has no PIN yet, for example one who checked in before food ordering was set up
+router.post("/bookings/:id/pin", async (req, res) => {
+    if (!isId(req.params.id)) return res.redirect(303, "/admin/bookings?msg=changed");
+    if (!pins.enabled()) return res.redirect(303, "/admin/bookings?msg=pinOff");
+    const made = await transaction(async (db) => {
+        const staying = await db.query("SELECT 1 FROM bookings WHERE id = $1 AND status = 'checked_in' FOR UPDATE", [req.params.id]);
+        if (staying.rowCount) await pins.issuePin(db, req.params.id);
+        return staying.rowCount > 0;
+    });
+    res.redirect(303, `/admin/bookings?msg=${made ? `pinMade&guest=${req.params.id}` : "changed"}`);
 });
 
 router.post("/bookings/:id/check-out", async (req, res) => {
@@ -347,6 +400,7 @@ router.post("/bookings/:id/check-out", async (req, res) => {
             [req.params.id]);
         if (!left.rowCount) return "changed";
         const now = await afterGuestLeaves(db, left.rows[0].room_id);
+        await pins.revokePins(db, req.params.id);
         return now === "closed" ? "checkedOutClosed" : "checkedOut";
     });
     res.redirect(303, `/admin/bookings?msg=${message}`);

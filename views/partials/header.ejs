@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
     <link rel="stylesheet" href="/css/style.css">
+    <% if (locals.styles) { %><link rel="stylesheet" href="<%= styles %>"><% } %>
     <script>document.documentElement.classList.add("js");</script>
     <script src="/js/site.js" defer></script>
 </head>
@@ -21,7 +22,7 @@
             <a class="brand" href="/"><img src="/images/logo-ink.png" width="720" height="286" alt="<%= hotel.name %>, home"></a>
             <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
             <nav class="site-nav" id="site-nav" aria-label="Main">
-                <% [["home", "Home"], ["facilities", "Facilities"], ["gallery", "Gallery"], ["contact", "Contact"]].forEach(([key, label]) => { %>
+                <% [["home", "Home"], ["facilities", "Facilities"], ["restaurant", "Restaurant"], ["gallery", "Gallery"], ["contact", "Contact"]].forEach(([key, label]) => { %>
                 <a href="/<%= key === "home" ? "" : key %>" <% if (page === key) { %>aria-current="page"<% } %>><%= label %></a>
                 <% }) %>
                 <a class="site-nav__book" href="/#dates">Check dates</a>

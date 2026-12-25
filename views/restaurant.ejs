@@ -1,0 +1,71 @@
+<%- include("partials/header") %>
+<section class="page-top menu-top">
+    <%- include("partials/photo", { name: "cafe", alt: "", eager: true }) %>
+    <div class="wrap page-top__text menu-top__row">
+        <div>
+            <h1>Restaurant Menu</h1>
+            <p>Staying with us? Order to your room with your room PIN. It goes on your room bill.</p>
+        </div>
+        <% if (ordering) { %><button class="menu-track" type="button" id="track" hidden>Track my order</button><% } %>
+    </div>
+</section>
+
+<% if (!categories || !categories.length) { %>
+<div class="wrap menu-none">
+    <h2><%= categories ? "The menu is being prepared" : "The menu cannot be shown right now" %></h2>
+    <p>Please call the hotel on <a href="tel:<%= hotel.phone.replace(/[^\d+]/g, "") %>"><%= hotel.phone %></a> to ask what is being served.</p>
+</div>
+<% } else { %>
+<div class="menu-bar">
+    <div class="wrap">
+        <div class="menu-cats" role="group" aria-label="Menu categories">
+            <button type="button" data-cat="all" aria-pressed="true">All</button>
+            <% for (const category of categories) { %><button type="button" data-cat="<%= category.id %>" aria-pressed="false"><%= category.name %></button><% } %>
+        </div>
+        <label class="menu-vegonly"><input type="checkbox" id="veg-only"> <span>Veg<span class="menu-vegonly__only"> only</span></span><i class="veg-mark veg-mark--veg" aria-hidden="true"></i></label>
+    </div>
+</div>
+
+<div class="wrap menu-layout<%= ordering ? "" : " menu-layout--plain" %>">
+    <div id="menu">
+        <% const listed = new Set(); %>
+        <% for (const category of categories) { %>
+        <section class="menu-group" data-group="<%= category.id %>" aria-labelledby="cat-<%= category.id %>">
+            <h2 id="cat-<%= category.id %>"><%= category.name %></h2>
+            <div class="menu-dishes">
+                <% for (const dish of category.dishes) { %>
+                <%# Under "All" a dish that is in several categories is listed once %>
+                <article class="dish<%= listed.has(dish.id) ? " dish--again" : "" %>" data-id="<%= dish.id %>" data-name="<%= dish.name %>" data-price="<%= dish.price %>" data-veg="<%= dish.veg %>" data-available="<%= dish.available %>">
+                    <% listed.add(dish.id) %>
+                    <div class="dish__shot<%= dish.available ? "" : " dish__shot--off" %>">
+                        <% if (dish.photo) { %><img src="<%= dish.photo %>" alt="<%= dish.name %>" loading="lazy"><% } else { %><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8.5M10 8.5h4"/></svg><% } %>
+                    </div>
+                    <div>
+                        <h3><i class="veg-mark veg-mark--<%= dish.veg ? "veg" : "non" %>" role="img" aria-label="<%= dish.veg ? "Veg" : "Non-veg" %>"></i><%= dish.name %></h3>
+                        <% if (dish.description) { %><p><%= dish.description %></p><% } %>
+                        <div class="dish__foot">
+                            <span class="dish__price"><%= priceText(dish.price) %></span>
+                            <% if (!dish.available) { %><span class="dish__off">Not available today</span>
+                            <% } else if (ordering) { %><span class="dish__pick"></span><% } %>
+                        </div>
+                    </div>
+                </article>
+                <% } %>
+            </div>
+        </section>
+        <% } %>
+        <p id="no-dish" hidden>No veg dish in this category.</p>
+    </div>
+    <% if (ordering) { %>
+    <aside class="slip" id="slip" aria-label="Your order" data-max="<%= maxQuantity %>" data-statuses="<%= JSON.stringify(statuses) %>">
+        <div class="slip__in" id="slip-in"><noscript>Ordering needs JavaScript. Please call reception.</noscript></div>
+    </aside>
+    <% } %>
+</div>
+<% if (ordering) { %>
+<div class="slip-shade" id="shade"></div>
+<div class="slip-dock" id="dock" hidden><div><span id="dock-count"></span><b id="dock-total"></b></div><button class="button" type="button" id="dock-open">View order</button></div>
+<script src="/js/restaurant.js" defer></script>
+<% } %>
+<% } %>
+<%- include("partials/footer") %>

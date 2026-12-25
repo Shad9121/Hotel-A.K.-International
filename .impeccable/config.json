@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-12-25T06:33:07.534Z",
         "reason": "False positive: table cells get 10px 14px padding from public/css/admin.css; checked in a screenshot"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design-previews/restaurant-menu.html"
+        ],
+        "createdAt": "2026-12-25T07:07:25.096Z",
+        "reason": "Category bar is inset by .wrap side padding and the buttons' own vertical padding; checked in screenshot"
       }
     ]
   }

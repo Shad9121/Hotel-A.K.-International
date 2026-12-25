@@ -21,8 +21,20 @@
                 <td><%= b.check_in %></td>
                 <td><%= b.check_out %></td>
                 <td><%= b.adults %><% if (b.children) { %> + <%= b.children %> child<% } %></td>
-                <td><%= priceText(b.amount) || "Not set" %><% if (b.offer_name) { %><small><%= b.offer_name %></small><% } %></td>
-                <td><span class="tag"><%= statuses[b.status] %></span></td>
+                <td><%= priceText(b.amount) || "Not set" %><% if (b.offer_name) { %><small><%= b.offer_name %></small><% } %>
+                    <% if (b.food) { %><small>Food <%= priceText(b.food) %></small><% if (b.amount) { %><small><strong>Total <%= priceText(b.amount + b.food) %></strong></small><% } %><% } %></td>
+                <td><span class="tag"><%= statuses[b.status] %></span>
+                <% if (b.status === "checked_in") { %>
+                    <% if (b.pin) { %>
+                    <small>Food PIN <strong class="pinbox"><%= b.pin %></strong></small>
+                    <small><a href="<%= b.pinWhatsapp %>" target="_blank" rel="noopener">Send on WhatsApp</a></small>
+                    <% } else if (orderingOn) { %>
+                    <form method="post" action="/admin/bookings/<%= b.id %>/pin" class="pin-make"><button type="submit" class="plain">Make food PIN</button></form>
+                    <% } else { %>
+                    <small>Food ordering is off</small>
+                    <% } %>
+                <% } %>
+                </td>
                 <td class="actions">
                 <% if (b.status === "booked" || b.status === "checked_in") { %>
                     <a class="button plain" href="/admin/bookings/<%= b.id %>/edit" aria-label="Edit booking of <%= b.guest_name %>">Edit</a>
@@ -33,7 +45,7 @@
                     <% } %>
                     <form method="post" action="/admin/bookings/<%= b.id %>/cancel" data-confirm="Cancel this booking?"><button type="submit" class="plain">Cancel</button></form>
                 <% } else if (b.status === "checked_in") { %>
-                    <form method="post" action="/admin/bookings/<%= b.id %>/check-out" data-confirm="Check out this guest?"><button type="submit">Check out</button></form>
+                    <form method="post" action="/admin/bookings/<%= b.id %>/check-out" data-confirm="Check out this guest?<%= b.food ? ` Collect the food bill of ${priceText(b.food)}.` : "" %><%= b.food_open ? ` ${b.food_open} food order(s) not delivered yet.` : "" %>"><button type="submit">Check out</button></form>
                 <% } %>
                 </td>
             </tr>

@@ -10,6 +10,7 @@ const adminPanel = require("./src/admin/routes");
 const { saveEnquiry } = require("./src/enquiries");
 const bookingPages = require("./src/booking/routes");
 const galleryPages = require("./src/gallery/routes");
+const restaurantPages = require("./src/restaurant/routes");
 
 const app = express();
 const port = process.env.PORT || 1000;
@@ -83,6 +84,7 @@ app.post("/contact", express.urlencoded({ extended: false }), async (req, res) =
 app.use("/admin", adminPanel);
 app.use("/book", bookingPages);
 app.use("/gallery", galleryPages);
+app.use("/restaurant", restaurantPages);
 
 app.get("/health", async (req, res) => {
     if (!pool) {

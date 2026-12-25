@@ -1,5 +1,7 @@
 <%- include("partials/top") %>
 <h1>Bookings</h1>
+<% if (newGuest) { %><p class="notice">Food PIN for <%= newGuest.guest_name %>, room <%= newGuest.room %>: <strong class="pinbox"><%= newGuest.pin %></strong>
+    <a href="<%= newGuest.pinWhatsapp %>" target="_blank" rel="noopener">Send on WhatsApp</a></p><% } %>
 <h2>New booking</h2>
 <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
 <% if (!rooms.length) { %>

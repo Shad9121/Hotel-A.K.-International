@@ -10,13 +10,13 @@
     <link rel="stylesheet" href="/css/admin.css">
     <script src="/js/admin.js" defer></script>
 </head>
-<body<% if (admin && locals.latest !== undefined) { %> data-latest="<%= latest %>" data-latest-enquiry="<%= latestEnquiry %>"<% } %>>
+<body<% if (admin && locals.latest !== undefined) { %> data-latest="<%= latest %>" data-latest-enquiry="<%= latestEnquiry %>" data-latest-order="<%= latestOrder %>"<% } %>>
 <% if (admin) { %>
 <div class="app">
     <nav aria-label="Admin menu">
         <strong>A.K. International</strong>
-        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["offers", "/admin/offers", "Offers"], ["enquiries", "/admin/enquiries", "Enquiries"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"], ["maintenance", "/admin/maintenance", "Maintenance"]]) { %>
-        <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %><% if (id === "enquiries") { %> <span class="badge" data-live="badge"<% if (!locals.newEnquiries) { %> hidden<% } %>><%= locals.newEnquiries || 0 %></span><% } %></a>
+        <% for (const [id, href, label] of [["dashboard", "/admin", "Dashboard"], ["bookings", "/admin/bookings", "Bookings"], ["rooms", "/admin/rooms", "Rooms"], ["food", "/admin/food-orders", "Food Orders"], ["restaurant", "/admin/restaurant", "Restaurant"], ["offers", "/admin/offers", "Offers"], ["enquiries", "/admin/enquiries", "Enquiries"], ["gallery", "/admin/gallery", "Gallery"], ["attendance", "/admin/attendance", "Attendance"], ["maintenance", "/admin/maintenance", "Maintenance"]]) { %>
+        <a href="<%= href %>"<% if (page === id) { %> aria-current="page"<% } %>><%= label %><% if (id === "enquiries") { %> <span class="badge" data-live="badge"<% if (!locals.newEnquiries) { %> hidden<% } %>><%= locals.newEnquiries || 0 %></span><% } %><% if (id === "food") { %> <span class="badge" data-live="food-badge"<% if (!locals.newOrders) { %> hidden<% } %>><%= locals.newOrders || 0 %></span><% } %></a>
         <% } %>
         <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>
     </nav>

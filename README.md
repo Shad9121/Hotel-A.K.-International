@@ -19,6 +19,10 @@ Other commands: `npm run admin-password` (new password), `npm run migrate` (appl
 
 Under **Maintenance** in the admin panel: record what is broken, assign it to a staff member or an outside technician, move it through Pending, In Progress and Completed, and see monthly reports and cost. A room can be closed until its work is done. Setup, database tables and going live are explained in [docs/maintenance.md](docs/maintenance.md).
 
+## Restaurant and food ordering
+
+`/restaurant` shows the menu from the database. A checked-in guest orders to the room with the PIN made at check-in; the order appears under **Food Orders** and the menu is kept under **Restaurant** in the admin panel. Ordering needs `PIN_SECRET` in `.env`. Use, database tables and going live are explained in [docs/restaurant.md](docs/restaurant.md).
+
 ## Dashboard graphs
 
 The admin Dashboard shows rooms booked, booking amount and staff present for 7 days, 30 days or 12 months.

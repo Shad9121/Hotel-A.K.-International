@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Menu – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/style.css">
+<style>
+.demo { padding:0.4rem var(--gutter); background:#f4f0ea; border-bottom:1px solid var(--bronze); font-size:0.95rem; }
+.stage { position:relative; }
+.menu-hero { display:flex; align-items:flex-end; min-height:21rem; color:#fff; background:linear-gradient(rgb(0 0 0 / .62), rgb(0 0 0 / .3) 45%, rgb(0 0 0 / .72)), url("../public/images/cafe.jpeg") center 60% / cover; }
+.menu-hero .wrap { width:100%; padding-block:7rem 2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem; }
+.menu-hero h1 { font-size:clamp(2.4rem, 5vw, 3.6rem); }
+.menu-hero p { max-width:32rem; margin-top:0.4rem; font-size:1.15rem; }
+.ghost { min-height:3rem; padding:0.6rem 1.2rem; border:1px solid currentColor; background:none; color:inherit; font:700 1rem var(--body); cursor:pointer; }
+
+/* Category bar */
+.bar { position:sticky; top:0; z-index:4; background:#fff; border-bottom:1px solid var(--line); }
+.bar .wrap { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.cats { display:flex; gap:1.9rem; overflow-x:auto; scrollbar-width:none; }
+.cats button { flex:none; padding:1rem 0.1rem 0.8rem; border:0; border-bottom:3px solid transparent; background:none; color:var(--muted); font:700 1.05rem var(--body); cursor:pointer; }
+.cats button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--bronze); }
+.veg-only { flex:none; display:flex; align-items:center; gap:0.5rem; font-weight:700; cursor:pointer; }
+.veg-only input { width:1.15rem; height:1.15rem; accent-color:#2f6b3c; }
+
+.layout { display:grid; grid-template-columns:minmax(0, 1fr) 23rem; gap:3rem; align-items:start; padding-block:2.5rem 6rem; }
+.group + .group { margin-top:3.5rem; }
+.group h2 { display:flex; align-items:center; gap:1.25rem; font-size:2rem; margin-bottom:0.5rem; }
+.group h2::after { content:""; flex:1; height:1px; background:var(--bronze); }
+.dishes { display:grid; grid-template-columns:repeat(auto-fill, minmax(25rem, 1fr)); column-gap:2.5rem; }
+.dish { display:grid; grid-template-columns:8rem minmax(0, 1fr); gap:1.1rem; padding:1.4rem 0; border-bottom:1px solid var(--line); }
+.shot { width:8rem; height:8rem; object-fit:cover; display:grid; place-items:center; background:var(--stone); border:1px solid var(--bronze); padding:0.3rem; background-clip:content-box; color:var(--muted); }
+.shot svg { width:2.6rem; height:2.6rem; fill:none; stroke:currentColor; stroke-width:1.2; }
+.dish h3 { display:flex; align-items:center; gap:0.55rem; font-size:1.3rem; }
+.dish p { color:var(--muted); line-height:1.45; margin-top:0.25rem; }
+.dish__foot { display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-top:0.7rem; }
+.price { font-weight:700; font-size:1.2rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.add { min-height:2.75rem; padding:0.4rem 1.4rem; border:1px solid var(--bronze); background:#fff; color:var(--bronze-dark); font:700 1rem var(--body); cursor:pointer; }
+.add:hover { background:var(--bronze); color:#fff; }
+.off { filter:grayscale(1); opacity:0.55; }
+.dish__off { color:#8d2318; font-weight:700; }
+/* The veg / non-veg mark used on food in India */
+.mark { flex:none; display:inline-grid; place-items:center; width:1.05rem; height:1.05rem; border:2px solid; }
+.mark::after { content:""; }
+.mark--veg { color:#1f7a37; }
+.mark--veg::after { width:0.45rem; height:0.45rem; border-radius:50%; background:currentColor; }
+.mark--non { color:#8c2d1c; }
+.mark--non::after { border-inline:0.27rem solid transparent; border-bottom:0.45rem solid currentColor; }
+
+.step { display:inline-flex; align-items:center; border:1px solid var(--bronze); }
+.step button { width:2.75rem; height:2.75rem; border:0; background:var(--bronze); color:#fff; font:700 1.3rem var(--body); cursor:pointer; }
+.step output { min-width:2.6rem; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+
+/* The order slip */
+.tray { position:sticky; top:4.5rem; background:var(--ink); color:#fff; padding:0.6rem; max-height:calc(100vh - 5.5rem); overflow:auto; }
+.tray__in { border:1px solid var(--bronze); padding:1.4rem 1.25rem; }
+.tray h2 { font-size:1.6rem; }
+.tray :focus-visible { outline-color:#d9b77f; }
+.sub { color:#c9cbcc; }
+.line { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:0.3rem 1rem; padding:0.8rem 0; border-bottom:1px solid #3d3f40; }
+.line strong { font-weight:700; }
+.line .price { font-size:1.05rem; text-align:right; }
+.line .step { border-color:#55595a; justify-self:start; }
+.line .step button { width:2.4rem; height:2.4rem; background:#33363a; }
+.remove { justify-self:end; align-self:center; border:0; background:none; color:#c9cbcc; text-decoration:underline; font:500 0.95rem var(--body); cursor:pointer; min-height:2.4rem; }
+.total { display:flex; justify-content:space-between; align-items:baseline; margin:1.1rem 0; font-size:1.15rem; }
+.total b { font-size:2rem; font-variant-numeric:tabular-nums; }
+.tray .button { width:100%; }
+.back { width:100%; margin-top:0.5rem; min-height:2.75rem; border:0; background:none; color:#c9cbcc; text-decoration:underline; font:500 1rem var(--body); cursor:pointer; }
+.pin { width:100%; margin:0.9rem 0; padding:0.8rem; border:1px solid var(--bronze); background:#fff; color:var(--ink); text-align:center; font:700 2rem var(--body); letter-spacing:0.45em; text-indent:0.45em; }
+.err { margin-bottom:0.9rem; padding:0.6rem 0.8rem; background:#fff; color:#8d2318; font-weight:700; }
+.who { margin:0.9rem 0; padding:0.8rem 0; border-block:1px solid #3d3f40; }
+.who b { display:block; font-size:1.5rem; }
+.track { list-style:none; margin:1.1rem 0; }
+.track li { position:relative; display:flex; gap:0.85rem; padding-bottom:1rem; color:#8f9394; }
+.track li::before { content:""; flex:none; width:0.85rem; height:0.85rem; margin-top:0.4rem; border:1px solid currentColor; rotate:45deg; }
+.track li:not(:last-child)::after { content:""; position:absolute; left:0.42rem; top:1.4rem; bottom:0.1rem; width:1px; background:#3d3f40; }
+.track li.done { color:#c9cbcc; }
+.track li.done::before { background:var(--bronze); border-color:var(--bronze); }
+.track li.now { color:#fff; font-weight:700; font-size:1.2rem; }
+.track li.now::before { background:#e3c48f; border-color:#e3c48f; }
+.dock { display:none; }
+.shade { display:none; }
+.empty-slip { margin-top:0.8rem; color:#c9cbcc; }
+
+@media (max-width:62rem) {
+    .layout { grid-template-columns:1fr; gap:0; }
+    .tray { display:none; position:fixed; inset:auto 0 0 0; z-index:8; max-height:85vh; }
+    .tray.is-open { display:block; }
+    .shade.is-open { display:block; position:fixed; inset:0; z-index:7; background:rgb(10 10 10 / .6); }
+    .dock { display:flex; position:fixed; inset:auto 0 0 0; z-index:6; justify-content:space-between; align-items:center; gap:1rem; padding:0.7rem 1rem; background:var(--ink); color:#fff; border-top:2px solid var(--bronze); }
+    .dock b { display:block; font-size:1.3rem; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .dock .button { padding:0.8rem 1.4rem; }
+}
+@media (max-width:40rem) {
+    .dishes { grid-template-columns:1fr; }
+    .dish { grid-template-columns:6rem minmax(0, 1fr); gap:0.9rem; }
+    .shot { width:6rem; height:6rem; }
+    .dish h3 { font-size:1.15rem; }
+    .veg-only span { display:none; }
+    .cats { gap:1.3rem; }
+}
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="has-photo-top">
+<p class="demo">Prototype. Dish ke naam aur price sirf example hain. Test PIN: <b>482913</b></p>
+<div class="stage">
+    <header class="site-header">
+        <div class="wrap site-header__row">
+            <a class="brand" href="#"><img src="../public/images/logo-ink.png" width="720" height="286" alt="Hotel A.K. International"></a>
+            <button class="menu-button" type="button" aria-expanded="false">Menu</button>
+            <nav class="site-nav" aria-label="Main"><a href="#">Home</a><a href="#">Facilities</a><a href="#" aria-current="page">Restaurant</a><a href="#">Gallery</a><a href="#">Contact</a><a class="site-nav__book" href="#">Check dates</a></nav>
+        </div>
+    </header>
+    <section class="menu-hero">
+        <div class="wrap">
+            <div><h1>Restaurant Menu</h1><p>Staying with us? Order to your room with your room PIN. It goes on your room bill.</p></div>
+            <button class="ghost" type="button" id="track-btn">Track my order</button>
+        </div>
+    </section>
+</div>
+
+<div class="bar">
+    <div class="wrap">
+        <div class="cats" id="cats" role="group" aria-label="Menu categories"></div>
+        <label class="veg-only"><input type="checkbox" id="veg"> <span>Veg only</span><i class="mark mark--veg" aria-hidden="true"></i></label>
+    </div>
+</div>
+
+<main class="wrap layout">
+    <div id="menu"></div>
+    <aside class="tray" id="tray" aria-label="Your order" aria-live="polite"><div class="tray__in" id="slip"></div></aside>
+</main>
+<div class="shade" id="shade"></div>
+<div class="dock" id="dock" hidden><div><span id="dock-count"></span><b id="dock-total"></b></div><button class="button" type="button" id="dock-open">View order</button></div>
+
+<script>
+const categories = ["Breakfast", "Lunch", "Dinner", "Snacks", "Beverages", "Desserts"];
+const dishes = [
+    [1, "Aloo Paratha", "Two stuffed parathas with curd and pickle.", 120, true, true, ["Breakfast"]],
+    [2, "Poha", "Light flattened rice with onion, peanuts and lemon.", 80, true, true, ["Breakfast", "Snacks"]],
+    [3, "Masala Omelette", "Three eggs, onion and green chilli, with toast.", 110, false, true, ["Breakfast"]],
+    [4, "Paneer Butter Masala", "Soft paneer in a tomato and butter gravy.", 260, true, true, ["Lunch", "Dinner"]],
+    [5, "Chicken Curry", "Home-style curry, slow cooked.", 320, false, true, ["Lunch", "Dinner"]],
+    [6, "Dal Tadka", "Yellow dal with a cumin and garlic tempering.", 180, true, true, ["Lunch", "Dinner"]],
+    [7, "Veg Pakora", "Crisp mixed vegetable fritters with green chutney.", 140, true, false, ["Snacks"]],
+    [8, "Masala Chai", "Milk tea with ginger and cardamom.", 30, true, true, ["Beverages", "Breakfast"]],
+    [9, "Sweet Lassi", "Thick chilled curd drink.", 70, true, true, ["Beverages"]],
+    [10, "Gulab Jamun", "Two pieces, served warm.", 80, true, true, ["Desserts"]],
+].map(([id, name, text, price, veg, available, cats]) => ({ id, name, text, price, veg, available, cats }));
+const stages = ["Pending", "Accepted", "Preparing", "Ready", "Out for Delivery", "Delivered"];
+const cloche = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8.5M10 8.5h4"/></svg>';
+const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+const cart = new Map([[4, 1], [8, 2]]);
+let category = "All", view = "cart", verified = false, order = null, stage = 0, error = "", wantTrack = false;
+const $ = (s) => document.querySelector(s);
+const dishOf = (id) => dishes.find((d) => d.id === id);
+const lines = () => [...cart].map(([id, qty]) => ({ ...dishOf(id), qty }));
+const total = (list) => list.reduce((sum, l) => sum + l.price * l.qty, 0);
+const stepper = (id, qty) => `<span class="step"><button type="button" data-minus="${id}" aria-label="One less ${dishOf(id).name}">−</button><output>${qty}</output><button type="button" data-plus="${id}" aria-label="One more ${dishOf(id).name}">+</button></span>`;
+
+function card(d) {
+    return `<article class="dish">
+        <div class="shot ${d.available ? "" : "off"}">${cloche}</div>
+        <div>
+            <h3><i class="mark mark--${d.veg ? "veg" : "non"}" role="img" aria-label="${d.veg ? "Veg" : "Non-veg"}"></i>${d.name}</h3>
+            <p>${d.text}</p>
+            <div class="dish__foot"><span class="price">${rupees(d.price)}</span>
+            ${!d.available ? '<span class="dish__off">Not available today</span>' : cart.has(d.id) ? stepper(d.id, cart.get(d.id)) : `<button type="button" class="add" data-plus="${d.id}">Add to cart</button>`}</div>
+        </div>
+    </article>`;
+}
+
+function slip() {
+    if (view === "pin") return `<h2>Enter your room PIN</h2><p class="sub">You got this 6-digit PIN at check-in.</p>
+        <form id="pin-form"><input class="pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Room PIN" required>
+        ${error ? `<p class="err">${error}</p>` : ""}<button class="button">Verify PIN</button></form><button type="button" class="back" data-view="cart">Back to my cart</button>`;
+    if (view === "confirm") return `<h2>Check your order</h2><div class="who"><span class="sub">Delivering to</span><b>Room 204</b>Rahul Sharma</div>
+        ${lines().map((l) => `<div class="line"><span>${l.qty} × ${l.name}</span><span class="price">${rupees(l.price * l.qty)}</span></div>`).join("")}
+        <p class="total"><span>Total</span><b>${rupees(total(lines()))}</b></p><p class="sub">Added to your room bill. Pay at check-out.</p><br>
+        <button type="button" class="button" data-place>Place order</button><button type="button" class="back" data-view="cart">Change my order</button>`;
+    if (view === "status") return order ? `<h2>Order #${order.id}</h2><p class="sub">Room 204 · ${rupees(order.total)} on your room bill</p>
+        <ol class="track">${stages.map((s, i) => `<li class="${i < stage ? "done" : i === stage ? "now" : ""}" ${i === stage ? 'aria-current="step"' : ""}>${s}</li>`).join("")}</ol>
+        ${stage < stages.length - 1 ? '<button type="button" class="button" data-next>Prototype: show next status</button>' : ""}<button type="button" class="back" data-view="cart">Order something more</button>`
+        : `<h2>My orders</h2><p class="empty-slip">No order yet for Room 204.</p><button type="button" class="back" data-view="cart">Back to my cart</button>`;
+    const list = lines();
+    return `<h2>Your order</h2>${list.length ? list.map((l) => `<div class="line"><strong>${l.name}</strong><span class="price">${rupees(l.price * l.qty)}</span>${stepper(l.id, l.qty)}<button type="button" class="remove" data-remove="${l.id}">Remove</button></div>`).join("")
+        + `<p class="total"><span>Total</span><b>${rupees(total(list))}</b></p><button type="button" class="button" data-checkout>Order to my room</button>`
+        : '<p class="empty-slip">Your cart is empty. Add a dish from the menu.</p>'}`;
+}
+
+function draw() {
+    $("#cats").innerHTML = ["All", ...categories].map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === category}">${c}</button>`).join("");
+    const shown = dishes.filter((d) => !$("#veg").checked || d.veg);
+    $("#menu").innerHTML = (category === "All" ? categories : [category]).map((c) => {
+        // Under "All" a dish is listed once, under its first category
+        const list = shown.filter((d) => (category === "All" ? d.cats[0] === c : d.cats.includes(c)));
+        return list.length ? `<section class="group"><h2>${c}</h2><div class="dishes">${list.map(card).join("")}</div></section>` : "";
+    }).join("") || '<p>No dish here yet.</p>';
+    $("#slip").innerHTML = slip();
+    const count = [...cart.values()].reduce((a, b) => a + b, 0);
+    $("#dock").hidden = !count && !order;
+    $("#dock-count").textContent = order && !count ? `Order #${order.id}` : `${count} item${count === 1 ? "" : "s"}`;
+    $("#dock-total").textContent = order && !count ? stages[stage] : rupees(total(lines()));
+}
+const open = (on) => { $("#tray").classList.toggle("is-open", on); $("#shade").classList.toggle("is-open", on); };
+
+document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, #shade");
+    if (!t) return;
+    const { plus, minus, remove, cat, view: to } = t.dataset;
+    if (t.id === "shade") return open(false);
+    if (plus) { cart.set(+plus, Math.min((cart.get(+plus) || 0) + 1, 20)); if (view === "status") view = "cart"; }
+    if (minus) { const q = cart.get(+minus) - 1; q ? cart.set(+minus, q) : cart.delete(+minus); }
+    if (remove) cart.delete(+remove);
+    if (cat) category = cat;
+    if (to) view = to;
+    if ("checkout" in t.dataset) { wantTrack = false; view = verified ? "confirm" : "pin"; error = ""; }
+    if ("place" in t.dataset) { order = { id: 1042, total: total(lines()) }; stage = 0; cart.clear(); view = "status"; }
+    if ("next" in t.dataset) stage++;
+    if (t.id === "track-btn") { wantTrack = true; view = verified ? "status" : "pin"; error = ""; open(true); }
+    if (t.id === "dock-open") { if (!cart.size && order) view = "status"; open(true); }
+    draw();
+});
+document.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.target.pin.value === "482913") { verified = true; view = wantTrack ? "status" : "confirm"; }
+    else error = "This PIN is not correct. Check it with reception.";
+    draw();
+});
+$("#veg").addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

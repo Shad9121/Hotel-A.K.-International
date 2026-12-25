@@ -22,11 +22,13 @@ const TODAY = "(now() AT TIME ZONE 'Asia/Kolkata')::date";
 const DATE_QUESTIONS = ["Check-in", "Check-out", "Date"];
 
 // Indian mobile numbers are often typed without the country code, which WhatsApp needs
-function whatsappLink(phone, name) {
+function whatsappNumber(phone) {
     let digits = phone.replace(/\D/g, "");
     if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-    if (digits.length === 10) digits = `91${digits}`;
-    return `https://wa.me/${digits}?text=${encodeURIComponent(`Namaste ${name}, this is ${hotel.name} about your enquiry.`)}`;
+    return digits.length === 10 ? `91${digits}` : digits;
+}
+function whatsappLink(phone, name) {
+    return `https://wa.me/${whatsappNumber(phone)}?text=${encodeURIComponent(`Namaste ${name}, this is ${hotel.name} about your enquiry.`)}`;
 }
 
 async function enquiryList(statuses, limit = 200) {
@@ -86,4 +88,4 @@ router.post("/enquiries/:id/status", async (req, res) => {
     res.redirect(303, req.body?.back === "dashboard" ? "/admin" : `/admin/enquiries?show=${pickShow(req.body?.back)}`);
 });
 
-module.exports = { router, enquiryList, enquiryCounts, latestEnquiryId, enquiriesAfter };
+module.exports = { router, whatsappNumber, enquiryList, enquiryCounts, latestEnquiryId, enquiriesAfter };

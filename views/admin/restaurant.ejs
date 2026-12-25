@@ -1,0 +1,113 @@
+<%- include("partials/top") %>
+<div class="head-row">
+    <h1>Restaurant</h1>
+    <a href="/restaurant" target="_blank" rel="noopener">See the menu page</a>
+</div>
+<nav class="subnav" aria-label="Restaurant">
+    <a href="/admin/restaurant"<% if (tab !== "dishes") { %> class="plain"<% } %>>Dishes</a>
+    <a href="/admin/restaurant?tab=categories"<% if (tab !== "categories") { %> class="plain"<% } %>>Categories</a>
+</nav>
+
+<% if (tab === "categories") { %>
+<h2>Add a category</h2>
+<form method="post" action="/admin/restaurant/categories" class="panel">
+    <label>Name <input name="name" required maxlength="30" placeholder="For example: Specials"></label>
+    <button type="submit">Add category</button>
+</form>
+<h2>Categories</h2>
+<div class="table">
+    <% if (!categories.length) { %>
+    <p class="empty">No category. Add one before adding dishes.</p>
+    <% } else { %>
+    <table class="stack">
+        <thead><tr><th>Name</th><th>Dishes</th><th><span class="hidden">Actions</span></th></tr></thead>
+        <tbody>
+        <% for (const category of categories) { %>
+            <tr>
+                <td>
+                    <form method="post" action="/admin/restaurant/categories/<%= category.id %>" class="inline">
+                        <input name="name" required maxlength="30" value="<%= category.name %>" aria-label="Name of category <%= category.name %>">
+                        <button type="submit" class="plain">Save name</button>
+                    </form>
+                </td>
+                <td><%= category.dishes %> <%= category.dishes === 1 ? "dish" : "dishes" %></td>
+                <td>
+                    <form method="post" action="/admin/restaurant/categories/<%= category.id %>/delete" data-confirm="Delete this category?" class="inline">
+                        <button type="submit" class="plain"<% if (category.dishes) { %> disabled<% } %>>Delete</button>
+                    </form>
+                </td>
+            </tr>
+        <% } %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+<p class="hint">A category can be deleted only when no dish is in it. An empty category is not shown on the website.</p>
+
+<% } else { %>
+<div class="head-row">
+    <h2>Dishes (<%= dishes.length %>)</h2>
+    <% if (form) { %><a class="button plain" href="/admin/restaurant">Close form</a>
+    <% } else { %><a class="button" href="/admin/restaurant?edit=new">Add a dish</a><% } %>
+</div>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<% if (form) { %>
+<form method="post" action="/admin/restaurant/dishes<%= form.id ? `/${form.id}` : "" %>" class="panel dish-form" id="dish-form">
+    <div class="photo-pick">
+        <div class="photo-box" id="photo-box"><% if (form.photo) { %><img src="<%= form.photo %>" alt="Current photo"><% } else { %>The photo shows here<% } %></div>
+        <label>Dish photo <input type="file" name="file" accept="image/jpeg,image/png,image/webp"></label>
+    </div>
+    <label>Dish name <input name="name" required maxlength="60" value="<%= form.name %>"></label>
+    <label>Price (₹) <input name="price" type="number" required min="1" max="100000" step="1" value="<%= form.price %>"></label>
+    <label>Type
+        <select name="veg">
+            <option value="1">Veg</option>
+            <option value="0"<% if (!form.veg) { %> selected<% } %>>Non-veg</option>
+        </select>
+    </label>
+    <label class="wide">Description <input name="description" maxlength="200" value="<%= form.description %>"></label>
+    <fieldset class="checks">
+        <legend>Categories</legend>
+        <% for (const category of categories) { %>
+        <label><input type="checkbox" name="category" value="<%= category.id %>"<% if (form.categories.includes(category.id)) { %> checked<% } %>><%= category.name %></label>
+        <% } %>
+    </fieldset>
+    <button type="submit"><%= form.id ? "Save changes" : "Save dish" %></button>
+</form>
+<% } %>
+<div data-live="dishes">
+    <div class="table">
+    <% if (!dishes.length) { %>
+        <p class="empty">No dish yet. The website says the menu is being prepared until you add one.</p>
+    <% } else { %>
+        <table class="stack dtable">
+            <thead><tr><th>Photo</th><th>Dish</th><th>Price</th><th>Today</th><th>Website</th><th><span class="hidden">Actions</span></th></tr></thead>
+            <tbody>
+            <% for (const dish of dishes) { %>
+                <tr>
+                    <td><% if (dish.photo) { %><img class="thumb" src="<%= dish.photo %>" alt="" loading="lazy"><% } else { %><div class="thumb">No photo</div><% } %></td>
+                    <td><i class="vm vm-<%= dish.veg ? "veg" : "non" %>" role="img" aria-label="<%= dish.veg ? "Veg" : "Non-veg" %>"></i><%= dish.name %>
+                        <small><%= categories.filter((category) => dish.categories.includes(category.id)).map((category) => category.name).join(", ") || "No category" %></small></td>
+                    <td><%= priceText(dish.price) %></td>
+                    <% for (const [what, on, off] of [["available", "Available", "Finished"], ["shown", "Shown", "Hidden"]]) { %>
+                    <td>
+                        <form method="post" action="/admin/restaurant/dishes/<%= dish.id %>/switch" data-inline>
+                            <input type="hidden" name="what" value="<%= what %>">
+                            <input type="hidden" name="to" value="<%= !dish[what] %>">
+                            <button type="submit" class="switch-btn" aria-pressed="<%= dish[what] %>" data-key="<%= what %>-<%= dish.id %>" aria-label="<%= dish.name %>: <%= dish[what] ? on : off %>. Press to change"><%= dish[what] ? on : off %></button>
+                        </form>
+                    </td>
+                    <% } %>
+                    <td class="actions">
+                        <a class="button plain" href="/admin/restaurant?edit=<%= dish.id %>" aria-label="Edit <%= dish.name %>">Edit</a>
+                        <form method="post" action="/admin/restaurant/dishes/<%= dish.id %>/delete" data-confirm="Delete this dish? Old orders keep it."><button type="submit" class="plain">Delete</button></form>
+                    </td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    <% } %>
+    </div>
+</div>
+<% } %>
+<%- include("partials/bottom") %>

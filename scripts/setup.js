@@ -56,7 +56,9 @@ async function main() {
     const urls = Object.fromEntries(Object.entries(DATABASES).map(([name, database]) =>
         [name, `postgresql://${ROLE}:${encodeURIComponent(password)}@${host}:${port}/${database}`]));
     const kept = text.split(/\r?\n/).filter((line) => line && !Object.keys(urls).some((name) => line.startsWith(`${name}=`)));
-    fs.writeFileSync(envFile, [...kept, ...Object.entries(urls).map(([name, url]) => `${name}=${url}`), ""].join("\n"));
+    // The secret that locks the food-order PINs. Made once, then kept
+    const secret = current.PIN_SECRET ? [] : [`PIN_SECRET=${crypto.randomBytes(32).toString("hex")}`];
+    fs.writeFileSync(envFile, [...kept, ...Object.entries(urls).map(([name, url]) => `${name}=${url}`), ...secret, ""].join("\n"));
     console.log("Saved the connection settings in .env (never put this file on GitHub).");
 
     await migrate(urls.DATABASE_URL);

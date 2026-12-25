@@ -1,0 +1,82 @@
+<%- include("partials/top") %>
+<h1>Food Orders</h1>
+<% const goLabel = { accepted: "Accept order", preparing: "Start preparing", ready: "Mark ready", out_for_delivery: "Out for delivery", delivered: "Mark delivered" }; %>
+<% const inr = (amount) => `₹${amount.toLocaleString("en-IN")}`; %>
+<div data-live="food-now">
+    <% for (const [title, list, empty] of [["New orders", waiting, "No new order. This page checks every 10 seconds and beeps."], ["In the kitchen", kitchen, "Nothing is being prepared."]]) { %>
+    <h2><%= title %> (<%= list.length %>)</h2>
+    <% if (!list.length) { %>
+    <div class="table"><p class="empty"><%= empty %></p></div>
+    <% } else { %>
+    <div class="tickets">
+        <% for (const order of list) { %>
+        <article class="ticket<%= order.status === "pending" ? " ticket--new" : "" %>">
+            <header>
+                <div>
+                    <div class="ticket__room">Room <%= order.room_number %></div>
+                    <div><%= order.guest_name %></div>
+                    <small>Order #<%= order.id %> · <%= order.reference || `Desk booking ${order.booking_id}` %><br><%= order.placed %></small>
+                </div>
+                <span class="fs fs-<%= order.status %>"><%= order.status === "pending" ? "New" : foodStatuses[order.status] %></span>
+            </header>
+            <% if (order.booking_status !== "checked_in") { %><p class="ticket__gone">This guest has checked out.</p><% } %>
+            <ul>
+                <% for (const item of order.items) { %>
+                <li><span><%= item.qty %> × <%= item.name %> <span class="ticket__each">@ <%= inr(item.price) %></span></span><span><%= inr(item.price * item.qty) %></span></li>
+                <% } %>
+            </ul>
+            <div class="ticket__sum"><span>Total</span><span><%= priceText(order.total) %></span></div>
+            <div class="ticket__go">
+                <% for (const to of next[order.status]) { %>
+                <% const stop = to === "rejected" || to === "cancelled"; %>
+                <form method="post" action="/admin/food-orders/<%= order.id %>/status?<%= query %>" data-inline<% if (stop) { %> data-confirm="<%= to === "rejected" ? "Reject" : "Cancel" %> order #<%= order.id %>?"<% } %>>
+                    <input type="hidden" name="from" value="<%= order.status %>">
+                    <button type="submit" name="to" value="<%= to %>"<% if (stop) { %> class="plain"<% } %> data-key="<%= to %>-<%= order.id %>"><%= stop ? (to === "rejected" ? "Reject" : "Cancel") : goLabel[to] %></button>
+                </form>
+                <% } %>
+            </div>
+        </article>
+        <% } %>
+    </div>
+    <% } %>
+    <% } %>
+</div>
+
+<h2>All orders</h2>
+<form method="get" action="/admin/food-orders" class="panel food-filters">
+    <label>Order ID or guest name <input name="q" type="search" maxlength="60" value="<%= filters.q %>"></label>
+    <label>Date <input name="date" type="date" value="<%= filters.date %>"></label>
+    <label>Room <input name="room" maxlength="10" value="<%= filters.room %>"></label>
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            <% for (const [id, label] of Object.entries(foodStatuses)) { %><option value="<%= id %>"<% if (filters.status === id) { %> selected<% } %>><%= label %></option><% } %>
+        </select>
+    </label>
+    <button type="submit">Search</button>
+    <a class="button plain" href="/admin/food-orders">Clear</a>
+</form>
+<div data-live="food-all">
+    <p class="found"><strong><%= orders.length === 200 ? "200 or more" : orders.length %> <%= orders.length === 1 ? "order" : "orders" %> found</strong></p>
+    <div class="table">
+    <% if (!orders.length) { %>
+        <p class="empty">No order matches.</p>
+    <% } else { %>
+        <table class="stack food-table">
+            <thead><tr><th>Order</th><th>Guest</th><th>Dishes</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+            <% for (const order of orders) { %>
+                <tr>
+                    <td>#<%= order.id %><small><%= order.placed %></small></td>
+                    <td>Room <%= order.room_number %> · <%= order.guest_name %><small><%= order.reference || `Desk booking ${order.booking_id}` %></small></td>
+                    <td><% for (const item of order.items) { %><div><%= item.qty %> × <%= item.name %> @ <%= inr(item.price) %></div><% } %></td>
+                    <td><%= priceText(order.total) %></td>
+                    <td><span class="fs fs-<%= order.status %>"><%= foodStatuses[order.status] %></span></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    <% } %>
+    </div>
+</div>
+<%- include("partials/bottom") %>

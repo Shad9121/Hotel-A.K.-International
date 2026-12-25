@@ -237,3 +237,61 @@ td a.button { padding:4px 12px; margin-right:6px; }
     .type { grid-template-columns:1fr; gap:6px; }
     .face { width:96px; }
 }
+
+/* Restaurant and food orders */
+.head-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:18px 0 12px; }
+.head-row h1, .head-row h2 { margin:0; }
+.vm { display:inline-grid; place-items:center; width:15px; height:15px; border:2px solid; margin-right:7px; vertical-align:-2px; }
+.vm::after { content:""; }
+.vm-veg { color:#1f7a37; }
+.vm-veg::after { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.vm-non { color:#8c2d1c; }
+.vm-non::after { border-inline:4px solid transparent; border-bottom:6px solid currentColor; }
+.thumb { width:52px; height:52px; display:grid; place-items:center; object-fit:cover; background:var(--stone); border:1px solid var(--line); color:var(--muted); font-size:.7rem; text-align:center; white-space:normal; }
+.dtable td { vertical-align:middle; }
+.switch-btn { min-width:104px; background:#fff; }
+.switch-btn[aria-pressed="true"] { color:#2f6b3c; border-color:#2f6b3c; }
+.switch-btn[aria-pressed="false"] { color:#a32a1f; border-color:#a32a1f; }
+.dish-form { margin-bottom:12px; }
+.photo-pick { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.photo-box { width:150px; height:150px; display:grid; place-items:center; overflow:hidden; padding:8px; text-align:center; background:var(--stone); border:1px dashed var(--bronze); color:var(--muted); }
+.photo-box img { width:100%; height:100%; object-fit:cover; }
+.checks { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px 18px; border:0; }
+.checks legend { font-weight:500; margin-bottom:6px; }
+.panel .checks label { display:flex; gap:6px; align-items:center; min-height:32px; font-weight:400; }
+.panel .checks input { width:auto; }
+.pinbox { display:inline-block; border:1px dashed var(--bronze); padding:1px 8px; font-size:1.15rem; font-weight:700; letter-spacing:.14em; font-variant-numeric:tabular-nums; }
+.pin-make { margin-top:6px; }
+.tickets { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:14px; }
+.ticket { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); padding:16px 18px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ticket--new { background:var(--ink); border-color:var(--ink); color:#fff; padding:20px 22px; box-shadow:inset 0 0 0 4px var(--ink), inset 0 0 0 5px var(--bronze); }
+.ticket header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.ticket__room { font:400 1.7rem/1.15 Marcellus, Georgia, serif; }
+.ticket__each { color:var(--muted); font-size:.9rem; }
+.ticket__gone { margin-top:10px; padding:6px 10px; border:1px solid #a32a1f; background:#fff; color:#a32a1f; font-weight:700; }
+.ticket ul { list-style:none; margin:12px 0; border-top:1px solid var(--line); }
+.ticket li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line); }
+.ticket__sum { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700; margin-bottom:12px; }
+.ticket__go { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+.ticket__go form:first-child { flex:1; }
+.ticket__go button { width:100%; min-height:42px; }
+.ticket--new ul, .ticket--new li { border-color:#3d3f40; }
+.ticket--new small, .ticket--new .ticket__each { color:#c9cbcc; }
+.ticket--new button.plain { color:#fff; border-color:#55595a; }
+.fs { display:inline-block; padding:1px 10px; border:1px solid currentColor; font-size:.95rem; font-weight:700; white-space:nowrap; }
+.fs-pending { color:#fff; background:var(--bronze); border-color:var(--bronze); }
+.fs-accepted, .fs-preparing { color:#3f5871; }
+.fs-ready, .fs-out_for_delivery { color:var(--bronze); }
+.fs-delivered { color:#2f6b3c; }
+.fs-rejected, .fs-cancelled { color:#a32a1f; }
+.food-filters { grid-template-columns:2fr 1fr 1fr 1fr auto auto; }
+.food-table td { vertical-align:top; white-space:normal; }
+@media (max-width:1100px) { .food-filters { grid-template-columns:1fr 1fr; } }
+@media (max-width:720px) {
+    .food-filters { grid-template-columns:1fr; }
+    .stack thead { display:none; }
+    .stack, .stack tbody, .stack tr, .stack td { display:block; width:100%; }
+    .stack tr { padding:8px 0; border-bottom:1px solid var(--line); }
+    .stack td { border:0; padding:4px 14px; white-space:normal; }
+    .stack .inline { display:flex; flex-wrap:wrap; }
+}
