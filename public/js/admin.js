@@ -257,3 +257,125 @@ if (offerForm) {
     offerForm.addEventListener("input", example);
     example();
 }
+
+// Edit booking: shows the new total and which rooms are free while the form is changed. The server checks everything again
+const editForm = document.querySelector("#edit-form");
+
+if (editForm) {
+    const was = JSON.parse(editForm.dataset.was);
+    const others = JSON.parse(editForm.dataset.others);
+    const fields = editForm.elements;
+    const tiles = [...editForm.querySelectorAll("input[name='room_id']")];
+    const staying = was.status === "checked_in";
+    const rupees = (amount) => (amount === null ? "Not set" : `₹${amount.toLocaleString("en-IN")}`);
+    const dmy = (iso) => (iso ? iso.split("-").reverse().join("-") : "Not set");
+    const dayName = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "");
+    const nights = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000) || 0;
+    const addDays = (iso, count) => new Date(Date.parse(iso) + count * 86400000).toISOString().slice(0, 10);
+    const oldCount = nights(was.check_in, was.check_out);
+    const oldTotal = was.price_per_night === null ? null : was.price_per_night * oldCount;
+
+    // Text is set as text, so nothing typed by a person is read as HTML
+    const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    const row = (label, before, after) => {
+        const line = document.createElement("div");
+        const value = document.createElement("dd");
+        if (before !== after) {
+            line.className = "changed";
+            value.append(make("s", before));
+        }
+        value.append(String(after));
+        line.append(make("dt", label), value);
+        return line;
+    };
+
+    function update() {
+        const from = fields.check_in.value;
+        const to = fields.check_out.value;
+        const count = from && to ? Math.max(nights(from, to), 0) : 0;
+        fields.check_out.min = from ? addDays(from, 1) : "";
+
+        editForm.querySelector("[data-day='check_in']").textContent = dayName(from) + (staying ? ". Fixed, because the guest has checked in." : "");
+        editForm.querySelector("[data-day='check_out']").textContent = dayName(to);
+        document.querySelector("#count").textContent = `${count} ${count === 1 ? "night" : "nights"}`;
+        editForm.querySelector("[data-step='-1']").disabled = count <= 1 || addDays(to, -1) < was.today;
+        editForm.querySelector("[data-step='1']").disabled = !to;
+
+        const taken = (room) => count > 0 && others.some((b) => b.room === room && b.from < to && from < b.to);
+        for (const tile of tiles) {
+            const busy = taken(Number(tile.value));
+            tile.disabled = busy || Boolean(tile.dataset.blocked);
+            tile.nextElementSibling.querySelector("small").textContent = busy ? "Booked"
+                : tile.dataset.blocked || (Number(tile.value) === was.room_id ? "Current room" : "Free");
+        }
+
+        const tile = tiles.find((input) => input.checked);
+        const sameType = !tile || tile.dataset.type === was.type;
+        const price = sameType ? was.price_per_night : Number(tile.dataset.price) || null;
+        const room = tile ? tile.dataset.number : "Not chosen";
+        const total = price === null ? null : price * count;
+
+        const problem = count < 1 ? "Check-out must be after check-in."
+            : !staying && from !== was.check_in && from < was.today ? "Check-in cannot be before today."
+            : to !== was.check_out && to < was.today ? "Check-out cannot be before today."
+            : !tile ? "Choose a room."
+            : taken(Number(tile.value)) ? `Room ${room} is booked on these dates. Pick a free room or change the dates.`
+            : tile.dataset.blocked ? `Room ${room} cannot be used now (${tile.dataset.blocked}). Pick another room.`
+            : "";
+
+        const gap = total === null || oldTotal === null ? null : total - oldTotal;
+        const change = gap === null ? "" : gap > 0 ? `${rupees(gap)} more than before` : gap < 0 ? `${rupees(-gap)} less than before` : "Same as before";
+        const note = change ? `${change} (taxes extra)` : "Taxes extra";
+
+        for (const shown of document.querySelectorAll("[data-total]")) {
+            if (shown.textContent !== rupees(total)) {
+                shown.classList.remove("flash");
+                void shown.offsetWidth;
+                shown.classList.add("flash");
+                shown.textContent = rupees(total);
+            }
+        }
+        const diff = document.querySelector("#diff");
+        diff.textContent = note;
+        diff.classList.toggle("moved", Boolean(gap));
+        document.querySelector("#dock-note").textContent = problem ? "Check the room and dates" : note;
+
+        document.querySelector("#summary").replaceChildren(
+            row("Room", was.room, room),
+            row("Nights", oldCount, count),
+            row("Price a night", rupees(was.price_per_night), rupees(price)),
+            row("Check-out", dmy(was.check_out), dmy(to)),
+        );
+
+        const why = [];
+        if (!sameType) {
+            why.push("The room type changed, so the new room's price applies.");
+            // The guest has already slept here at the old price, so say that those nights change too
+            if (staying && was.check_in < was.today) why.push("It applies to every night of this stay, including the nights already spent.");
+            if (was.offer_name) why.push(`The offer "${was.offer_name}" no longer applies.`);
+        } else if (was.offer_name) {
+            why.push(`Offer: ${was.offer_name}`);
+        }
+        if (staying && tile && Number(tile.value) !== was.room_id) why.push(`Room ${was.room} will be marked Cleaning.`);
+        document.querySelector("#why").textContent = why.join(" ");
+
+        const warning = document.querySelector("#problem");
+        warning.textContent = problem;
+        warning.hidden = !problem;
+
+        const changed = ["guest_name", "phone", "check_in", "check_out", "adults", "children", "note"]
+            .some((name) => fields[name].value !== String(was[name])) || Number(tile?.value) !== was.room_id;
+        for (const save of document.querySelectorAll("[data-save]")) {
+            save.disabled = Boolean(problem) || !changed;
+        }
+    }
+
+    for (const button of editForm.querySelectorAll("[data-step]")) {
+        button.addEventListener("click", () => {
+            fields.check_out.value = addDays(fields.check_out.value, Number(button.dataset.step));
+            update();
+        });
+    }
+    editForm.addEventListener("input", update);
+    update();
+}

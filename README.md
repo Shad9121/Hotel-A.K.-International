@@ -11,6 +11,10 @@ Needs PostgreSQL on your computer.
 
 Other commands: `npm run admin-password` (new password), `npm run migrate` (apply new database changes), `npm test`.
 
+## Changing a booking
+
+**Edit** next to a booking changes its dates, room and guest details, for bookings that are booked or checked in. The same room type keeps the agreed rate; another type takes that room's usual price, for all nights of the stay. A checked-in guest's arrival day is fixed, and a room they leave is marked Cleaning.
+
 ## Dashboard graphs
 
 The admin Dashboard shows rooms booked, booking amount and staff present for 7 days, 30 days or 12 months.

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit booking – prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="../public/css/admin.css">
+<style>
+.sample { padding:8px 16px; background:#fff; border-bottom:1px solid var(--line); color:var(--muted); }
+.app { min-height:calc(100vh - 42px); }
+::selection { background:var(--bronze); color:#fff; }
+input, button { accent-color:var(--bronze); }
+button, input { min-height:42px; }
+button:not(:disabled):hover { filter:brightness(1.12); }
+button.plain:not(:disabled):hover { border-color:var(--ink); filter:none; }
+.lead { color:var(--muted); margin:4px 0 16px; }
+.st-in { color:#2f6b3c; }
+.st-due { color:#3f5871; }
+
+/* Booking list */
+.list { font-variant-numeric:tabular-nums; }
+.list td { vertical-align:middle; }
+.list tbody tr:hover { background:#f7f7f6; }
+.list td:last-child { text-align:right; }
+
+/* Page head */
+.back { display:inline-flex; align-items:center; gap:4px; background:none; border:0; padding:0; color:var(--bronze); font-weight:500; margin-bottom:4px; }
+.head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:6px 0 20px; }
+.head p { font-size:1.2rem; font-weight:700; }
+
+.edit { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:20px; align-items:start; }
+.sheet { background:#fff; border:1px solid var(--line); }
+.sheet section { padding:20px 24px 24px; }
+.sheet section + section { border-top:1px solid var(--line); }
+.sheet h2 { margin:0 0 14px; }
+
+/* Fields */
+.fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+.field { display:grid; gap:4px; align-content:start; font-weight:500; }
+.field input { width:100%; }
+.field small { max-width:none; font-weight:400; }
+.wide { grid-column:1 / -1; }
+input:disabled { background:var(--stone); color:var(--muted); opacity:1; }
+.nights { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }
+.nights output { min-width:92px; text-align:center; font-size:1.2rem; font-weight:700; font-variant-numeric:tabular-nums; }
+
+/* Room picker: one line for each type, one tile for each room */
+.type { display:grid; grid-template-columns:150px minmax(0, 1fr); gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+.type:first-of-type { border-top:0; padding-top:0; }
+.type strong { display:block; }
+.type span.rate { color:var(--muted); font-variant-numeric:tabular-nums; }
+.tiles { display:flex; flex-wrap:wrap; gap:8px; }
+.tile { position:relative; }
+.tile input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; }
+.face { display:grid; place-items:center; width:104px; min-height:62px; padding:6px; border:1px solid var(--line); background:#fff; cursor:pointer; line-height:1.2; }
+.face b { font-size:1.3rem; font-variant-numeric:tabular-nums; }
+.face small { font-size:.9rem; }
+.face:hover { border-color:var(--bronze); }
+.tile input:checked + .face { background:var(--bronze); border-color:var(--bronze); color:#fff; }
+.tile input:checked + .face small { color:#fff; }
+.tile input:focus-visible + .face { outline:2px solid var(--ink); outline-offset:2px; }
+.tile input:disabled + .face { background:var(--stone); color:var(--muted); border-style:dashed; cursor:not-allowed; }
+.tile input:disabled:checked + .face { background:#fff; color:#a32a1f; border:2px solid #a32a1f; }
+.tile input:disabled:checked + .face small { color:#a32a1f; }
+
+/* What the change does to the bill */
+.bill { position:sticky; top:20px; background:var(--ink); color:#fff; padding:22px 24px 24px; font-variant-numeric:tabular-nums; }
+.bill h2 { margin:0; font-size:1.05rem; color:#c9cbcc; }
+.total { font-size:2.8rem; font-weight:700; line-height:1.15; margin-top:4px; }
+.diff { font-size:1.1rem; color:#c9cbcc; }
+.diff.moved { color:#e3c48f; font-weight:700; }
+.bill dl { margin:18px 0 0; border-top:1px solid #3d3f40; }
+.bill dl div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #3d3f40; }
+.bill dt { color:#c9cbcc; }
+.bill dd { text-align:right; }
+.bill dd s { color:#a9acad; margin-right:8px; }
+.bill .changed dd { font-weight:700; }
+.why { margin-top:12px; color:#c9cbcc; }
+.problem { margin-top:16px; padding:10px 12px; background:#fff; color:#8d2318; font-weight:700; }
+.bill button { width:100%; margin-top:14px; }
+.bill button.plain { margin-top:8px; color:#fff; border-color:#55595a; }
+.bill button.plain:not(:disabled):hover { border-color:#fff; }
+.bill button:disabled { opacity:1; background:#3d3f40; border-color:#3d3f40; color:#b9bbbc; }
+.dock { display:none; }
+
+.flash { animation:flash .5s cubic-bezier(.16,1,.3,1); }
+@keyframes flash { from { opacity:.25; transform:translateY(4px); } }
+@media (prefers-reduced-motion:reduce) { .flash { animation:none; } }
+
+@media (max-width:1100px) {
+    .edit { grid-template-columns:1fr; }
+    .bill { position:static; }
+    .bill [data-save] { display:none; }
+    .dock { display:flex; position:sticky; bottom:0; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; padding:10px 14px; background:var(--ink); color:#fff; border-top:2px solid var(--bronze); font-variant-numeric:tabular-nums; }
+    .dock b { display:block; font-size:1.35rem; line-height:1.2; }
+    .dock span { color:#c9cbcc; }
+    .dock button:disabled { opacity:1; background:#3d3f40; border-color:#3d3f40; color:#b9bbbc; }
+}
+@media (max-width:720px) {
+    .sheet section { padding:18px 16px 20px; }
+    .fields { grid-template-columns:1fr; }
+    .type { grid-template-columns:1fr; gap:6px; }
+    .face { width:96px; }
+    .list thead { display:none; }
+    .list, .list tbody, .list tr, .list td { display:block; }
+    .list tr { display:grid; grid-template-columns:1fr auto; padding:10px 14px; border-bottom:1px solid var(--line); }
+    .list td { border:0; padding:2px 0; white-space:normal; }
+    .list td:first-child { font-weight:700; }
+}
+</style>
+</head>
+<body>
+<p class="sample">Prototype: namoona data aur namoona price. Yahan kuch save nahi hota.</p>
+<div class="app">
+    <nav aria-label="Admin menu">
+        <strong>A.K. International</strong>
+        <a href="#">Dashboard</a>
+        <a href="#" aria-current="page">Bookings</a>
+        <a href="#">Rooms</a>
+        <a href="#">Offers</a>
+        <a href="#">Enquiries</a>
+        <a href="#">Gallery</a>
+        <a href="#">Attendance</a>
+    </nav>
+    <main>
+        <p class="notice" role="status" id="notice" hidden></p>
+
+        <section id="list">
+            <h1>Bookings</h1>
+            <p class="lead">Press Edit to extend a stay, move a guest or correct their details.</p>
+            <div class="table">
+                <table class="list">
+                    <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Amount</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="editor" hidden>
+            <button type="button" class="back" data-back>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Bookings
+            </button>
+            <h1>Edit booking</h1>
+            <div class="head"><p id="who"></p><span class="st" id="status"></span></div>
+
+            <div class="edit">
+                <form id="form" class="sheet">
+                    <section aria-labelledby="h-stay">
+                        <h2 id="h-stay">Stay</h2>
+                        <div class="fields">
+                            <label class="field">Check-in <input name="in" type="date" required><small id="in-day"></small></label>
+                            <label class="field">Check-out <input name="out" type="date" required><small id="out-day"></small></label>
+                        </div>
+                        <div class="nights">
+                            <button type="button" class="plain" id="less">− 1 night</button>
+                            <output id="count"></output>
+                            <button type="button" class="plain" id="more">+ 1 night</button>
+                        </div>
+                    </section>
+                    <section aria-labelledby="h-room">
+                        <h2 id="h-room">Room</h2>
+                        <div id="rooms" role="radiogroup" aria-labelledby="h-room"></div>
+                    </section>
+                    <section aria-labelledby="h-guest">
+                        <h2 id="h-guest">Guest</h2>
+                        <div class="fields">
+                            <label class="field">Name <input name="guest" required maxlength="100"></label>
+                            <label class="field">Phone <input name="phone" type="tel" required maxlength="20"></label>
+                            <label class="field">Adults <input name="adults" type="number" min="1" max="20" required></label>
+                            <label class="field">Children <input name="children" type="number" min="0" max="20" required></label>
+                            <label class="field wide">Note <input name="note" maxlength="500" placeholder="Late arrival, extra bed…"></label>
+                        </div>
+                    </section>
+                </form>
+
+                <aside class="bill" aria-labelledby="h-bill">
+                    <h2 id="h-bill">New total</h2>
+                    <div aria-live="polite">
+                        <p class="total" id="total"></p>
+                        <p class="diff" id="diff"></p>
+                    </div>
+                    <dl id="summary"></dl>
+                    <p class="why" id="why"></p>
+                    <p class="problem" role="alert" id="error" hidden></p>
+                    <button type="submit" form="form" data-save>Save changes</button>
+                    <button type="button" class="plain" data-back>Back without saving</button>
+                </aside>
+            </div>
+            <div class="dock">
+                <div><b id="dock-total"></b><span id="dock-note"></span></div>
+                <button type="submit" form="form" data-save>Save changes</button>
+            </div>
+        </section>
+    </main>
+</div>
+<script>
+const TODAY = "2026-12-25";
+const types = [
+    { name: "Standard", price: 1500, rooms: ["101", "102"] },
+    { name: "Deluxe", price: 2000, rooms: ["201", "202"] },
+    { name: "Super Deluxe", price: 2500, rooms: ["301"] },
+    { name: "Suite", price: 4000, rooms: ["401"] },
+];
+const bookings = [
+    { guest: "Sample Guest A", phone: "90000 00001", room: "201", in: "2026-12-25", out: "2026-12-27", adults: 2, children: 0, note: "", rate: 2000, status: "Checked in" },
+    { guest: "Sample Guest B", phone: "90000 00002", room: "101", in: "2026-12-28", out: "2026-12-30", adults: 1, children: 0, note: "Late arrival", rate: 1500, status: "Booked" },
+    { guest: "Sample Guest C", phone: "90000 00003", room: "202", in: "2026-12-29", out: "2026-12-31", adults: 2, children: 1, note: "", rate: 2000, status: "Booked" },
+];
+const keys = ["guest", "phone", "room", "in", "out", "adults", "children", "note"];
+
+const $ = (id) => document.getElementById(id);
+const form = $("form");
+const f = form.elements;
+const rupees = (n) => "₹" + n.toLocaleString("en-IN");
+const dmy = (iso) => iso.split("-").reverse().join("-");
+const longDay = (iso) => iso ? new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
+const nights = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000) || 0;
+const plural = (n) => `${n} ${n === 1 ? "night" : "nights"}`;
+const addDays = (iso, n) => { const d = new Date(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const typeOf = (no) => types.find((t) => t.rooms.includes(no));
+let current;
+
+// Another booking holds this room on at least one of these nights
+const taken = (no, from, to) => bookings.some((b) => b !== current && b.room === no && b.in < to && from < b.out);
+
+// Make an element with a class and text, so nothing typed by a person is read as HTML
+const el = (tag, text = "", className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+const statusTag = (b) => el("span", b.status, "st " + (b.status === "Checked in" ? "st-in" : "st-due"));
+
+function list() {
+    $("rows").replaceChildren(...bookings.map((b) => {
+        const tr = document.createElement("tr");
+        const count = nights(b.in, b.out);
+        for (const value of [b.guest, "Room " + b.room, `${dmy(b.in)} to ${dmy(b.out)}`, rupees(b.rate * count), statusTag(b)]) {
+            const td = tr.insertCell();
+            td.append(value);
+        }
+        const button = el("button", "Edit", "plain");
+        button.setAttribute("aria-label", "Edit booking of " + b.guest);
+        button.onclick = () => open(b);
+        tr.insertCell().append(button);
+        return tr;
+    }));
+}
+
+function buildRooms() {
+    $("rooms").replaceChildren(...types.map((type) => {
+        const line = el("div", "", "type");
+        const name = el("div");
+        name.append(el("strong", type.name), el("span", `${rupees(type.price)} a night`, "rate"));
+        const tiles = el("div", "", "tiles");
+        tiles.append(...type.rooms.map((no) => {
+            const tile = el("label", "", "tile");
+            const input = Object.assign(document.createElement("input"), { type: "radio", name: "room", value: no });
+            const face = el("span", "", "face");
+            face.append(el("b", no), el("small"));
+            tile.append(input, face);
+            return tile;
+        }));
+        line.append(name, tiles);
+        return line;
+    }));
+}
+
+function open(b) {
+    current = b;
+    $("list").hidden = true;
+    $("editor").hidden = false;
+    $("notice").hidden = true;
+    const staying = b.status === "Checked in";
+    $("who").textContent = b.guest;
+    $("status").replaceWith(Object.assign(statusTag(b), { id: "status" }));
+    buildRooms();
+    for (const key of keys) f[key].value = b[key];
+    f.in.disabled = staying;
+    f.in.min = staying ? "" : TODAY;
+    update();
+    scrollTo(0, 0);
+}
+
+// Same type of room keeps the agreed rate; a different type takes that room's price
+const newRate = () => typeOf(f.room.value) === typeOf(current.room) ? current.rate : typeOf(f.room.value).price;
+
+function row(label, before, after) {
+    const div = el("div", "", before === after ? "" : "changed");
+    const dd = el("dd");
+    if (before !== after) dd.append(el("s", before));
+    dd.append(String(after));
+    div.append(el("dt", label), dd);
+    return div;
+}
+
+function update() {
+    const from = f.in.value;
+    const to = f.out.value;
+    const count = Math.max(nights(from, to), 0);
+    const staying = current.status === "Checked in";
+    f.out.min = from ? addDays(from, 1) : "";
+
+    $("in-day").textContent = longDay(from) + (staying ? ". Fixed, because the guest has checked in." : "");
+    $("out-day").textContent = longDay(to);
+    $("count").textContent = plural(count);
+    $("less").disabled = count <= 1 || (staying && to <= TODAY);
+    $("more").disabled = !to;
+
+    for (const input of f.room) {
+        const busy = count > 0 && taken(input.value, from, to);
+        input.disabled = busy;
+        input.nextElementSibling.lastElementChild.textContent = busy ? "Booked"
+            : input.value === current.room ? "Current room"
+            : "Free";
+    }
+
+    const error = count < 1 ? "Check-out must be after check-in."
+        : staying && to < TODAY ? "Check-out cannot be before today."
+        : taken(f.room.value, from, to) ? `Room ${f.room.value} is booked on these dates. Pick a free room or change the dates.`
+        : "";
+    const changed = keys.some((key) => f[key].value !== String(current[key]));
+
+    const rate = newRate();
+    const oldCount = nights(current.in, current.out);
+    const total = rupees(rate * count);
+    const gap = rate * count - current.rate * oldCount;
+    const diff = gap > 0 ? `${rupees(gap)} more than before`
+        : gap < 0 ? `${rupees(-gap)} less than before`
+        : "Same as before";
+
+    if ($("total").textContent && $("total").textContent !== total) {
+        $("total").classList.remove("flash");
+        void $("total").offsetWidth;
+        $("total").classList.add("flash");
+    }
+    $("total").textContent = $("dock-total").textContent = total;
+    $("diff").textContent = diff;
+    $("diff").classList.toggle("moved", gap !== 0);
+    $("dock-note").textContent = error ? (count < 1 ? "Check the dates" : "Room or date problem") : diff;
+
+    $("summary").replaceChildren(
+        row("Room", current.room, f.room.value),
+        row("Nights", oldCount, count),
+        row("Price a night", rupees(current.rate), rupees(rate)),
+        row("Check-out", dmy(current.out), to ? dmy(to) : "Not set"),
+    );
+    const why = [];
+    if (rate !== current.rate) why.push("The room type changed, so the new room's price applies.");
+    if (staying && f.room.value !== current.room) why.push(`Room ${current.room} will be marked Cleaning.`);
+    $("why").textContent = why.join(" ");
+
+    $("error").textContent = error;
+    $("error").hidden = !error;
+    for (const save of document.querySelectorAll("[data-save]")) save.disabled = Boolean(error) || !changed;
+}
+
+function step(n) {
+    f.out.value = addDays(f.out.value, n);
+    update();
+}
+$("less").onclick = () => step(-1);
+$("more").onclick = () => step(1);
+
+form.addEventListener("input", update);
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    Object.assign(current, {
+        rate: newRate(), room: f.room.value, in: f.in.value, out: f.out.value,
+        guest: f.guest.value, phone: f.phone.value, adults: Number(f.adults.value),
+        children: Number(f.children.value), note: f.note.value,
+    });
+    close(`Saved. ${current.guest}: room ${current.room}, check-out ${dmy(current.out)}, total ${rupees(current.rate * nights(current.in, current.out))}.`);
+});
+
+function close(message) {
+    $("editor").hidden = true;
+    $("list").hidden = false;
+    $("notice").textContent = message || "";
+    $("notice").hidden = !message;
+    $("total").textContent = "";
+    list();
+    scrollTo(0, 0);
+}
+for (const back of document.querySelectorAll("[data-back]")) back.onclick = () => close();
+
+list();
+// ?edit=0 opens one booking straight away
+const asked = new URLSearchParams(location.search).get("edit");
+if (bookings[asked]) open(bookings[asked]);
+</script>
+</body>
+</html>

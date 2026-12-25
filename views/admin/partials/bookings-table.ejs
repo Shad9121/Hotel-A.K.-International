@@ -24,6 +24,9 @@
                 <td><%= priceText(b.amount) || "Not set" %><% if (b.offer_name) { %><small><%= b.offer_name %></small><% } %></td>
                 <td><span class="tag"><%= statuses[b.status] %></span></td>
                 <td class="actions">
+                <% if (b.status === "booked" || b.status === "checked_in") { %>
+                    <a class="button plain" href="/admin/bookings/<%= b.id %>/edit" aria-label="Edit booking of <%= b.guest_name %>">Edit</a>
+                <% } %>
                 <% if (b.status === "booked") { %>
                     <% if (b.can_check_in) { %>
                     <form method="post" action="/admin/bookings/<%= b.id %>/check-in"><button type="submit">Check in</button></form>

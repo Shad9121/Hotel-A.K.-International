@@ -8,6 +8,7 @@ const galleryAdmin = require("./gallery");
 const attendanceAdmin = require("./attendance");
 const offersAdmin = require("./offers");
 const enquiriesAdmin = require("./enquiries");
+const editBooking = require("./edit-booking");
 const { idTypes } = require("../booking/service");
 const { MAX_PRICE, readPrices } = require("../prices");
 
@@ -31,6 +32,8 @@ const messages = {
     checkedIn: "Guest checked in.",
     checkedOut: "Guest checked out. The room is now marked Cleaning.",
     cancelled: "Booking cancelled.",
+    edited: "Booking updated.",
+    moved: "Booking updated. The old room is now marked Cleaning.",
     early: "This booking has not started yet, so the guest cannot be checked in.",
     expired: "The dates of this booking are over. Cancel it and make a new one.",
     notReady: "This room is not Ready. Change it on the Rooms page first.",
@@ -133,6 +136,7 @@ router.use(enquiriesAdmin.router);
 router.use(galleryAdmin);
 router.use(attendanceAdmin);
 router.use(offersAdmin);
+router.use(editBooking);
 router.use(require("./charts"));
 
 const bookingList = async (where, order = "b.check_in, b.id", params = [], limit = 200) => (await pool.query(

@@ -1,0 +1,110 @@
+<%- include("partials/top") %>
+<%
+    const rupees = (n) => (n == null ? "Not set" : `₹${n.toLocaleString("en-IN")}`);
+    const dmy = (iso) => iso.split("-").reverse().join("-");
+    const staying = booking.status === "checked_in";
+    const nights = Math.round((Date.parse(booking.check_out) - Date.parse(booking.check_in)) / 86400000);
+    const total = booking.price_per_night == null ? null : booking.price_per_night * nights;
+    const earliest = booking.check_in < booking.today ? booking.check_in : booking.today;
+%>
+<div class="edit-page">
+    <a class="back" href="/admin/bookings">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Bookings
+    </a>
+    <h1>Edit booking</h1>
+    <div class="head">
+        <p><%= booking.guest_name %></p>
+        <span class="st <%= staying ? "st-booked" : "st-contacted" %>"><%= statuses[booking.status] %></span>
+    </div>
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+
+    <div class="edit">
+        <form method="post" action="/admin/bookings/<%= booking.id %>/edit" id="edit-form" class="sheet"
+              data-was="<%= JSON.stringify(booking) %>" data-others="<%= JSON.stringify(others) %>">
+            <section aria-labelledby="h-stay">
+                <h2 id="h-stay">Stay</h2>
+                <div class="fields">
+                    <label class="field">Check-in
+                        <input name="check_in" type="date" required min="<%= earliest %>" value="<%= values.check_in %>"<% if (staying) { %> disabled<% } %>>
+                        <small data-day="check_in"><% if (staying) { %>Fixed, because the guest has checked in.<% } %></small>
+                    </label>
+                    <label class="field">Check-out
+                        <input name="check_out" type="date" required value="<%= values.check_out %>">
+                        <small data-day="check_out"></small>
+                    </label>
+                </div>
+                <div class="nights">
+                    <button type="button" class="plain" data-step="-1">− 1 night</button>
+                    <output id="count"><%= nights %> <%= nights === 1 ? "night" : "nights" %></output>
+                    <button type="button" class="plain" data-step="1">+ 1 night</button>
+                </div>
+            </section>
+
+            <section aria-labelledby="h-room">
+                <h2 id="h-room">Room</h2>
+                <div role="radiogroup" aria-labelledby="h-room">
+                <% for (const type of types) { %>
+                    <% const list = rooms.filter((room) => room.type === type); %>
+                    <% if (!list.length) continue; %>
+                    <div class="type">
+                        <div>
+                            <strong><%= roomTypes[type] || type %></strong>
+                            <span class="rate"><%= prices[type] ? `${rupees(prices[type])} a night` : "No price set" %></span>
+                        </div>
+                        <div class="tiles">
+                        <% for (const room of list) { %>
+                            <%
+                                const current = room.id === booking.room_id;
+                                const blocked = current ? "" : room.condition === "closed" ? "Closed"
+                                    : staying && room.condition !== "ready" ? "Cleaning" : staying && room.occupied ? "Occupied" : "";
+                            %>
+                            <label class="tile">
+                                <input type="radio" name="room_id" value="<%= room.id %>" required
+                                       data-number="<%= room.number %>" data-type="<%= room.type %>" data-price="<%= prices[room.type] || "" %>" data-blocked="<%= blocked %>"
+                                       <% if (String(room.id) === String(values.room_id)) { %>checked<% } %><% if (blocked) { %> disabled<% } %>>
+                                <span class="face"><b><%= room.number %></b><small><%= blocked || (current ? "Current room" : "Free") %></small></span>
+                            </label>
+                        <% } %>
+                        </div>
+                    </div>
+                <% } %>
+                </div>
+            </section>
+
+            <section aria-labelledby="h-guest">
+                <h2 id="h-guest">Guest</h2>
+                <div class="fields">
+                    <label class="field">Name <input name="guest_name" required maxlength="100" value="<%= values.guest_name %>"></label>
+                    <label class="field">Phone <input name="phone" type="tel" required maxlength="20" value="<%= values.phone %>"></label>
+                    <label class="field">Adults <input name="adults" type="number" required min="1" max="20" value="<%= values.adults %>"></label>
+                    <label class="field">Children <input name="children" type="number" required min="0" max="20" value="<%= values.children %>"></label>
+                    <label class="field wide">Note <input name="note" maxlength="500" value="<%= values.note %>"></label>
+                </div>
+            </section>
+        </form>
+
+        <aside class="bill" aria-labelledby="h-bill">
+            <h2 id="h-bill">Total</h2>
+            <div aria-live="polite">
+                <p class="total" data-total><%= rupees(total) %></p>
+                <p class="diff" id="diff">Taxes extra</p>
+            </div>
+            <dl id="summary">
+                <div><dt>Room</dt><dd><%= booking.room %></dd></div>
+                <div><dt>Nights</dt><dd><%= nights %></dd></div>
+                <div><dt>Price a night</dt><dd><%= rupees(booking.price_per_night) %></dd></div>
+                <div><dt>Check-out</dt><dd><%= dmy(booking.check_out) %></dd></div>
+            </dl>
+            <p class="why" id="why"><% if (booking.offer_name) { %>Offer: <%= booking.offer_name %><% } %></p>
+            <p class="problem" role="alert" id="problem" hidden></p>
+            <button type="submit" form="edit-form" data-save>Save changes</button>
+            <a class="button plain" href="/admin/bookings">Back without saving</a>
+        </aside>
+    </div>
+    <div class="dock">
+        <div><b data-total><%= rupees(total) %></b><span id="dock-note">Taxes extra</span></div>
+        <button type="submit" form="edit-form" data-save>Save changes</button>
+    </div>
+</div>
+<%- include("partials/bottom") %>
